@@ -421,11 +421,17 @@ $("#ex-del").onclick=function(){
 function renderSt(){
   const A=window.__app;if(A){$("#gp-name").textContent=A.gname;$("#gp-code").textContent=A.gid;$("#st-mail").textContent=A.email||"";
   const L=$("#gp-ppl");L.textContent="";
-  const P=[...PPL].sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  if(!P.length)L.append(h("div","sub","Nessuno ha ancora scelto il nome."));
-  P.forEach(x=>{const r=h("div","prf"),i=h("div","big",((x.name||"?")[0]||"?").toUpperCase()),m=h("div","m");
-    i.style.cssText="width:36px;height:36px;font-size:16px";m.append(h("b",null,(x.name||"?")+(x.id===meId?" (tu)":"")));
-    r.style.marginTop="8px";r.append(i,m);L.append(r)})}
+  const ids=A.members&&A.members.length?A.members:PPL.map(x=>x.id);
+  if(!ids.length)L.append(h("div","sub","Nessuno ha ancora scelto il nome."));
+  ids.forEach((id,k)=>{const x=PPL.find(p=>p.id===id),nm=x&&x.name||"Nome non ancora scelto";
+    const r=h("div","prf"),i=h("div","big",((x&&x.name||"?")[0]||"?").toUpperCase()),m=h("div","m");
+    i.style.cssText="width:36px;height:36px;font-size:16px";
+    m.append(h("b",null,nm+(id===meId?" (tu)":"")+(k===0?" \u00b7 amministratore":"")));
+    r.style.marginTop="8px";r.append(i,m);
+    if(A.admin&&id!==meId){const b=btn("Rimuovi","sal",()=>{
+      if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Conferma";setTimeout(()=>{b.dataset.c="";b.textContent="Rimuovi"},3500);return}
+      A.remove(id).then(()=>toast("Persona rimossa")).catch(()=>toast("Rimozione non riuscita"))});r.append(b)}
+    L.append(r)})}
   const n=meName||"";$("#av").textContent=(n[0]||"?").toUpperCase();
   $("#st-ini").textContent=(n[0]||"?").toUpperCase();$("#st-name").textContent=n||"Nessun nome";
   $("#st-sub").textContent=n?"Il tuo nome nell'app":"Tocca Cambia per scegliere";
@@ -433,6 +439,7 @@ function renderSt(){
 function theme(){try{return localStorage.getItem("cio_theme")||"auto"}catch(e){return"auto"}}
 function applyTheme(t){const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme}
 applyTheme(theme());
+window.addEventListener("lh-group",()=>renderSt());
 $("#av").onclick=()=>{go("st");renderSt()};
 $("#st-back").onclick=()=>go("hm");
 $("#gp-copy").onclick=async()=>{try{await navigator.clipboard.writeText(window.__app.gid);toast("Codice copiato")}catch(e){toast("Tieni premuto sul codice per copiarlo")}};

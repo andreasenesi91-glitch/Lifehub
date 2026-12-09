@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,collection as fsCol,doc as fsDoc,setDoc,getDoc,deleteDoc,onSnapshot,updateDoc,arrayUnion} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,collection as fsCol,doc as fsDoc,setDoc,getDoc,deleteDoc,onSnapshot,updateDoc,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyC0F6T80165m9uP5wRaVFmFJ1yUMzm1iyg",authDomain:"lifehub-d2bbe.firebaseapp.com",projectId:"lifehub-d2bbe",storageBucket:"lifehub-d2bbe.firebasestorage.app",messagingSenderId:"817475657151",appId:"1:817475657151:web:5abaaf38828a6e5a87950a"};
 const q=s=>document.querySelector(s);
 const app=initializeApp(cfg),auth=getAuth(app);
@@ -61,10 +61,16 @@ onAuthStateChanged(auth,async u=>{
   try{
     const gref=fsDoc(fs,"users/"+u.uid+"/meta/group");
     const s=await getDoc(gref);let gid=s.exists()?s.data().gid:null;
+    if(gid){try{const g0=await getDoc(fsDoc(fs,"groups/"+gid));if(g0.exists()&&!(g0.data().members||[]).includes(u.uid)){await deleteDoc(gref);gid=null}}catch(e){}}
     if(!gid)gid=await chooseGroup(u,gref);
-    let gname="Gruppo";try{const g=await getDoc(fsDoc(fs,"groups/"+gid));if(g.exists())gname=g.data().name||gname}catch(e){}
+    let gname="Gruppo",mem=[];const gd=fsDoc(fs,"groups/"+gid);
+    try{const g=await getDoc(gd);if(g.exists()){gname=g.data().name||gname;mem=g.data().members||[]}}catch(e){}
     shim(u,gid);
-    window.__app={gid,gname,email:u.email,signOut:out};
+    const A=window.__app={gid,gname,email:u.email,uid:u.uid,members:mem,admin:mem[0]===u.uid,signOut:out,
+      remove:async id=>{if(!A.admin||id===u.uid)return;try{await deleteDoc(fsDoc(fs,"groups/"+gid+"/people/"+id))}catch(e){}await updateDoc(gd,{members:arrayRemove(id)})}};
+    onSnapshot(gd,g=>{if(!g.exists())return;const m=g.data().members||[];
+      if(!m.includes(u.uid)){deleteDoc(gref).catch(()=>{}).then(()=>location.reload());return}
+      A.members=m;A.admin=m[0]===u.uid;window.dispatchEvent(new Event("lh-group"))},()=>{});
     window.__go();
   }catch(x){
     q("#grp").hidden=false;q("#gr-err").textContent=errIt(x)+" Se il problema resta, esci e riprova."}
