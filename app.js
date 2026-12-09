@@ -443,7 +443,10 @@ function renderSt(){
 function skin(){try{return localStorage.getItem("cio_skin")||"casa"}catch(e){return"casa"}}
 function applySkin(s){$("#skin").media=s==="classico"?"not all":"all"}
 function theme(){try{return localStorage.getItem("cio_theme")||"auto"}catch(e){return"auto"}}
-function applyTheme(t){const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme}
+const SR=[7.6,7.1,6.4,6.7,6.0,5.6,5.8,6.3,6.9,7.4,6.8,7.4],SS=[17.1,17.7,18.3,20.0,20.5,21.0,21.0,20.5,19.7,18.8,17.0,16.7];
+function autoDark(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,m=d.getMonth();return h<SR[m]||h>=SS[m]+.3}
+function applyTheme(t){const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else r.dataset.theme=autoDark()?"dark":"light"}
+setInterval(()=>{if(theme()==="auto")applyTheme("auto")},60000);
 applyTheme(theme());
 window.addEventListener("lh-group",()=>renderSt());
 $("#av").onclick=()=>{go("st");renderSt()};
