@@ -1,0 +1,489 @@
+const $=s=>document.querySelector(s);
+const mem={dl:[],sp:[],ex:[],mem:[],lists:[]};
+const COL={dl:"deadlines",sp:"shopping",ex:"expenses",mem:"members",lists:"explists"};
+let dbh=null,tab="dl";
+const eur=n=>n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2500)}
+function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function btn(txt,cls,fn){const b=h("button",cls,txt);b.type="button";b.onclick=fn;return b}
+function lsLoad(k){try{return JSON.parse(localStorage.getItem("cio_"+k))||[]}catch(e){return[]}}
+function lsSave(k){try{localStorage.setItem("cio_"+k,JSON.stringify(mem[k]))}catch(e){}}
+const SRC={dl:[],pdl:[]};
+function pdocs(){return dbh&&meId?dbh.collection("data/users/"+meId+"/lists/deadlines"):null}
+function mergeDl(){mem.dl=SRC.dl.concat(SRC.pdl)}
+function lsSaveP(){try{localStorage.setItem("cio_pdl",JSON.stringify(SRC.pdl))}catch(e){}}
+async function save(k,o){
+  if(!o.id)o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(k==="dl"&&dbh&&o.vis==="me"){
+    const c=pdocs();
+    if(c){try{await c.doc(o.id).set(o)}catch(e){toast("Salvataggio non riuscito")}}
+    else{const i=SRC.pdl.findIndex(x=>x.id===o.id);if(i<0)SRC.pdl.push(o);else SRC.pdl[i]=o;lsSaveP();mergeDl();render()}
+    return}
+  if(dbh){try{await dbh.collection(COL[k]).doc(o.id).set(o)}catch(e){toast("Salvataggio non riuscito")}}
+  else{const i=mem[k].findIndex(x=>x.id===o.id);if(i<0)mem[k].push(o);else mem[k][i]=o;lsSave(k);render()}
+}
+async function del(k,id){
+  if(k==="dl"&&dbh){
+    const it=mem.dl.find(x=>x.id===id);
+    if(it&&it.vis==="me"){
+      const c=pdocs();
+      if(c){try{await c.doc(id).delete()}catch(e){toast("Eliminazione non riuscita")}}
+      else{SRC.pdl=SRC.pdl.filter(x=>x.id!==id);lsSaveP();mergeDl();render()}
+      return}}
+  if(dbh){try{await dbh.collection(COL[k]).doc(id).delete()}catch(e){toast("Eliminazione non riuscita")}}
+  else{mem[k]=mem[k].filter(x=>x.id!==id);lsSave(k);render()}
+}
+function days(d){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+"T00:00:00")-t)/864e5)}
+function shift(d,r){const x=new Date(d+"T12:00:00");if(r==="m")x.setMonth(x.getMonth()+1);else if(r==="d")x.setDate(x.getDate()+1);else if(r==="w")x.setDate(x.getDate()+7);else x.setFullYear(x.getFullYear()+1);return x.toISOString().slice(0,10)}
+function fmtD(d){return new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})}
+
+function ed(x){if(!x.date)return"";if(x.type!=="ric")return x.date;const t=iso(new Date());let d=x.date;while(d<t)d=shift(d,"y");return d}
+function dnum(x){const d=ed(x);return d?days(d):null}
+function cmp(a,b){const p=ed(a)||"9999",q=ed(b)||"9999";return p<q?-1:p>q?1:(a.time||"")<(b.time||"")?-1:1}
+const EM=[
+ [/bollett|fattur|utenz|\btari\b|\bimu\b|tass[ae]/,"🧾"],
+ [/\bauto\b|macchin|bollo|revision|tagliand|gomm|benzin|\bmoto\b|scooter/,"🚗"],
+ [/assicur|polizz/,"🛡️"],
+ [/affitt|mutuo|condomini|\bcasa\b/,"🏠"],
+ [/dentist|denti/,"🦷"],
+ [/farmac|medicin|vaccin/,"💊"],
+ [/medic|dottor|visit|ospedal|analisi|prelievo|oculist|fisioterap/,"🩺"],
+ [/veterinar|\bcane\b|\bgatto\b/,"🐾"],
+ [/compleann/,"🎂"],
+ [/nozze|matrimon|anniversar/,"💍"],
+ [/palestra|allenament|corsa|nuoto|yoga|sport|calcio|padel|tennis/,"🏋️"],
+ [/scuola|universit|lezion|compiti|corso/,"📚"],
+ [/riunion|lavoro|colloqu|ufficio/,"💼"],
+ [/internet|wifi|fibra|telefon|cellul|\bsim\b/,"📱"],
+ [/spesa|supermerc/,"🛒"],
+ [/albero|natale/,"🎄"],
+ [/pulizi|lavatric|asciugatric|bucato|stirare|aspirapolvere|spazzatur|pattumiera/,"🧺"],
+ [/parrucch|barbier|estetist|unghie/,"💇"],
+ [/viagg|\bvolo\b|aere|vacanz|hotel|treno/,"✈️"],
+ [/cena|ristorant|pranzo|aperitivo/,"🍽️"],
+ [/regalo/,"🎁"],
+ [/banca|prestito|\brata\b|\b730\b|dichiarazion|commercialist/,"🏦"]
+];
+const EF={scad:"⏰",app:"🗓️",att:"✅",ric:"🎉",alt:"✨"};
+function emo(x){
+  const t=((x.title||"")+" "+(x.cat||"")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  for(const [re,e] of EM)if(re.test(t))return e;
+  return EF[x.type||"scad"]}
+const RL={d:"ogni giorno",w:"ogni settimana",m:"ogni mese",y:"ogni anno"};
+function meta(x){
+  const d=ed(x),p=[(x.vis==="me"?"🔒 ":"")+(x.type==="att"?"Attività":x.cat||"Scadenza")];
+  if(x.who)p.push(x.who);if(x.scope)p.push(x.scope);
+  if(d)p.push(fmtD(d));
+  if(x.time)p.push(x.time);
+  if(x.place)p.push(x.place);
+  if(x.note)p.push("con note");
+  if(x.type==="ric")p.push("ogni anno");else if(x.rep)p.push(RL[x.rep]||"si ripete");
+  return p.join(" · ")}
+function badge(x){const n=dnum(x);if(n===null)return null;
+  const late=x.type==="att"||x.type==="alt"?"In ritardo":x.type==="app"?"Passato":"Scaduta da "+(-n)+" g";
+  return h("span","bad"+(n<0?" late":n<=7?" soon":""),n<0?late:n===0?"Oggi":n===1?"Domani":"Tra "+n+" g")}
+function renderDl(){
+  const box=$("#dl");box.textContent="";
+  $("#dl-h").textContent=selDay?"Del "+fmtD(selDay):"Tutto in programma";$("#dl-all").hidden=!selDay;
+  const src=selDay?mem.dl.filter(x=>ed(x)===selDay):mem.dl;
+  const act=src.filter(x=>!x.done).sort(cmp),fin=src.filter(x=>x.done);
+  const open=x=>()=>openForm(x.type||"scad",x);
+  if(!act.length)box.append(h("div","empty","Niente in programma."));
+  act.forEach(x=>{
+    const r=h("div","row go"),m=h("div","m");r.onclick=open(x);
+    m.append(h("div","t",x.title),h("div","sub",meta(x)));
+    if(x.type!=="ric")r.append(btn("✓","chk",ev=>{ev.stopPropagation();x.rep?save("dl",{...x,date:shift(x.date,x.rep)}):save("dl",{...x,done:true})}));
+    r.append(h("span","em",emo(x)),m);const b=badge(x);if(b)r.append(b);
+    box.append(r)});
+  if(fin.length){box.append(h("div","sub","Completate"));fin.forEach(x=>{
+    const r=h("div","row go done"),m=h("div","m");r.onclick=open(x);m.append(h("div","t",x.title));
+    r.append(h("span","em",emo(x)),m,btn("↺","ghost",ev=>{ev.stopPropagation();save("dl",{...x,done:false})}));box.append(r)})}
+}
+const SC=[
+ {n:"Surgelati",e:"🧊",re:/\b(?:surgelat|gelat|ghiacci|bastoncin)/},
+ {n:"Latticini",e:"🥛",re:/\b(?:latte|formagg|mozzarell|yogurt|burro|panna\b|parmigian|grana|ricott|mascarpon|uov|provol|scamorz|pecorin|gorgonzol|stracchin|philadelph|kefir|besciamell)/},
+ {n:"Alcolici",e:"🍷",re:/\b(?:birra|vino|prosecco|spritz|liquor|amaro|grappa|whisky|vodka|gin\b|rum\b|aperol|campari|limoncello|champagne|brandy|cocktail|negroni|sambuca|lambrusco|chianti|bollicine|alcol)/},
+ {n:"Bevande",e:"🥤",re:/\b(?:acqua|succo|coca|aranciata|bibita|tisana|gazzosa|limonata|energy|sciroppo|cola\b|chinotto|te\b|camomill|spremut)/},
+ {n:"Frutta e verdura",e:"🥬",re:/\b(?:mel[ae]\b|melanzan|per[ae]\b|banan|aranc|limon|fragol|uva\b|kiwi|pesch|frutta|verdur|insalat|pomodor|zucchin|patat[ae]\b|carot|cipoll|aglio|spinac|broccol|cavol|peperon|fung|sedano|basilic|prezzemol|lattug|rucola|finocch|zucca|cetriol|ananas|mandarin|clementin|melon|anguria|cocomer|avocado|asparag|carciof|porr)/},
+ {n:"Carne e pesce",e:"🥩",re:/\b(?:carne|pollo|manzo|maiale|salsicc|prosciutt|salame|bresaola|mortadell|pesce|salmon|tonno|gamber|merluzz|vitell|tacchin|hamburger|wurstel|speck|pancett|bistecc|macinat|cotolett|polpett|orata|branzin|calamar|cozze|vongol|baccal|affettat|arrost)/},
+ {n:"Pane e forno",e:"🍞",re:/\b(?:pane\b|panin|pizza|focacc|grissin|cracker|fette biscottate|brioche|cornett|piadin|tarall|bagel|toast|pancarr|panettone|pandoro)/},
+ {n:"Dispensa",e:"🍝",re:/\b(?:pasta|riso|farina|zuccher|sale\b|olio|aceto|sugo|passata|pelati|legum|ceci|fagiol|lenticch|biscott|cereali|marmellat|nutella|miele|caffe|spezie|pesto|maionese|ketchup|senape|cioccolat|merendin|snack|patatin|conserv|brodo|dado|lievito|noci|mandorl|nocciol|pistacch|spaghett|penne|fusilli|gnocchi|polenta|couscous|orzo|farro|muesli)/},
+ {n:"Igiene casa",e:"🧽",re:/\b(?:detersiv|detergent|sgrassat|ammorbident|candeggin|spugn|sacchett|sacchi|lavastovigli|pastiglie|tovagliol|alluminio|pellicola|bucato|batterie|lampadin|scottex|carta (?:forno|casa|cucina)|disinfett|anticalcare|scopa|straccio|pulizia|piatti|pavimenti|swiffer|spray)/},
+ {n:"Igiene personale",e:"🧴",re:/\b(?:sapone|shampoo|bagnoschiuma|docciaschiuma|dentifric|spazzolin|deodorant|rasoi|assorbent|pannolin|balsamo|cotone|fazzolett|crema|struccant|cotton fioc|filo interdentale|collutorio|igienic|profumo|trucco|burrocacao|schiuma da barba)/},
+ {n:"Animali",e:"🐾",re:/\b(?:crocchett|lettiera|cane|gatto|cani|gatti)/}
+];
+const SX={n:"Altro",e:"🛍️"};
+const SO=["Frutta e verdura","Latticini","Carne e pesce","Dispensa","Igiene personale","Igiene casa","Alcolici","Pane e forno","Bevande","Surgelati","Animali","Altro"].map(n=>[...SC,SX].find(c=>c.n===n));
+function scat(t){const n=(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();for(const c of SC)if(c.re.test(n))return c;return SX}
+let spMode="cat";try{if(localStorage.getItem("cio_spmode")==="az")spMode="az"}catch(e){}
+function spRow(x,pre){
+  const r=h("div","row"+(x.done?" done":""));
+  r.onclick=()=>save("sp",{...x,done:!x.done});
+  r.append(h("span","chk",x.done?"✓":""),h("div","m t",(pre?scat(x.text).e+" ":"")+x.text),btn("✕","ghost",ev=>{ev.stopPropagation();del("sp",x.id)}));
+  return r}
+function renderSp(){
+  const box=$("#sp");box.textContent="";
+  document.querySelectorAll("#sp-seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===spMode));
+  const left=mem.sp.filter(x=>!x.done).length;
+  $("#sp-n").textContent=mem.sp.length?(left?left+" da prendere":"Tutto preso ✓"):"";
+  if(!mem.sp.length)box.append(h("div","empty","La lista è vuota. Aggiungi qualcosa qui sopra."));
+  if(spMode==="az"){
+    [...mem.sp].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.text.localeCompare(b.text,"it",{sensitivity:"base"})).forEach(x=>box.append(spRow(x,true)));
+  }else{
+    const gs=new Map(SO.map(c=>[c,[]]));
+    mem.sp.forEach(x=>gs.get(scat(x.text)).push(x));
+    gs.forEach((arr,c)=>{
+      if(!arr.length)return;
+      arr.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.ts||0)-(b.ts||0));
+      box.append(h("div","gh",c.e+" "+c.n));
+      arr.forEach(x=>box.append(spRow(x)))});
+  }
+  $("#clr").hidden=!mem.sp.some(x=>x.done);
+  $("#sp-b").style.display=mem.sp.length?"flex":"none";
+}
+let PPL=[];
+let meName="",meId=null,meDoc=null,meSuggest="",whoShown=false;try{meName=localStorage.getItem("cio_me")||""}catch(e){}
+const nm=n=>n===meName?"te":n;
+function setMe(n){
+  n=(n||"").trim();if(!n)return;
+  meName=n;try{localStorage.setItem("cio_me",n)}catch(e){}
+  if(meDoc)meDoc.set({name:n}).catch(()=>{});
+  if(dbh&&meId)dbh.collection("people").doc(meId).set({id:meId,name:n}).catch(()=>{});
+  if(!allNames().includes(n))save("mem",{name:n,list:"main"});
+  $("#who").hidden=true;toast("Ciao "+n);render()}
+function openWho(){
+  const l=$("#who-l");l.textContent="";
+  allNames().forEach(n=>{const b=h("button","mi"),ic=h("span","ic",(n[0]||"?").toUpperCase());
+    b.type="button";ic.style.fontWeight="800";ic.style.fontSize="18px";
+    b.append(ic,h("span",null,"Sono "+n));b.onclick=()=>setMe(n);l.append(b)});
+  $("#who-n").value=meSuggest;$("#who").hidden=false}
+function maybeAsk(){if(!meName&&!whoShown){whoShown=true;openWho()}}
+$("#who-x").onclick=()=>{$("#who").hidden=true};
+$("#who-f").onsubmit=e=>{e.preventDefault();setMe($("#who-n").value)};
+$("#me-ch").onclick=openWho;
+let curL="main";try{curL=localStorage.getItem("cio_curlist")||"main"}catch(e){}
+const inL=x=>(x.list||"main")===curL;
+const exs=()=>mem.ex.filter(inL),mbs=()=>mem.mem.filter(inL);
+function names(){const s=new Set(mbs().map(m=>m.name));exs().forEach(e=>{s.add(e.by);if(e.who)s.add(e.who)});return[...s]}
+function allNames(){const s=new Set(mem.mem.map(m=>m.name));mem.ex.forEach(e=>{s.add(e.by);if(e.who)s.add(e.who)});return[...s]}
+function syncEx(){
+  const ns=names(),pay=$("#ex-p"),old=pay.value;pay.textContent="";
+  ns.forEach(n=>{const o=h("option",null,n);o.value=n;pay.append(o)});
+  if(old&&ns.includes(old))pay.value=old;else if(meName&&ns.includes(meName))pay.value=meName;
+  const others=ns.filter(n=>n!==pay.value),m=$("#ex-m"),om=m.value||"eq";m.textContent="";
+  [["eq",ns.length===2?"A metà (50/50)":"In parti uguali tra tutti"],["full",others.length===1?"Tutto a carico di "+others[0]:"Tutto a carico di un'altra persona"]].forEach(([v,t])=>{const o=h("option",null,t);o.value=v;m.append(o)});
+  m.value=om;
+  const w=$("#ex-w"),ow=w.value;w.textContent="";
+  others.forEach(n=>{const o=h("option",null,n);o.value=n;w.append(o)});
+  if(others.includes(ow))w.value=ow;
+  $("#ex-wl").hidden=!(m.value==="full"&&others.length>1);
+}
+function calc(l){
+  const inl=x=>(x.list||"main")===l,E=mem.ex.filter(inl),M=mem.mem.filter(inl);
+  const set=new Set(M.map(m=>m.name));E.forEach(e=>{set.add(e.by);if(e.who)set.add(e.who)});
+  const ns=[...set],b={},pd={};ns.forEach(n=>{b[n]=0;pd[n]=0});
+  E.forEach(e=>{b[e.by]+=e.amt;if(!e.settle)pd[e.by]+=e.amt;
+    if(e.mode==="full")b[e.who]-=e.amt;else ns.forEach(n=>b[n]-=e.amt/ns.length)});
+  const tot=E.filter(e=>!e.settle).reduce((a,e)=>a+e.amt,0);
+  const cr=ns.filter(n=>b[n]>0.005).map(n=>[n,b[n]]).sort((a,c)=>c[1]-a[1]),db=ns.filter(n=>b[n]<-0.005).map(n=>[n,-b[n]]).sort((a,c)=>c[1]-a[1]);
+  const debts=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const p=Math.min(db[i][1],cr[j][1]);debts.push({from:db[i][0],to:cr[j][0],amt:p});
+    db[i][1]-=p;cr[j][1]-=p;if(db[i][1]<0.005)i++;if(cr[j][1]<0.005)j++}
+  return{ns,E,pd,tot,debts}}
+function renderExHome(){
+  const box=$("#ex-lists");box.textContent="";
+  lists().forEach(l=>{
+    const c=calc(l.id),n=c.E.filter(e=>!e.settle).length,card=h("div","card lcard go"),r=h("div","row"),m=h("div","m");
+    card.onclick=()=>openList(l.id);
+    m.append(h("div","t",l.name),
+      h("div","sub",c.ns.length+(c.ns.length===1?" persona":" persone")+" · "+n+(n===1?" spesa":" spese")+" · "+eur(c.tot)),
+      h("div","sub acc",!c.E.length?"Nessuna spesa":c.debts.length?(c.debts[0].from===meName?"Tu devi":c.debts[0].from+" deve")+" pagare "+eur(c.debts[0].amt)+" a "+nm(c.debts[0].to)+(c.debts.length>1?" e altri "+(c.debts.length-1):""):"Tutto in pari ✓"));
+    r.append(h("span","em",lemo(l.name)),m,h("span","sub","›"));card.append(r);box.append(card)})}
+function renderEx(){
+  const mb=$("#mem");mb.textContent="";
+  if(!mbs().length)mb.append(h("div","sub","Aggiungi chi partecipa alle spese (te compreso)."));
+  mbs().forEach(m=>{const c=h("span","chip",m.name+(m.name===meName?" (tu)":""));c.append(btn("✕","ghost",()=>del("mem",m.id)));mb.append(c)});
+  $("#me-l").textContent=meName?"Tu sei "+meName:"Non hai ancora scelto chi sei";$("#me-ch").textContent=meName?"Cambia":"Scegli";
+  syncEx();
+  const c=calc(curL),ns=c.ns,bal=$("#bal");bal.textContent="";
+  if(ns.length<2||!c.E.length){
+    bal.append(h("div","empty",ns.length<2?"Servono almeno due persone per dividere le spese.":"Ancora nessuna spesa registrata."));
+    bal.append(btn(ns.length<2?"Aggiungi le persone":"Aggiungi una spesa","btn f",()=>setExTab(ns.length<2?"ppl":"add")))}
+  else{
+    if(!c.debts.length)bal.append(h("div","empty","Tutto in pari."));
+    c.debts.forEach(d=>{
+      const r=h("div","row"),m=h("div","m t");
+      m.append(h("b",null,d.from===meName?"Tu":d.from),document.createTextNode(d.from===meName?" devi pagare ":" deve pagare "),h("b",null,eur(d.amt)),document.createTextNode(" a "),h("b",null,nm(d.to)));
+      const sb=btn("Saldato","sal",()=>{
+        if(sb.dataset.c!=="1"){sb.dataset.c="1";sb.textContent="Conferma";setTimeout(()=>{sb.dataset.c="";sb.textContent="Saldato"},3500);return}
+        save("ex",{text:"Saldo",amt:Math.round(d.amt*100)/100,by:d.from,mode:"full",who:d.to,settle:true,list:curL,ts:Date.now()});toast("Saldo registrato")});
+      r.append(h("span","em","💸"),m,sb);bal.append(r)});
+    bal.append(h("div","gh","Riepilogo"));
+    bal.append(h("div","sub","Totale speso: "+eur(c.tot)));
+    ns.forEach(n=>bal.append(h("div","sub",(n===meName?"Tu hai":n+" ha")+" pagato "+eur(c.pd[n]))));
+  }
+  const L=$("#exl");L.textContent="";
+  if(!c.E.length)L.append(h("div","empty","Nessuna spesa registrata."));
+  [...c.E].sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(e=>{const r=h("div","row go"),m=h("div","m");r.onclick=()=>startEdit(e);
+    const dt=new Date(e.ts).toLocaleDateString("it-IT");
+    if(e.settle){m.append(h("div","t","Saldo: "+(e.by===meName?"tu hai":e.by+" ha")+" pagato "+nm(e.who)),h("div","sub","Debito saldato · "+dt));r.append(h("span","em","💸"),m,h("b",null,eur(e.amt)))}
+    else{const how=e.mode==="full"?"tutto a carico di "+nm(e.who):(ns.length===2?"a metà":"in parti uguali");
+      m.append(h("div","t",e.text),h("div","sub","Pagato da "+nm(e.by)+" · "+how+" · "+dt));r.append(m,h("b",null,eur(e.amt)))}
+    L.append(r)});
+}
+const TT={dl:"Calendario",sp:"Lista della spesa",ex:"Spese condivise",st:"Impostazioni"};
+let selDay=null,cm=new Date();cm.setDate(1);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function renderCal(){
+  const c=$("#cal");c.textContent="";
+  const hd=h("div","hd");
+  hd.append(btn("‹","ghost",()=>{cm.setMonth(cm.getMonth()-1);renderCal()}),h("b",null,cm.toLocaleDateString("it-IT",{month:"long",year:"numeric"})),btn("›","ghost",()=>{cm.setMonth(cm.getMonth()+1);renderCal()}));
+  c.append(hd);
+  const g=h("div","cg");"LMMGVSD".split("").forEach(w=>g.append(h("span","wd",w)));
+  const off=(cm.getDay()+6)%7,n=new Date(cm.getFullYear(),cm.getMonth()+1,0).getDate(),td=iso(new Date());
+  for(let i=0;i<off;i++)g.append(h("span"));
+  for(let d=1;d<=n;d++){const k=iso(new Date(cm.getFullYear(),cm.getMonth(),d)),has=mem.dl.some(x=>ed(x)===k&&!x.done);
+    const b=h("button","dy"+(k===td?" td":"")+(k===selDay?" sel":"")+(has?" has":""),d);b.type="button";
+    b.onclick=()=>{selDay=selDay===k?null:k;renderCal();renderDl()};g.append(b)}
+  c.append(g);
+}
+const TY={
+ scad:{n:"Scadenza",s:"Assicurazione, bollette, bollo, revisione",ph:"Cosa scade? (es. Assicurazione auto)",ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+ app:{n:"Appuntamento",s:"Medico, dentista, impegni con ora e luogo",ph:"Che appuntamento? (es. Dentista)",ic:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'},
+ att:{n:"Attività",s:"Faccende e cose da fare in casa",ph:"Cosa c'è da fare? (es. Svuotare asciugatrice)",ic:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'},
+ alt:{n:"Altro",s:"Tutto il resto, con i tuoi campi",ph:"Che attività? (es. Palestra)",ic:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>'},
+ ric:{n:"Ricorrenza",s:"Compleanni e anniversari, ogni anno",ph:"Quale ricorrenza? (es. Compleanno di Anna)",ic:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'}
+};
+let cur="scad";
+function closeSheet(){$("#ov").hidden=true}
+function openSheet(){
+  const m=$("#menu");m.textContent="";
+  Object.keys(TY).forEach(k=>{const b=h("button","mi"),ic=h("span","ic"),tx=h("span");
+    b.type="button";ic.innerHTML='<svg viewBox="0 0 24 24">'+TY[k].ic+'</svg>';
+    tx.append(h("b",null,TY[k].n),h("small",null,TY[k].s));b.append(ic,tx);b.onclick=()=>openForm(k);m.append(b)});
+  $("#menu-w").hidden=false;$("#fm").hidden=true;$("#ov").hidden=false}
+let editing=null;
+function openForm(k,x){
+  cur=k;editing=x||null;const f=$("#f-new");f.textContent="";
+  $("#fm-h").textContent=(x?"Modifica ":"")+TY[k].n;$("#back").textContent=x?"Chiudi":"‹ Indietro";
+  const g=(n,d)=>x&&x[n]!=null?x[n]:d;
+  const add=(lab,el,cls)=>{const d=h("label","fl"+(cls?" "+cls:""));d.append(h("span",null,lab),el);f.append(d);return el};
+  const ctl=(tag,name,o)=>{const e=document.createElement(tag);e.name=name;Object.assign(e,o||{});return e};
+  const opt=(sel,list,val)=>{list.forEach(v=>{const o=h("option",null,Array.isArray(v)?v[1]:v);o.value=Array.isArray(v)?v[0]:v;sel.append(o)});
+    if(val&&![...sel.options].some(o=>o.value===val)){const o=h("option",null,val);o.value=val;sel.append(o)}
+    if(val!=null)sel.value=val;return sel};
+  add("Titolo",ctl("input","title",{type:"text",required:true,maxLength:80,placeholder:TY[k].ph,value:g("title","")}),"wide");
+  add("Data",ctl("input","date",{type:"date",required:true,value:g("date",selDay||iso(new Date()))}));
+  const vis=add("Chi lo vede",opt(ctl("select","vis"),[["shared","👥 Tutti"],["me","🔒 Solo io"]],g("vis","shared")));
+  if(k==="scad"){
+    add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Altro"],g("cat")));
+    add("Si ripete",opt(ctl("select","rep"),[["","No"],["m","Ogni mese"],["y","Ogni anno"]],g("rep","")));
+  }
+  if(k==="app"){
+    add("Ora",ctl("input","time",{type:"time",required:true,value:g("time","")}));
+    add("Luogo (facoltativo)",ctl("input","place",{type:"text",maxLength:60,value:g("place","")}),"wide");
+  }
+  if(k==="att"){
+    add("Per chi",opt(ctl("select","who"),["Tutti",...allNames()],g("who")),"whoL");
+  }
+  if(k==="alt"){
+    add("Etichetta",ctl("input","cat",{type:"text",maxLength:30,placeholder:"es. Palestra, Scuola",value:g("cat","")}));
+    add("Ora (facoltativa)",ctl("input","time",{type:"time",value:g("time","")}));
+    add("Si ripete",opt(ctl("select","rep"),[["","No"],["d","Ogni giorno"],["w","Ogni settimana"],["m","Ogni mese"],["y","Ogni anno"]],g("rep","")));
+    add("Per chi",opt(ctl("select","who"),["Tutti",...allNames()],g("who")),"whoL");
+  }
+  const syncV=()=>f.querySelectorAll(".whoL").forEach(l=>l.hidden=vis.value==="me");vis.onchange=syncV;syncV();
+  add("Note e appunti",ctl("textarea","note",{rows:4,maxLength:600,placeholder:"Scrivi qui quello che ti serve ricordare",value:g("note","")}),"wide");
+  f.append(h("button","btn f",x?"Salva modifiche":"Aggiungi"));
+  if(x){const d=h("button","btn f dng","Elimina");d.type="button";let c=false;
+    d.onclick=()=>{if(!c){c=true;d.textContent="Tocca di nuovo per eliminare";return}del("dl",x.id);closeSheet();toast("Eliminato")};f.append(d)}
+  $("#menu-w").hidden=true;$("#fm").hidden=false;$("#ov").hidden=false;
+}
+$("#f-new").onsubmit=e=>{e.preventDefault();
+  const v=n=>{const c=e.target.elements[n];return c?c.value:""};
+  const o={...(editing||{}),type:cur,title:v("title").trim(),date:v("date"),note:v("note").trim(),vis:v("vis")||"shared"};
+  if(!editing)o.done=false;
+  if(!o.title)return;
+  if(cur==="scad"){o.cat=v("cat");o.rep=v("rep")}
+  if(cur==="app"){o.cat="Appuntamento";o.time=v("time");o.place=v("place").trim()}
+  if(cur==="att"){o.cat="Attività";o.who=v("who")}
+  if(cur==="ric"){o.cat="Ricorrenza";o.rep="y"}
+  if(cur==="alt"){o.cat=v("cat").trim()||"Altro";o.time=v("time");o.rep=v("rep");o.who=v("who")}
+  delete o.scope;if(o.vis==="me")delete o.who;
+  if(editing&&dbh&&(editing.vis||"shared")!==o.vis){del("dl",editing.id);o.id=null}
+  save("dl",o);closeSheet();
+  toast(dbh&&o.vis==="me"&&!meId?"Salvato solo su questo dispositivo":editing?"Salvato":"Aggiunto");
+};
+$("#back").onclick=()=>{if(editing){closeSheet();return}$("#menu-w").hidden=false;$("#fm").hidden=true};
+$("#x").onclick=closeSheet;
+$("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
+$("#dl-all").onclick=()=>{selDay=null;renderCal();renderDl()};
+function greet(){const o=new Date().getHours(),g=o<13?"Buongiorno":o<18?"Buon pomeriggio":"Buonasera";return g+(meName?", "+meName:"")}
+function renderHome(){
+  const a=mem.dl.filter(x=>!x.done),n=dnum;
+  $("#n1").textContent=a.filter(x=>n(x)===0).length;
+  $("#n2").textContent=a.filter(x=>n(x)>0&&n(x)<=7).length;
+  $("#n3").textContent=mem.sp.filter(x=>!x.done).length;
+  $("#n4").textContent=a.filter(x=>n(x)!==null&&n(x)<0).length;
+  const L=$("#hm-l");L.textContent="";
+  const s=[...a].sort(cmp).slice(0,4);
+  if(!s.length)L.append(h("div","empty","Niente in arrivo."));
+  s.forEach(x=>{const d=n(x),r=h("div","row"),m=h("div","m");
+    m.append(h("div","t",x.title),h("div","sub"+(d!==null&&d<0?" late":""),(d===null?"":d<0?"In ritardo · ":d===0?"Oggi · ":"Tra "+d+" g · ")+meta(x)));r.className+=" go";r.onclick=()=>openForm(x.type||"scad",x);r.append(h("span","em",emo(x)),m);L.append(r)});
+}
+function render(){if($("#s-hm").classList.contains("on"))$("#hi").textContent=greet();if(typeof renderSt==="function")renderSt();renderHome();renderCal();renderDl();renderSp();renderLists();renderEx()}
+
+function go(t){tab=t;$("#hi").textContent=t==="hm"?greet():TT[t];window.scrollTo(0,0);
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+t))}
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="add")openSheet();else go(b.dataset.t)};
+document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>go(t.dataset.go));
+$("#f-sp").onsubmit=e=>{e.preventDefault();const inp=$("#sp-t");
+  inp.value.split(/[,\n]/).map(t=>t.trim()).filter(Boolean).forEach((t,i)=>save("sp",{text:t.slice(0,80),done:false,ts:Date.now()+i}));
+  inp.value="";inp.focus()};
+$("#clr").onclick=()=>mem.sp.filter(x=>x.done).forEach(x=>del("sp",x.id));
+let caT=null;
+$("#clrall").onclick=function(){
+  if(this.dataset.c!=="1"){this.dataset.c="1";this.textContent="Tocca ancora per confermare";clearTimeout(caT);
+    caT=setTimeout(()=>{this.dataset.c="";this.textContent="Elimina lista"},4000);return}
+  clearTimeout(caT);this.dataset.c="";this.textContent="Elimina lista";
+  mem.sp.slice().forEach(x=>del("sp",x.id));toast("Lista eliminata")};
+$("#sp-seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;spMode=b.dataset.m;try{localStorage.setItem("cio_spmode",spMode)}catch(x){}renderSp()};
+$("#f-mem").onsubmit=e=>{e.preventDefault();const n=$("#mem-n").value.trim();if(n&&!mbs().some(m=>m.name===n))save("mem",{name:n,list:curL});e.target.reset()};
+let newL=0,ldT=null,inList=false;
+function lists(){return[{id:"main",name:"Spese casa"},...[...mem.lists].sort((a,b)=>(a.ts||0)-(b.ts||0))]}
+function lemo(n){const t=(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();for(const [re,e] of EM)if(re.test(t))return e;return"🧾"}
+function syncLset(){$("#lset").hidden=!(exTab==="ppl"&&curL!=="main")}
+function setList(id){
+  if(exEd)resetExForm();
+  curL=id;try{localStorage.setItem("cio_curlist",curL)}catch(e){}
+  render()}
+function openList(id){inList=true;setList(id);setExTab("bal")}
+function showExView(){$("#ex-home").hidden=inList;$("#ex-list").hidden=!inList}
+function renderLists(){
+  if(!lists().some(l=>l.id===curL)&&Date.now()-newL>8000)curL="main";
+  const cur=lists().find(l=>l.id===curL),r=$("#ren-n");
+  if(cur){$("#ex-name").textContent=lemo(cur.name)+" "+cur.name;if(document.activeElement!==r)r.value=cur.name}
+  showExView();syncLset();renderExHome()}
+$("#ex-add").onclick=()=>{const n=$("#nl");n.hidden=!n.hidden;if(!n.hidden)$("#nl-n").focus()};
+$("#ex-back").onclick=()=>{if(exEd)resetExForm();inList=false;render();window.scrollTo(0,0)};
+$("#f-list").onsubmit=e=>{e.preventDefault();
+  const n=$("#nl-n").value.trim();if(!n)return;
+  const o={id:"l"+Date.now().toString(36),name:n,ts:Date.now()},prev=mem.mem.filter(x=>!x.list||x.list==="main").map(m=>m.name);
+  save("lists",o);prev.forEach(nm=>save("mem",{name:nm,list:o.id}));
+  $("#nl-n").value="";$("#nl").hidden=true;newL=Date.now();openList(o.id);setExTab("ppl");toast("Lista creata")};
+$("#f-ren").onsubmit=e=>{e.preventDefault();
+  const l=mem.lists.find(x=>x.id===curL),n=$("#ren-n").value.trim();
+  if(l&&n){save("lists",{...l,name:n});toast("Lista rinominata")}};
+$("#ls-del").onclick=function(){
+  if(curL==="main")return;
+  if(this.dataset.c!=="1"){this.dataset.c="1";this.textContent="Tocca ancora: cancella anche le spese";clearTimeout(ldT);
+    ldT=setTimeout(()=>{this.dataset.c="";this.textContent="Elimina lista"},4000);return}
+  clearTimeout(ldT);this.dataset.c="";this.textContent="Elimina lista";
+  const id=curL;
+  mem.ex.filter(x=>x.list===id).forEach(x=>del("ex",x.id));
+  mem.mem.filter(x=>x.list===id).forEach(x=>del("mem",x.id));
+  del("lists",id);inList=false;setList("main");toast("Lista eliminata")};
+let exTab="bal",exEd=null;
+function setExTab(p){if(p!=="add"&&exEd)resetExForm();exTab=p;document.querySelectorAll("#ex-seg button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  document.querySelectorAll("#s-ex .xp").forEach(c=>c.hidden=c.dataset.p!==p);syncLset();window.scrollTo(0,0)}
+$("#ex-seg").onclick=e=>{const b=e.target.closest("button");if(b)setExTab(b.dataset.p)};
+$("#ex-p").onchange=syncEx;$("#ex-m").onchange=syncEx;
+$("#f-ex").onsubmit=e=>{e.preventDefault();
+  let t=$("#ex-a").value.trim().replace(/\s/g,"");if(t.includes(",")&&t.includes("."))t=t.replace(/\./g,"");
+  const a=parseFloat(t.replace(",",".")),by=$("#ex-p").value,mode=$("#ex-m").value,who=$("#ex-w").value;
+  if(!(a>0)||!by){toast("Controlla importo e chi ha pagato");return}
+  if(mode==="full"&&(!who||who===by)){toast("Servono almeno due persone");return}
+  const o={text:$("#ex-t").value.trim(),amt:Math.round(a*100)/100,by,mode,who:mode==="full"?who:""};
+  if(exEd){save("ex",{...exEd,...o});resetExForm();setExTab("hist");toast("Spesa aggiornata");return}
+  save("ex",{...o,list:curL,ts:Date.now()});
+  e.target.reset();$("#ex-p").value=by;syncEx();toast("Spesa registrata")};
+function resetExForm(){
+  $("#f-ex").reset();exEd=null;$("#ex-h").textContent="Nuova spesa";$("#ex-sub").textContent="Registra spesa";
+  $("#ex-cx").hidden=true;$("#ex-del").hidden=true;syncEx()}
+function startEdit(e){
+  setExTab("add");exEd=e;
+  $("#ex-h").textContent="Modifica spesa";$("#ex-sub").textContent="Salva modifiche";
+  $("#ex-cx").hidden=false;$("#ex-del").hidden=false;
+  $("#ex-t").value=e.text;$("#ex-a").value=String(e.amt).replace(".",",");
+  $("#ex-p").value=e.by;syncEx();
+  $("#ex-m").value=e.mode==="full"?"full":"eq";syncEx();
+  if(e.mode==="full")$("#ex-w").value=e.who}
+$("#ex-cx").onclick=()=>{resetExForm();setExTab("hist")};
+let exDT=null;
+$("#ex-del").onclick=function(){
+  if(!exEd)return;
+  if(this.dataset.c!=="1"){this.dataset.c="1";this.textContent="Tocca ancora per eliminare";clearTimeout(exDT);
+    exDT=setTimeout(()=>{this.dataset.c="";this.textContent="Elimina spesa"},3500);return}
+  clearTimeout(exDT);this.dataset.c="";this.textContent="Elimina spesa";
+  del("ex",exEd.id);resetExForm();setExTab("hist");toast("Spesa eliminata")};
+
+function renderSt(){
+  const A=window.__app;if(A){$("#gp-name").textContent=A.gname;$("#gp-code").textContent=A.gid;$("#st-mail").textContent=A.email||"";
+  const L=$("#gp-ppl");L.textContent="";
+  const P=[...PPL].sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  if(!P.length)L.append(h("div","sub","Nessuno ha ancora scelto il nome."));
+  P.forEach(x=>{const r=h("div","prf"),i=h("div","big",((x.name||"?")[0]||"?").toUpperCase()),m=h("div","m");
+    i.style.cssText="width:36px;height:36px;font-size:16px";m.append(h("b",null,(x.name||"?")+(x.id===meId?" (tu)":"")));
+    r.style.marginTop="8px";r.append(i,m);L.append(r)})}
+  const n=meName||"";$("#av").textContent=(n[0]||"?").toUpperCase();
+  $("#st-ini").textContent=(n[0]||"?").toUpperCase();$("#st-name").textContent=n||"Nessun nome";
+  $("#st-sub").textContent=n?"Il tuo nome nell'app":"Tocca Cambia per scegliere";
+  const t=theme();document.querySelectorAll("#st-th button").forEach(b=>b.classList.toggle("on",b.dataset.v===t))}
+function theme(){try{return localStorage.getItem("cio_theme")||"auto"}catch(e){return"auto"}}
+function applyTheme(t){const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme}
+applyTheme(theme());
+$("#av").onclick=()=>{go("st");renderSt()};
+$("#st-back").onclick=()=>go("hm");
+$("#gp-copy").onclick=async()=>{try{await navigator.clipboard.writeText(window.__app.gid);toast("Codice copiato")}catch(e){toast("Tieni premuto sul codice per copiarlo")}};
+$("#gp-share").onclick=async()=>{const A=window.__app;if(!A)return;const t="Entra nel mio gruppo su Life Hub: apri "+location.origin+location.pathname+", registrati e scegli \"Ho un codice\". Codice: "+A.gid;
+  try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Invito copiato")}}catch(e){}};
+$("#st-out").onclick=()=>{if(window.__app)window.__app.signOut()};
+$("#st-ch").onclick=openWho;
+$("#st-th").onclick=e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("cio_theme",b.dataset.v)}catch(x){}applyTheme(b.dataset.v);renderSt()};
+$("#st-dl").onclick=async()=>{
+  try{const d=await claude.use("downloads");if(!d){toast("Download non disponibile qui");return}
+    const o={esportato:new Date().toISOString(),scadenze:mem.dl,spesa:mem.sp,liste_spese:mem.lists,persone:mem.mem,spese:mem.ex};
+    await d.save({filename:"life-hub.json",data:JSON.stringify(o,null,2)});toast("Copia salvata")}
+  catch(e){toast("Download annullato")}};
+let wpT=null;
+$("#st-wipe").onclick=function(){
+  if(this.dataset.c!=="1"){this.dataset.c="1";this.textContent="Tocca ancora per confermare";clearTimeout(wpT);
+    wpT=setTimeout(()=>{this.dataset.c="";this.textContent="Cancella i dati salvati su questo dispositivo"},4000);return}
+  clearTimeout(wpT);this.dataset.c="";this.textContent="Cancella i dati salvati su questo dispositivo";
+  try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&k!=="cio_theme"&&k!=="cio_me").forEach(k=>localStorage.removeItem(k))}catch(e){}
+  if(!dbh){Object.keys(COL).forEach(k=>mem[k]=[]);SRC.dl=[];SRC.pdl=[];render()}
+  toast("Dati del dispositivo cancellati")};
+
+Object.keys(COL).forEach(k=>mem[k]=lsLoad(k));
+render();
+setExTab("bal");
+$("#mode").textContent="Dati salvati solo su questo dispositivo.";
+$("#date").textContent=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});$("#hi").textContent=greet();
+(async()=>{
+  try{
+    await window.__ready;
+    const db=window.claude?await claude.use("db"):null;
+    if(!db){maybeAsk();return}
+    dbh=db;
+    try{
+      const u=await claude.use("user");
+      if(u){const me=await u.me();meId=me.id;meSuggest=(me.name||"").split(" ")[0];
+        if(meId){meDoc=db.doc("data/users/"+meId+"/profile");
+          const snap=await meDoc.get(),saved=snap.exists&&snap.data().name;
+          if(saved){meName=saved;try{localStorage.setItem("cio_me",saved)}catch(e){}}
+          else if(meName)meDoc.set({name:meName}).catch(()=>{})}}
+    }catch(e){}
+    if(meId&&meName)db.collection("people").doc(meId).set({id:meId,name:meName}).catch(()=>{});
+    db.collection("people").onSnapshot(s=>{PPL=s.docs.map(d=>d.data());renderSt()},()=>{});
+    if(meId){pdocs().onSnapshot(s=>{SRC.pdl=s.docs.map(d=>({...d.data(),vis:"me"}));mergeDl();render()},()=>{})}
+    else{try{SRC.pdl=JSON.parse(localStorage.getItem("cio_pdl"))||[]}catch(e){}}
+    let first=true,firstM=true;
+    Object.keys(COL).forEach(k=>db.collection(COL[k]).onSnapshot(s=>{
+      if(k==="dl"){SRC.dl=s.docs.map(d=>({...d.data()}));mergeDl()}else mem[k]=s.docs.map(d=>({...d.data()}));
+      if(first){first=false;$("#mode").textContent="Condivisi con il gruppo «"+((window.__app||{}).gname||"")+"»."}
+      if(k==="mem"&&firstM){firstM=false;setTimeout(maybeAsk,300)}
+      render()},()=>{}));
+  }catch(e){}
+})();
+try{if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
