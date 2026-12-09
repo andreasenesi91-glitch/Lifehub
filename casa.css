@@ -253,3 +253,12 @@ html:has(#s-hm.on) body{position:relative;top:auto;left:auto;right:auto;height:a
 html{overscroll-behavior-y:none}
 #hi small:not(:empty)::before{content:"Ciao, "}
 #lawn{height:340px!important}
+
+/* v10: niente movimento laterale, campanello piu largo */
+html,body{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+html:has(#s-hm.on),html:has(#s-hm.on) body{overflow-x:hidden}
+#lawn{margin-left:-14px;margin-right:-14px}
+#bell2{width:92px;padding:8px 6px}
+#bell2 b{font-size:10px;letter-spacing:.06em}
+#bell2 i{width:17px;height:17px}
+#porch{grid-template-columns:minmax(0,1fr) 124px minmax(0,1fr)}#bell2{box-sizing:border-box;width:90px}
