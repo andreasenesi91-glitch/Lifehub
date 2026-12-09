@@ -463,3 +463,20 @@ html[data-xmas] #tree{display:block}
 #wm .wk-t em{font-style:normal;font-size:12.5px;font-weight:700;color:#fff;border-radius:999px;padding:3px 9px}
 #wm .wk-t i{color:var(--mu);font-style:normal;font-size:13px}
 #wm .wh b{font-size:15px}
+
+/* ===== v17 migliorie leggere ===== */
+#hi small:not(:empty)::before{content:attr(data-g)}
+/* staccionata */
+#fence{display:block;position:absolute;left:0;right:0;bottom:100px;height:26px;z-index:1;pointer-events:none;
+background:
+linear-gradient(#fff,#fff) 0 8px/100% 3px repeat-x,linear-gradient(#fff,#fff) 0 17px/100% 3px repeat-x,
+linear-gradient(90deg,#fff 0 7px,transparent 7px) 0 0/16px 26px repeat-x;
+clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:.92;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+:root[data-theme="dark"] #fence{filter:brightness(.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #fence{filter:brightness(.55)}}
+/* transizioni e feedback */
+section.on{animation:sin .28s ease-out}
+@keyframes sin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn,.tile,nav button,.row{transition:transform .12s}
+.btn:active,.tile:active,nav button:active,.row:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){section.on{animation:none}}

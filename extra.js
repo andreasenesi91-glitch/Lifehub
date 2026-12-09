@@ -125,8 +125,13 @@ function jar(){
   j.innerHTML='<svg viewBox="0 0 80 96" width="64" height="76" aria-hidden="true"><rect x="22" y="6" width="36" height="9" rx="3" fill="#8A5A38"/><path d="M18 17h44v6c6 3 8 9 8 15v42c0 6-5 10-11 10H21c-6 0-11-4-11-10V38c0-6 2-12 8-15z" fill="rgba(210,235,238,.45)" stroke="#7FA9AE" stroke-width="2.4"/>'+coins+'<path d="M17 34v38" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg><span>'+(n?n+(n===1?" spesa registrata":" spese registrate"):"Il salvadanaio è vuoto")+'</span>';
 }
 
+/* ---------- saluto per ora e numero civico ---------- */
+function greet(){const h=new Date().getHours(),e=Q("#hi-n");if(e)e.dataset.g=(h<5?"Buonanotte":h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera")+", "}
+function civico(){}
+setInterval(greet,60000);greet();
+
 /* ---------- aggancio al render dell'app ---------- */
-function all(){tiles();mail();jar()}
+function all(){tiles();mail();jar();greet();civico()}
 if(typeof render==="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{all()}catch(e){}return r}}
 all();
 })();

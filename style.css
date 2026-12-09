@@ -134,7 +134,7 @@ h1{padding-right:56px;font-size:28px}
 .ab .ghost{color:var(--tt);font-weight:600;font-size:14px;padding:8px 4px}
 .code{font:600 15px ui-monospace,Menlo,monospace;background:var(--fl);padding:10px 12px;border-radius:12px;word-break:break-all;margin-top:8px}
 
-#bell,#door,#bell2,#lawn,#wx,#smoke,#lights,#tree,#bin,#mailbox,#jar,#toolbox,#xm,#lawn-s,.cur{display:none}
+#bell,#door,#bell2,#lawn,#wx,#smoke,#lights,#tree,#bin,#fence,#mailbox,#jar,#toolbox,#xm,#lawn-s,.cur{display:none}
 #porch{margin-top:14px}
 #arr{background:var(--card);border:1.5px solid var(--bd);border-radius:20px;padding:14px}
 #arr::before{content:"In arrivo";font-weight:700;font-size:20px;display:block;margin-bottom:8px}
