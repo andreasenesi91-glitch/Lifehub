@@ -14,7 +14,7 @@ const ORDER=[1,2,3,4,5,6,0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let cfg={r:{},o:""};
 try{const j=JSON.parse(localStorage.getItem("cio_waste")||"null");if(j&&j.r)cfg=j}catch(e){}
-let db=null,mon=new Date();mon.setDate(1);
+let db=null,editing=false;
 const tn=t=>t.id==="altro"&&cfg.o?cfg.o:t.n;
 const tyById=id=>TY.find(t=>t.id===id);
 
@@ -48,32 +48,26 @@ function renderBin(){
   b.style.setProperty("--bc",cs.length===1?cs[0]:"linear-gradient(90deg,"+cs.map((c,i)=>c+" "+(i*100/cs.length)+"% "+((i+1)*100/cs.length)+"%").join(",")+")");
   b.dataset.n=cs.length}
 
-/* --- calendario completo --- */
+/* --- settimana --- */
+let wk0=null;
+function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function renderCal(){
   const wm=Q("#wm-b");if(!wm)return;
-  const y=mon.getFullYear(),m=mon.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,td=new Date();
-  let h='<div class="wh"><button class="ghost" id="wm-p" type="button">‹</button><b>'+esc(mon.toLocaleDateString("it-IT",{month:"long",year:"numeric"}))+'</b><button class="ghost" id="wm-n" type="button">›</button></div><div class="wg">';
-  "LMMGVSD".split("").forEach(x=>h+='<span class="wd">'+x+'</span>');
-  for(let i=0;i<off;i++)h+="<span></span>";
-  for(let d=1;d<=n;d++){
-    const dt=new Date(y,m,d),ts=typesOn(dt),isT=dt.toDateString()===td.toDateString();
-    h+='<button type="button" class="wc'+(isT?" td":"")+'" data-d="'+d+'"><i>'+d+'</i><u>'+ts.map(t=>'<s style="background:'+t.c+'"></s>').join("")+'</u></button>'}
-  h+='</div><div id="wm-det" class="wdet"></div>';
-  h+='<div class="wl">'+TY.filter(t=>t.id!=="altro"||cfg.o||Object.values(cfg.r).some(r=>r.altro)).map(t=>'<span><s style="background:'+t.c+'"></s>'+esc(tn(t))+'</span>').join("")+'</div>';
-  h+='<div class="sub" style="margin-top:8px">Settimana '+weekAB(td)+' in corso. Le settimane A sono quelle dispari del calendario.</div>';
-  h+='<button class="btn sec" id="wm-ed" type="button" style="margin-top:10px">Modifica i giorni</button>';
+  const m0=wk0,td=new Date(),m6=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+6);
+  const fmt=d=>d.toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+  let h='<div class="wh"><button class="ghost" id="wm-p" type="button">‹</button><b>'+esc(fmt(m0)+" – "+fmt(m6))+' · settimana '+weekAB(m0)+'</b><button class="ghost" id="wm-n" type="button">›</button></div><div class="wk">';
+  for(let i=0;i<7;i++){
+    const dt=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+i),ts=typesOn(dt),isT=dt.toDateString()===td.toDateString();
+    h+='<div class="wk-r'+(isT?" td":"")+'"><span class="wk-d">'+esc(DAYS[dt.getDay()])+'<small>'+dt.getDate()+'</small></span><span class="wk-t">'+(ts.length?ts.map(t=>'<em style="background:'+t.c+'">'+t.e+" "+esc(tn(t))+'</em>').join(""):'<i>niente</i>')+'</span></div>'}
+  h+='</div><button class="btn sec" id="wm-ed" type="button" style="margin-top:12px">Modifica i giorni</button>';
   wm.innerHTML=h;
-  Q("#wm-p").onclick=()=>{mon.setMonth(mon.getMonth()-1);renderCal()};
-  Q("#wm-n").onclick=()=>{mon.setMonth(mon.getMonth()+1);renderCal()};
-  Q("#wm-ed").onclick=()=>{Q("#wm").hidden=true;if(typeof go==="function")go("st");if(typeof renderSt==="function")renderSt();setTimeout(()=>{const e=Q("#ws");e&&e.scrollIntoView({behavior:"smooth",block:"start"})},80)};
-  QA(".wc").forEach(b=>b.onclick=()=>{
-    const dt=new Date(y,m,+b.dataset.d),ts=typesOn(dt);
-    QA(".wc").forEach(x=>x.classList.toggle("sel",x===b));
-    Q("#wm-det").innerHTML='<b>'+esc(DAYS[dt.getDay()])+" "+dt.getDate()+'</b>: '+(ts.length?ts.map(t=>t.e+" "+esc(tn(t))).join(" · "):"nessuna raccolta")});
-  const tdc=QA(".wc.td")[0];if(tdc)tdc.click()}
+  Q("#wm-p").onclick=()=>{wk0=new Date(wk0.getFullYear(),wk0.getMonth(),wk0.getDate()-7);renderCal()};
+  Q("#wm-n").onclick=()=>{wk0=new Date(wk0.getFullYear(),wk0.getMonth(),wk0.getDate()+7);renderCal()};
+  Q("#wm-ed").onclick=()=>{Q("#wm").hidden=true;openEditor()}}
+function openEditor(){editing=true;if(typeof go==="function")go("st");if(typeof renderSt==="function")renderSt();renderSet();setTimeout(()=>{const e=Q("#ws");e&&e.scrollIntoView({behavior:"smooth",block:"start"})},80)}
 function openCal(){
-  if(!anySet()){go("st");renderSt();setTimeout(()=>{const e=Q("#ws");e&&e.scrollIntoView({behavior:"smooth",block:"start"})},80);return}
-  mon=new Date();mon.setDate(1);renderCal();Q("#wm").hidden=false}
+  if(!anySet()){openEditor();return}
+  wk0=monday(new Date());renderCal();Q("#wm").hidden=false}
 
 /* --- impostazioni --- */
 function persist(){
@@ -81,22 +75,25 @@ function persist(){
   if(db)db.collection("waste").doc("cfg").set({json:j,ts:Date.now()}).catch(()=>{})}
 function renderSet(){
   const c=Q("#ws");if(!c)return;
+  if(!editing){
+    const n=anySet()?nextCol():null;
+    c.innerHTML='<div class="hd"><b>Raccolta differenziata</b><button class="ghost" id="ws-e" type="button" style="font-size:14px;color:var(--ac);font-weight:600">Modifica</button></div><div class="sub" style="margin-top:4px">'+(!anySet()?"Non hai ancora impostato i giorni.":n?"Prossima: "+esc(dayLabel(n.i,n.d).toLowerCase())+", "+esc(n.t.map(tn).join(" + "))+".":"Nessuna raccolta nei prossimi giorni.")+'</div>';
+    Q("#ws-e").onclick=()=>{editing=true;renderSet()};return}
   const ab=weekAB(new Date());
-  let h='<b>Raccolta differenziata</b><div class="sub" style="margin:4px 0 10px">Per ogni giorno scegli cosa viene ritirato. Tocca più volte un tipo: <b>ogni settimana</b> → solo <b>settimane A</b> → solo <b>settimane B</b> → spento. Questa settimana è la <b>'+ab+'</b>.</div>';
+  let h='<div class="hd"><b>Raccolta differenziata</b><button class="ghost" id="ws-c" type="button" style="font-size:14px;color:var(--ac);font-weight:600">Chiudi</button></div><div class="sub" style="margin:4px 0 6px">Tocca un tipo: <b>ogni settimana</b> → solo <b>sett. A</b> → solo <b>sett. B</b> → spento. Questa settimana è la <b>'+ab+'</b>.</div>';
   ORDER.forEach(d=>{
     h+='<div class="wr"><span class="wdn">'+DAYS[d]+'</span><div class="wch">';
     TY.forEach(t=>{const s=(cfg.r[d]||{})[t.id]||0;
       h+='<button type="button" class="wt s'+s+'" data-d="'+d+'" data-t="'+t.id+'" style="--c:'+t.c+'">'+t.e+" "+esc(tn(t))+(s===2?'<em>A</em>':s===3?'<em>B</em>':"")+'</button>'});
     h+='</div></div>'});
   h+='<form id="ws-f" style="margin-top:10px"><div class="sub" style="width:100%;margin:0">Nome del tipo "Altro" (es. Ingombranti)</div><input class="h" id="ws-o" maxlength="20" placeholder="Altro" value="'+esc(cfg.o||"")+'" autocomplete="off"><button class="btn">Salva nome</button></form>';
-  h+='<button class="btn sec" id="ws-v" type="button" style="margin-top:8px">Vedi il calendario</button>';
   c.innerHTML=h;
+  Q("#ws-c").onclick=()=>{editing=false;renderSet()};
   QA("#ws .wt").forEach(b=>b.onclick=()=>{
     const d=b.dataset.d,t=b.dataset.t;cfg.r[d]=cfg.r[d]||{};
     cfg.r[d][t]=((cfg.r[d][t]||0)+1)%4;if(!cfg.r[d][t])delete cfg.r[d][t];
     persist();renderSet();renderBin()});
-  Q("#ws-f").onsubmit=e=>{e.preventDefault();cfg.o=Q("#ws-o").value.trim().slice(0,20);persist();renderSet();renderBin();try{toast("Nome salvato")}catch(x){}};
-  Q("#ws-v").onclick=openCal}
+  Q("#ws-f").onsubmit=e=>{e.preventDefault();cfg.o=Q("#ws-o").value.trim().slice(0,20);persist();renderSet();renderBin();try{toast("Nome salvato")}catch(x){}}}
 
 /* --- aggancio --- */
 function all(){renderBin();renderSet()}

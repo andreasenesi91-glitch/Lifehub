@@ -452,3 +452,14 @@ html[data-xmas] #tree{display:block}
 #mailbox{right:12px}
 #wm .wc i{font-style:normal;font-weight:600}
 #bin #bin-d{bottom:calc(100% + 21px)}
+
+/* v16: campanello piu in alto, settimana */
+#bell2{align-self:start!important;margin-top:30px}
+#wm .wk{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+#wm .wk-r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card)}
+#wm .wk-r.td{border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+#wm .wk-d{font-weight:700;font-size:15px;white-space:nowrap}#wm .wk-d small{color:var(--mu);font-weight:600;margin-left:6px}
+#wm .wk-t{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+#wm .wk-t em{font-style:normal;font-size:12.5px;font-weight:700;color:#fff;border-radius:999px;padding:3px 9px}
+#wm .wk-t i{color:var(--mu);font-style:normal;font-size:13px}
+#wm .wh b{font-size:15px}
