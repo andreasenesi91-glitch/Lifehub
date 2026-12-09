@@ -262,3 +262,11 @@ html:has(#s-hm.on),html:has(#s-hm.on) body{overflow-x:hidden}
 #bell2 b{font-size:10px;letter-spacing:.06em}
 #bell2 i{width:17px;height:17px}
 #porch{grid-template-columns:minmax(0,1fr) 124px minmax(0,1fr)}#bell2{box-sizing:border-box;width:90px}
+
+/* v11: tetto non piu largo dello schermo, nome campanello su due righe senza spezzare le parole */
+body::before{left:0!important;right:0!important}
+html,body{width:100%;max-width:100%}
+body{max-width:560px}
+#porch{gap:22px}
+#bell2{width:100px;padding:7px 4px}
+#bell2 b{font-size:9.5px;letter-spacing:.02em;overflow-wrap:normal;word-break:normal;hyphens:none}

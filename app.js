@@ -422,7 +422,7 @@ $("#ex-del").onclick=function(){
   del("ex",exEd.id);resetExForm();setExTab("hist");toast("Spesa eliminata")};
 
 function renderSt(){
-  const A=window.__app;if(A){$("#gp-name").textContent=A.gname;$("#bell-n").textContent=A.gname||"Casa";$("#bell2-n").textContent=A.gname||"Casa";$("#gp-name").hidden=true;$("#gp-f").hidden=false;if(document.activeElement!==$("#gp-in"))$("#gp-in").value=A.gname||"";$("#gp-code").textContent=A.gid;$("#st-mail").textContent=A.email||"";
+  const A=window.__app;if(A){$("#gp-name").textContent=A.gname;$("#bell-n").textContent=A.gname||"Casa";$("#bell2-n").textContent=A.gname||"Casa";{const w=Math.max(...(A.gname||"Casa").split(/\s+/).map(x=>x.length));$("#bell2-n").style.fontSize=w>11?"7.5px":w>9?"8.5px":""}$("#gp-name").hidden=true;$("#gp-f").hidden=false;if(document.activeElement!==$("#gp-in"))$("#gp-in").value=A.gname||"";$("#gp-code").textContent=A.gid;$("#st-mail").textContent=A.email||"";
   const L=$("#gp-ppl");L.textContent="";
   const ids=A.members&&A.members.length?A.members:PPL.map(x=>x.id);
   if(!ids.length)L.append(h("div","sub","Nessuno ha ancora scelto il nome."));
