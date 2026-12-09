@@ -134,10 +134,20 @@ h1{padding-right:56px;font-size:28px}
 .ab .ghost{color:var(--tt);font-weight:600;font-size:14px;padding:8px 4px}
 .code{font:600 15px ui-monospace,Menlo,monospace;background:var(--fl);padding:10px 12px;border-radius:12px;word-break:break-all;margin-top:8px}
 
-#bell,#door,#bell2,#lawn,#wx,#smoke,#lights,#tree,#mailbox,#jar,#toolbox,#xm,#lawn-s,.cur{display:none}
+#bell,#door,#bell2,#lawn,#wx,#smoke,#lights,#tree,#bin,#mailbox,#jar,#toolbox,#xm,#lawn-s,.cur{display:none}
 #porch{margin-top:14px}
 #arr{background:var(--card);border:1.5px solid var(--bd);border-radius:20px;padding:14px}
 #arr::before{content:"In arrivo";font-weight:700;font-size:20px;display:block;margin-bottom:8px}
 #cv .rw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 #cv .rw span{font-size:15px}#cv .rw small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
 #cv .seg{width:132px;flex:none}
+
+#ws .wr{margin-top:10px}#ws .wdn{font-weight:700;font-size:14px;display:block;margin-bottom:4px}#ws .wch{display:flex;flex-wrap:wrap;gap:6px}
+#ws .wt{border:1.5px solid var(--bd);background:none;color:var(--mu);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;position:relative}
+#ws .wt.s1,#ws .wt.s2,#ws .wt.s3{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+#ws .wt em{font-style:normal;font-size:10px;font-weight:800;margin-left:4px;background:rgba(0,0,0,.28);border-radius:6px;padding:0 4px}
+#wm .wh{display:flex;align-items:center;justify-content:space-between;margin:6px 0}#wm .wg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+#wm .wd{color:var(--mu);font-size:12px;font-weight:700}#wm .wc{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:4px 0;font:inherit;min-height:44px;color:var(--tx)}
+#wm .wc u{display:flex;gap:2px;justify-content:center;margin-top:2px;min-height:6px;text-decoration:none}#wm .wc s,#wm .wl s{display:inline-block;width:7px;height:7px;border-radius:50%}
+#wm .wc.td{border-color:var(--ac);border-width:2px}#wm .wc.sel{background:color-mix(in srgb,var(--ac) 15%,var(--card))}
+#wm .wdet{margin:10px 2px;font-size:15px}#wm .wl{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mu)}#wm .wl span{display:flex;align-items:center;gap:5px}

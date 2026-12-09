@@ -437,3 +437,18 @@ html[data-xmas] #tree{display:block}
 :root[data-theme="dark"] #tree{filter:drop-shadow(0 0 7px rgba(255,214,120,.7)) brightness(1.15)}
 :root[data-theme="dark"] #xm{filter:drop-shadow(0 0 6px rgba(255,214,120,.35)) brightness(.92)}
 @keyframes twn{from{opacity:.7}to{opacity:1}}
+
+/* ===== v15: bidone della raccolta ===== */
+#bin{display:block;position:absolute;right:76px;bottom:-12px;width:40px;height:52px;z-index:3;cursor:pointer;--bc:#8C8F98}
+#bin .bd{position:absolute;left:3px;right:3px;top:9px;bottom:5px;border-radius:2px 2px 7px 7px;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);background:var(--bc);box-shadow:inset -5px 0 0 rgba(0,0,0,.18),inset 4px 0 0 rgba(255,255,255,.18)}
+#bin .bd::after{content:"";position:absolute;left:30%;right:30%;top:10px;height:2px;background:rgba(0,0,0,.2);box-shadow:0 5px 0 rgba(0,0,0,.2),0 10px 0 rgba(0,0,0,.2)}
+#bin .lid{position:absolute;left:0;right:0;top:3px;height:8px;border-radius:3px;background:color-mix(in srgb,var(--bc) 70%,#000);background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28)),var(--bc);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+#bin::before{content:"";position:absolute;left:5px;bottom:0;width:7px;height:7px;border-radius:50%;background:#2B2B33;box-shadow:23px 0 0 #2B2B33}
+#bin b{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 9px/1.15 ui-rounded,system-ui;text-align:center;pointer-events:none}
+#bin #bin-d{bottom:calc(100% + 15px);color:var(--mu);font-size:9px;letter-spacing:.04em;text-transform:uppercase}
+#bin #bin-t{bottom:calc(100% + 3px);background:var(--card);color:var(--tx);padding:3px 7px;border-radius:5px;box-shadow:0 2px 0 rgba(0,0,0,.15);font-size:9.5px}
+#wm{display:block}#wm[hidden]{display:none}
+#bin{right:54px}
+#mailbox{right:12px}
+#wm .wc i{font-style:normal;font-weight:600}
+#bin #bin-d{bottom:calc(100% + 21px)}
