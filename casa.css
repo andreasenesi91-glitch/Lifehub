@@ -270,3 +270,36 @@ body{max-width:560px}
 #porch{gap:22px}
 #bell2{width:100px;padding:7px 4px}
 #bell2 b{font-size:9.5px;letter-spacing:.02em;overflow-wrap:normal;word-break:normal;hyphens:none}
+
+/* ---- v12: NOTTE, la casa sotto il lampione ---- */
+#porch::before,#porch::after{display:none}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--wall:#2A2535;--door:#6E4630;--doorf:#47291A;--g1:#2F5A33;--g2:#244B2A;--g3:#1B3B21}
+html:not([data-theme="light"]):has(#s-hm.on){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='110'%3E%3Cg fill='%23FFF6D8'%3E%3Ccircle cx='12' cy='14' r='1.1'/%3E%3Ccircle cx='47' cy='40' r='.8'/%3E%3Ccircle cx='81' cy='10' r='1.3'/%3E%3Ccircle cx='118' cy='28' r='.9'/%3E%3Ccircle cx='30' cy='74' r='.8'/%3E%3Ccircle cx='96' cy='62' r='1'/%3E%3Ccircle cx='130' cy='90' r='.8'/%3E%3C/g%3E%3C/svg%3E") 0 0/140px 110px repeat-x,radial-gradient(circle 11px at 72% 17px,#FFF4CF 96%,transparent) 0 0/100% 118px no-repeat,linear-gradient(#141A33 0,#232349 118px,transparent 118px),repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 15px),var(--wall)}
+:root:not([data-theme="light"]) body::before{filter:brightness(.5) saturate(.8)}
+:root:not([data-theme="light"]) body::after{filter:brightness(.5)}
+:root:not([data-theme="light"]) #s-hm .tile{--gl:#F6D783;border-color:#7A5836;box-shadow:0 0 22px 2px rgba(255,210,110,.45),0 8px 0 -1px #7A5836,0 16px 14px -8px rgba(0,0,0,.6)}
+:root:not([data-theme="light"]) #s-hm .tile:nth-child(2n){--gl:#F2C96D}
+:root:not([data-theme="light"]) #s-hm .tile b,:root:not([data-theme="light"]) #s-hm .tile span,:root:not([data-theme="light"]) #s-hm .tile svg{color:#3A2710}
+:root:not([data-theme="light"]) #s-hm .tile::before,:root:not([data-theme="light"]) #s-hm .tile::after{filter:brightness(.7)}
+:root:not([data-theme="light"]) #porch::before{display:block;content:"";position:absolute;left:14px;bottom:-56px;width:48px;height:280px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 280'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23FFF8D0'/%3E%3Cstop offset='1' stop-color='%23FFD66B'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='21' y='46' width='6' height='226' rx='2' fill='%2315151C'/%3E%3Crect x='15' y='258' width='18' height='14' rx='3' fill='%2315151C'/%3E%3Crect x='18' y='236' width='12' height='6' rx='2' fill='%2315151C'/%3E%3Cpath d='M12 12L24 2 36 12z' fill='%2315151C'/%3E%3Crect x='10' y='12' width='28' height='4' fill='%2315151C'/%3E%3Cpath d='M13 16h22l-3 28H16z' fill='url(%23g)' stroke='%2315151C' stroke-width='2.5'/%3E%3Cpath d='M24 16v28' stroke='%2315151C' stroke-width='1.5'/%3E%3Crect x='14' y='44' width='20' height='4' rx='1' fill='%2315151C'/%3E%3C/svg%3E") center/100% 100% no-repeat;z-index:6;pointer-events:none}
+:root:not([data-theme="light"]) #porch::after{display:block;content:"";position:absolute;left:-60px;top:-150px;width:430px;height:520px;z-index:4;pointer-events:none;background:radial-gradient(circle 24px at 76px 164px,rgba(255,244,190,.95),rgba(255,226,140,0) 100%),radial-gradient(ellipse 200px 164px at 76px 168px,rgba(255,214,110,.5),rgba(255,190,80,.18) 55%,transparent 100%);mix-blend-mode:screen}
+:root:not([data-theme="light"]) #lawn::after{content:"";position:absolute;left:-30px;top:-6px;width:260px;height:190px;pointer-events:none;background:radial-gradient(ellipse at 50px 6px,rgba(255,226,130,.55),rgba(255,210,100,.12) 60%,transparent 75%);mix-blend-mode:screen}
+:root:not([data-theme="light"]) #bell2{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 14px rgba(255,210,110,.35),0 3px 6px rgba(0,0,0,.5)}
+:root:not([data-theme="light"]) #hi{text-shadow:0 0 14px rgba(255,214,120,.25)}
+}
+:root[data-theme="dark"]{--wall:#2A2535;--door:#6E4630;--doorf:#47291A;--g1:#2F5A33;--g2:#244B2A;--g3:#1B3B21}
+html[data-theme="dark"]:has(#s-hm.on){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='110'%3E%3Cg fill='%23FFF6D8'%3E%3Ccircle cx='12' cy='14' r='1.1'/%3E%3Ccircle cx='47' cy='40' r='.8'/%3E%3Ccircle cx='81' cy='10' r='1.3'/%3E%3Ccircle cx='118' cy='28' r='.9'/%3E%3Ccircle cx='30' cy='74' r='.8'/%3E%3Ccircle cx='96' cy='62' r='1'/%3E%3Ccircle cx='130' cy='90' r='.8'/%3E%3C/g%3E%3C/svg%3E") 0 0/140px 110px repeat-x,radial-gradient(circle 11px at 72% 17px,#FFF4CF 96%,transparent) 0 0/100% 118px no-repeat,linear-gradient(#141A33 0,#232349 118px,transparent 118px),repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 15px),var(--wall)}
+:root[data-theme="dark"] body::before{filter:brightness(.5) saturate(.8)}
+:root[data-theme="dark"] body::after{filter:brightness(.5)}
+:root[data-theme="dark"] #s-hm .tile{--gl:#F6D783;border-color:#7A5836;box-shadow:0 0 22px 2px rgba(255,210,110,.45),0 8px 0 -1px #7A5836,0 16px 14px -8px rgba(0,0,0,.6)}
+:root[data-theme="dark"] #s-hm .tile:nth-child(2n){--gl:#F2C96D}
+:root[data-theme="dark"] #s-hm .tile b,:root[data-theme="dark"] #s-hm .tile span,:root[data-theme="dark"] #s-hm .tile svg{color:#3A2710}
+:root[data-theme="dark"] #s-hm .tile::before,:root[data-theme="dark"] #s-hm .tile::after{filter:brightness(.7)}
+:root[data-theme="dark"] #porch::before{display:block;content:"";position:absolute;left:14px;bottom:-56px;width:48px;height:280px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 280'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0' stop-color='%23FFF8D0'/%3E%3Cstop offset='1' stop-color='%23FFD66B'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='21' y='46' width='6' height='226' rx='2' fill='%2315151C'/%3E%3Crect x='15' y='258' width='18' height='14' rx='3' fill='%2315151C'/%3E%3Crect x='18' y='236' width='12' height='6' rx='2' fill='%2315151C'/%3E%3Cpath d='M12 12L24 2 36 12z' fill='%2315151C'/%3E%3Crect x='10' y='12' width='28' height='4' fill='%2315151C'/%3E%3Cpath d='M13 16h22l-3 28H16z' fill='url(%23g)' stroke='%2315151C' stroke-width='2.5'/%3E%3Cpath d='M24 16v28' stroke='%2315151C' stroke-width='1.5'/%3E%3Crect x='14' y='44' width='20' height='4' rx='1' fill='%2315151C'/%3E%3C/svg%3E") center/100% 100% no-repeat;z-index:6;pointer-events:none}
+:root[data-theme="dark"] #porch::after{display:block;content:"";position:absolute;left:-60px;top:-150px;width:430px;height:520px;z-index:4;pointer-events:none;background:radial-gradient(circle 24px at 76px 164px,rgba(255,244,190,.95),rgba(255,226,140,0) 100%),radial-gradient(ellipse 200px 164px at 76px 168px,rgba(255,214,110,.5),rgba(255,190,80,.18) 55%,transparent 100%);mix-blend-mode:screen}
+:root[data-theme="dark"] #lawn::after{content:"";position:absolute;left:-30px;top:-6px;width:260px;height:190px;pointer-events:none;background:radial-gradient(ellipse at 50px 6px,rgba(255,226,130,.55),rgba(255,210,100,.12) 60%,transparent 75%);mix-blend-mode:screen}
+:root[data-theme="dark"] #bell2{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 14px rgba(255,210,110,.35),0 3px 6px rgba(0,0,0,.5)}
+:root[data-theme="dark"] #hi{text-shadow:0 0 14px rgba(255,214,120,.25)}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]):has(#s-hm.on) body{background:transparent}}
+html[data-theme="dark"]:has(#s-hm.on) body{background:transparent}
