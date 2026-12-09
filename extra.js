@@ -69,7 +69,7 @@ function sfx(t){
       o.connect(g);g.connect(AC.destination);o.start(n+t0);o.stop(n+t0+d+.02)};
     if(t==="tick")tone(880,0,.07,"triangle",.05);
     else if(t==="plin"){tone(660,0,.12,"sine",.06);tone(990,.09,.18,"sine",.05)}
-    else if(t==="door"){tone(150,0,.28,"sawtooth",.035);const o=AC.createOscillator();void o}
+    else if(t==="door"){const kn=(t0)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(190,n+t0);o.frequency.exponentialRampToValueAtTime(95,n+t0+.09);g.gain.setValueAtTime(0,n+t0);g.gain.linearRampToValueAtTime(.09,n+t0+.006);g.gain.exponentialRampToValueAtTime(.0001,n+t0+.14);o.connect(g);g.connect(AC.destination);o.start(n+t0);o.stop(n+t0+.16)};kn(0);kn(.13)}
   }catch(e){}
 }
 window.__sfx=sfx;
