@@ -480,3 +480,4 @@ section.on{animation:sin .28s ease-out}
 .btn,.tile,nav button,.row{transition:transform .12s}
 .btn:active,.tile:active,nav button:active,.row:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){section.on{animation:none}}
+#arr{border:0!important;outline:0}
