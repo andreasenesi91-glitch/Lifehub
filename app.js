@@ -331,9 +331,9 @@ function renderHome(){
   s.forEach(x=>{const d=n(x),r=h("div","row"),m=h("div","m");
     m.append(h("div","t",x.title),h("div","sub"+(d!==null&&d<0?" late":""),(d===null?"":d<0?"In ritardo · ":d===0?"Oggi · ":"Tra "+d+" g · ")+meta(x)));r.className+=" go";r.onclick=()=>openForm(x.type||"scad",x);r.append(h("span","em",emo(x)),m);L.append(r)});
 }
-function render(){if($("#s-hm").classList.contains("on"))$("#hi").textContent=greet();if(typeof renderSt==="function")renderSt();renderHome();renderCal();renderDl();renderSp();renderLists();renderEx()}
+function render(){if(typeof renderSt==="function")renderSt();renderHome();renderCal();renderDl();renderSp();renderLists();renderEx()}
 
-function go(t){tab=t;$("#hi").textContent=t==="hm"?greet():TT[t];window.scrollTo(0,0);
+function go(t){tab=t;window.scrollTo(0,0);
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+t))}
 $("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="add")openSheet();else go(b.dataset.t)};
@@ -419,7 +419,7 @@ $("#ex-del").onclick=function(){
   del("ex",exEd.id);resetExForm();setExTab("hist");toast("Spesa eliminata")};
 
 function renderSt(){
-  const A=window.__app;if(A){$("#gp-name").textContent=A.gname;$("#gp-code").textContent=A.gid;$("#st-mail").textContent=A.email||"";
+  const A=window.__app;if(A){$("#gp-name").textContent=A.gname;$("#bell-n").textContent=A.gname||"Casa";$("#bell2-n").textContent=A.gname||"Casa";$("#gp-name").hidden=!!A.admin;$("#gp-f").hidden=!A.admin;if(document.activeElement!==$("#gp-in"))$("#gp-in").value=A.gname||"";$("#gp-code").textContent=A.gid;$("#st-mail").textContent=A.email||"";
   const L=$("#gp-ppl");L.textContent="";
   const ids=A.members&&A.members.length?A.members:PPL.map(x=>x.id);
   if(!ids.length)L.append(h("div","sub","Nessuno ha ancora scelto il nome."));
@@ -435,7 +435,10 @@ function renderSt(){
   const n=meName||"";$("#av").textContent=(n[0]||"?").toUpperCase();
   $("#st-ini").textContent=(n[0]||"?").toUpperCase();$("#st-name").textContent=n||"Nessun nome";
   $("#st-sub").textContent=n?"Il tuo nome nell'app":"Tocca Cambia per scegliere";
-  const t=theme();document.querySelectorAll("#st-th button").forEach(b=>b.classList.toggle("on",b.dataset.v===t))}
+  const t=theme();document.querySelectorAll("#st-th button").forEach(b=>b.classList.toggle("on",b.dataset.v===t));
+  const k=skin();document.querySelectorAll("#st-sk button").forEach(b=>b.classList.toggle("on",b.dataset.s===k))}
+function skin(){try{return localStorage.getItem("cio_skin")||"casa"}catch(e){return"casa"}}
+function applySkin(s){$("#skin").media=s==="classico"?"not all":"all"}
 function theme(){try{return localStorage.getItem("cio_theme")||"auto"}catch(e){return"auto"}}
 function applyTheme(t){const r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else delete r.dataset.theme}
 applyTheme(theme());
@@ -445,9 +448,11 @@ $("#st-back").onclick=()=>go("hm");
 $("#gp-copy").onclick=async()=>{try{await navigator.clipboard.writeText(window.__app.gid);toast("Codice copiato")}catch(e){toast("Tieni premuto sul codice per copiarlo")}};
 $("#gp-share").onclick=async()=>{const A=window.__app;if(!A)return;const t="Entra nel mio gruppo su Life Hub: apri "+location.origin+location.pathname+", registrati e scegli \"Ho un codice\". Codice: "+A.gid;
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Invito copiato")}}catch(e){}};
+$("#gp-f").onsubmit=e=>{e.preventDefault();const A=window.__app,n=$("#gp-in").value.trim();if(!A||!A.admin||!n)return;A.rename(n).then(()=>toast("Nome della casa salvato")).catch(()=>toast("Salvataggio non riuscito"))};
 $("#st-out").onclick=()=>{if(window.__app)window.__app.signOut()};
 $("#st-ch").onclick=openWho;
 $("#st-th").onclick=e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("cio_theme",b.dataset.v)}catch(x){}applyTheme(b.dataset.v);renderSt()};
+$("#st-sk").onclick=e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("cio_skin",b.dataset.s)}catch(x){}applySkin(b.dataset.s);renderSt()};
 $("#st-dl").onclick=async()=>{
   try{const d=await claude.use("downloads");if(!d){toast("Download non disponibile qui");return}
     const o={esportato:new Date().toISOString(),scadenze:mem.dl,spesa:mem.sp,liste_spese:mem.lists,persone:mem.mem,spese:mem.ex};
@@ -458,7 +463,7 @@ $("#st-wipe").onclick=function(){
   if(this.dataset.c!=="1"){this.dataset.c="1";this.textContent="Tocca ancora per confermare";clearTimeout(wpT);
     wpT=setTimeout(()=>{this.dataset.c="";this.textContent="Cancella i dati salvati su questo dispositivo"},4000);return}
   clearTimeout(wpT);this.dataset.c="";this.textContent="Cancella i dati salvati su questo dispositivo";
-  try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&k!=="cio_theme"&&k!=="cio_me").forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&k!=="cio_theme"&&k!=="cio_skin"&&k!=="cio_me").forEach(k=>localStorage.removeItem(k))}catch(e){}
   if(!dbh){Object.keys(COL).forEach(k=>mem[k]=[]);SRC.dl=[];SRC.pdl=[];render()}
   toast("Dati del dispositivo cancellati")};
 
@@ -466,7 +471,7 @@ Object.keys(COL).forEach(k=>mem[k]=lsLoad(k));
 render();
 setExTab("bal");
 $("#mode").textContent="Dati salvati solo su questo dispositivo.";
-$("#date").textContent=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});$("#hi").textContent=greet();
+$("#date").textContent=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
 (async()=>{
   try{
     await window.__ready;

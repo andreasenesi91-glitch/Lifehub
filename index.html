@@ -10,19 +10,20 @@
 <meta name="apple-mobile-web-app-title" content="Life Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css"><link id="skin" rel="stylesheet" href="casa.css"><script>try{if(localStorage.getItem("cio_skin")==="classico")document.getElementById("skin").media="not all"}catch(e){}</script></head><body>
 <div class="date" id="date"></div><h1 id="hi">Life Hub</h1><button id="av" type="button" aria-label="Impostazioni">?</button>
+<div id="bell"><b id="bell-n">Casa</b><i></i></div>
 <nav id="nav"><button data-t="hm" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button><button data-t="dl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button><button id="add" class="plus"><span class="pl"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Aggiungi</button><button data-t="sp"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>Spesa</button><button data-t="ex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a3.5 3.5 0 1 0 0 6M8 11h5M8 13h5"/></svg>Spese</button></nav>
 <div class="sub" id="mode"></div>
 
 <section id="s-hm" class="on">
-<div class="card"><b style="font-size:20px">Life Hub</b><div class="tiles" style="margin-top:12px">
+<div class="card"><b style="font-size:20px">In casa</b><div class="tiles" style="margin-top:12px">
 <div class="tile" data-go="dl"><svg class="c1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><b id="n1">0</b><span>Oggi</span></div>
 <div class="tile" data-go="dl"><svg class="c2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b id="n2">0</b><span>Entro 7 giorni</span></div>
 <div class="tile" data-go="sp"><svg class="c3" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><b id="n3">0</b><span>Da comprare</span></div>
 <div class="tile" data-go="dl"><svg class="c4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="n4">0</b><span>In ritardo</span></div>
 </div></div>
-<div class="card"><b style="font-size:20px">In arrivo</b><div id="hm-l"></div></div></section>
+<div id="porch"><div id="door"><u id="dk"></u></div><div id="side"><div id="bell2"><b id="bell2-n">Casa</b><i></i></div><div id="arr"><div id="hm-l"></div></div></div></div><div id="lawn"></div></section>
 
 <section id="s-dl"><div class="card" id="cal"></div>
 <div class="hd" style="margin:16px 4px 0"><b id="dl-h"></b><button class="ghost" id="dl-all" hidden>Mostra tutte</button></div><div class="card" id="dl" style="margin-top:8px"></div></section>
@@ -57,12 +58,12 @@
 <section id="s-st">
 <button class="back" id="st-back" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Indietro</button>
 <div class="card"><b>Profilo</b><div class="prf" style="margin-top:10px"><div class="big" id="st-ini">?</div><div class="m"><b id="st-name">—</b><span class="sub" id="st-sub"></span></div><button class="btn" id="st-ch" type="button">Cambia</button></div></div>
-<div class="card"><b>Aspetto</b><div class="seg" id="st-th"><button data-v="auto">Automatico</button><button data-v="light">Chiaro</button><button data-v="dark">Scuro</button></div></div>
+<div class="card"><b>Aspetto</b><div class="seg" id="st-th"><button data-v="auto">Automatico</button><button data-v="light">Chiaro</button><button data-v="dark">Scuro</button></div><div class="sub">Stile</div><div class="seg" id="st-sk"><button data-s="casa">Casa</button><button data-s="classico">Classico</button></div></div>
 <div class="card"><b>Dati</b><div class="sub">Scarica una copia di scadenze, spesa e spese (comprese le tue voci private).</div>
 <button class="btn sec" id="st-dl" type="button">Scarica una copia</button>
 <button class="btn sec dng" id="st-wipe" type="button">Cancella i dati salvati su questo dispositivo</button>
 <div class="sub">Gli altri dati condivisi non vengono toccati.</div></div>
-<div class="card"><b>Gruppo</b><div class="sub" id="gp-name"></div>
+<div class="card"><b>Gruppo</b><div class="sub" id="gp-name"></div><form id="gp-f" hidden style="margin-top:8px"><div class="sub" style="width:100%;margin:0">Nome della casa (compare sul campanello)</div><input class="h" id="gp-in" placeholder="Nome della casa" maxlength="24" autocomplete="off"><button class="btn">Salva</button></form>
 <div class="sub" style="margin-top:12px"><b>Persone nel gruppo</b></div><div id="gp-ppl"></div>
 <div class="sub">Per invitare qualcuno: deve registrarsi e scegliere "Ho un codice".</div><div class="code" id="gp-code"></div>
 <button class="btn sec" id="gp-copy" type="button">Copia il codice</button><button class="btn sec" id="gp-share" type="button">Invia invito</button></div>

@@ -29,7 +29,7 @@ q("#au-f").onsubmit=async e=>{e.preventDefault();q("#au-err").textContent="";
 q("#au-rst").onclick=async()=>{const m=q("#au-mail").value.trim();
   if(!m){q("#au-err").textContent="Scrivi prima la tua e-mail qui sopra.";return}
   try{await sendPasswordResetEmail(auth,m);q("#au-err").textContent="Ti ho inviato un'e-mail per reimpostare la password."}catch(x){q("#au-err").textContent=errIt(x)}};
-const out=async()=>{try{await signOut(auth)}catch(e){}try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&k!=="cio_theme").forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+const out=async()=>{try{await signOut(auth)}catch(e){}try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&k!=="cio_theme"&&k!=="cio_skin").forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
 q("#gr-out").onclick=out;q("#gr-new").onsubmit=q("#gr-join").onsubmit=e=>e.preventDefault();
 const rnd=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return Array.from(a,x=>"abcdefghjkmnpqrstuvwxyz23456789"[x%31]).join("")};
 function chooseGroup(u,gref){
@@ -67,10 +67,10 @@ onAuthStateChanged(auth,async u=>{
     try{const g=await getDoc(gd);if(g.exists()){gname=g.data().name||gname;mem=g.data().members||[]}}catch(e){}
     shim(u,gid);
     const A=window.__app={gid,gname,email:u.email,uid:u.uid,members:mem,admin:mem[0]===u.uid,signOut:out,
-      remove:async id=>{if(!A.admin||id===u.uid)return;try{await deleteDoc(fsDoc(fs,"groups/"+gid+"/people/"+id))}catch(e){}await updateDoc(gd,{members:arrayRemove(id)})}};
+      rename:async n=>{await updateDoc(gd,{name:n.slice(0,24)})},remove:async id=>{if(!A.admin||id===u.uid)return;try{await deleteDoc(fsDoc(fs,"groups/"+gid+"/people/"+id))}catch(e){}await updateDoc(gd,{members:arrayRemove(id)})}};
     onSnapshot(gd,g=>{if(!g.exists())return;const m=g.data().members||[];
       if(!m.includes(u.uid)){deleteDoc(gref).catch(()=>{}).then(()=>location.reload());return}
-      A.members=m;A.admin=m[0]===u.uid;window.dispatchEvent(new Event("lh-group"))},()=>{});
+      A.members=m;A.admin=m[0]===u.uid;A.gname=g.data().name||A.gname;window.dispatchEvent(new Event("lh-group"))},()=>{});
     window.__go();
   }catch(x){
     q("#grp").hidden=false;q("#gr-err").textContent=errIt(x)+" Se il problema resta, esci e riprova."}
