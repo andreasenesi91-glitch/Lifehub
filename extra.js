@@ -1,0 +1,132 @@
+/* Life Hub - casa viva: meteo, stagioni, gatto, posta, suoni, porta che si apre */
+(function(){
+const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
+const R=document.documentElement;
+const get=(k,d)=>{try{const v=localStorage.getItem("cio_"+k);return v===null?d:v}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem("cio_"+k,v)}catch(e){}};
+
+/* ---------- stagioni, alba e tramonto ---------- */
+function season(){
+  const d=new Date(),m=d.getMonth(),dd=d.getDate();
+  R.dataset.season=m===11||m<2?"winter":m<5?"spring":m<8?"summer":"autumn";
+  const xm=(m===11&&dd>=8)||(m===0&&dd<=6);
+  if(xm)R.dataset.xmas="1";else delete R.dataset.xmas;
+  const h=d.getHours()+d.getMinutes()/60,mo=m;
+  const sr=(typeof SR!=="undefined"?SR:[7.6,7.1,6.4,6.7,6,5.6,5.8,6.3,6.9,7.4,6.8,7.4])[mo],ss=(typeof SS!=="undefined"?SS:[17.1,17.7,18.3,20,20.5,21,21,20.5,19.7,18.8,17,16.7])[mo];
+  let ph="";
+  if(h>=sr-.5&&h<sr+.7)ph="dawn";else if(h>=ss-.9&&h<ss+.3)ph="dusk";
+  if(ph)R.dataset.ph=ph;else delete R.dataset.ph;
+}
+season();setInterval(season,600000);
+
+/* ---------- interruttori in Impostazioni ---------- */
+const DEF={wx:"0",snd:"1"};
+function applyPrefs(){
+  QA("#cv .tg").forEach(g=>{const k=g.dataset.k,v=get(k,DEF[k]);g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))});
+}
+applyPrefs();
+document.addEventListener("click",e=>{
+  const b=e.target.closest("#cv .tg button");if(!b)return;
+  const k=b.closest(".tg").dataset.k;set(k,b.dataset.v);applyPrefs();
+  if(k==="wx"){if(b.dataset.v==="1")weather(true);else{delete R.dataset.wx}}
+  if(k==="snd"&&b.dataset.v==="1")sfx("plin");
+});
+
+/* ---------- meteo vero (Open-Meteo, senza chiavi) ---------- */
+function wxMap(c){
+  if(c>=95)return"storm";
+  if((c>=51&&c<=67)||(c>=80&&c<=82))return"rain";
+  if((c>=71&&c<=77)||c===85||c===86)return"snow";
+  if(c===45||c===48)return"fog";
+  if(c>=2)return"cloud";
+  return"clear"}
+function setWx(w){if(w&&w!=="clear")R.dataset.wx=w;else delete R.dataset.wx}
+async function weather(ask){
+  if(get("wx",DEF.wx)!=="1")return;
+  try{const c=JSON.parse(get("wxd","null"));if(c&&Date.now()-c.t<1200000){setWx(c.w);return}}catch(e){}
+  if(!navigator.geolocation){if(ask)tst("Posizione non disponibile");return}
+  navigator.geolocation.getCurrentPosition(async p=>{
+    try{
+      const u="https://api.open-meteo.com/v1/forecast?latitude="+p.coords.latitude.toFixed(2)+"&longitude="+p.coords.longitude.toFixed(2)+"&current=weather_code&timezone=auto";
+      const r=await fetch(u),j=await r.json(),w=wxMap(j.current.weather_code);
+      set("wxd",JSON.stringify({t:Date.now(),w}));setWx(w);if(ask)tst("Meteo aggiornato")
+    }catch(e){if(ask)tst("Meteo non disponibile ora")}
+  },()=>{if(ask){tst("Serve il permesso della posizione");set("wx","0");applyPrefs()}},{maximumAge:1800000,timeout:8000});
+}
+function tst(m){try{toast(m)}catch(e){}}
+weather(false);setInterval(()=>weather(false),1200000);
+
+/* ---------- suoni ---------- */
+let AC=null;
+function sfx(t){
+  if(get("snd",DEF.snd)!=="1")return;
+  try{if(navigator.vibrate)navigator.vibrate(t==="door"?[12,30,12]:10)}catch(e){}
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+    const n=AC.currentTime;
+    const tone=(f,t0,d,type,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,n+t0);
+      g.gain.setValueAtTime(0,n+t0);g.gain.linearRampToValueAtTime(v||.06,n+t0+.01);g.gain.exponentialRampToValueAtTime(.0001,n+t0+d);
+      o.connect(g);g.connect(AC.destination);o.start(n+t0);o.stop(n+t0+d+.02)};
+    if(t==="tick")tone(880,0,.07,"triangle",.05);
+    else if(t==="plin"){tone(660,0,.12,"sine",.06);tone(990,.09,.18,"sine",.05)}
+    else if(t==="door"){tone(150,0,.28,"sawtooth",.035);const o=AC.createOscillator();void o}
+  }catch(e){}
+}
+window.__sfx=sfx;
+document.addEventListener("click",e=>{
+  if(e.target.closest("#sp .row"))sfx("tick");
+  else if(e.target.closest("#mailbox"))sfx("plin");
+},true);
+document.addEventListener("submit",e=>{if(e.target.matches("#f-sp,#f-new,#f-ex"))sfx("plin")},true);
+
+/* ---------- la porta si apre quando tocchi un foglietto ---------- */
+const hl=Q("#hm-l");
+if(hl)hl.addEventListener("click",e=>{
+  const r=e.target.closest(".row");if(!r||r.__d)return;
+  const d=Q("#door");if(!d||getComputedStyle(d).display==="none")return;
+  e.stopImmediatePropagation();e.preventDefault();
+  d.classList.add("open");sfx("door");
+  setTimeout(()=>{d.classList.remove("open");r.__d=1;r.click();r.__d=0},430);
+},true);
+
+/* ---------- cassetta della posta ---------- */
+const created=x=>{const n=parseInt(String(x.id||"").slice(0,-4),36);return isFinite(n)?n:0};
+let seen=+get("seen",0);if(!seen){seen=Date.now();set("seen",seen)}
+function news(){
+  try{return[].concat(mem.dl||[],mem.sp||[],mem.ex||[]).filter(x=>created(x)>seen).length}catch(e){return 0}}
+function mail(){
+  const n=news(),m=Q("#mailbox"),b=Q("#mb-n");if(!m)return;
+  m.classList.toggle("on",n>0);b.textContent=n>9?"9+":n||""}
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#mailbox"))return;
+  const n=news();tst(n?(n===1?"1 novità dal gruppo":n+" novità dal gruppo"):"Nessuna novità");
+  seen=Date.now();set("seen",seen);mail()});
+/* le cose che aggiungi tu non contano come novità */
+if(typeof save==="function"){const _s=save;save=async function(){const r=await _s.apply(this,arguments);seen=Date.now();set("seen",seen);mail();return r}}
+
+/* ---------- finestre vive ---------- */
+function tiles(){
+  const t=QA("#s-hm .tile");if(t.length<4)return;
+  const n=i=>+(Q("#n"+i).textContent)||0;
+  t[0].classList.toggle("hot",n(1)>0);
+  t[1].classList.toggle("hot",n(2)>0);
+  t[3].classList.toggle("late",n(4)>0);
+  
+}
+
+/* ---------- salvadanaio nelle spese ---------- */
+function jar(){
+  const j=Q("#jar");if(!j)return;
+  let n=0;try{n=(mem.ex||[]).filter(e=>!e.settle).length}catch(e){}
+  const c=Math.min(9,Math.round(Math.min(1,n/24)*8)+(n?1:0));
+  let coins="";
+  for(let i=0;i<c;i++){const y=76-i*6.2,x=40+((i*7)%5-2)*2.2;
+    coins+='<ellipse cx="'+x+'" cy="'+y+'" rx="17" ry="5.5" fill="#E6B84A" stroke="#A9801E" stroke-width="1.2"/><ellipse cx="'+x+'" cy="'+(y-1.4)+'" rx="12" ry="3" fill="#F6D678" opacity=".75"/>'}
+  j.innerHTML='<svg viewBox="0 0 80 96" width="64" height="76" aria-hidden="true"><rect x="22" y="6" width="36" height="9" rx="3" fill="#8A5A38"/><path d="M18 17h44v6c6 3 8 9 8 15v42c0 6-5 10-11 10H21c-6 0-11-4-11-10V38c0-6 2-12 8-15z" fill="rgba(210,235,238,.45)" stroke="#7FA9AE" stroke-width="2.4"/>'+coins+'<path d="M17 34v38" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg><span>'+(n?n+(n===1?" spesa registrata":" spese registrate"):"Il salvadanaio è vuoto")+'</span>';
+}
+
+/* ---------- aggancio al render dell'app ---------- */
+function all(){tiles();mail();jar()}
+if(typeof render==="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{all()}catch(e){}return r}}
+all();
+})();
