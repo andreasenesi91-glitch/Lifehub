@@ -1,0 +1,71 @@
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,collection as fsCol,doc as fsDoc,setDoc,getDoc,deleteDoc,onSnapshot,updateDoc,arrayUnion} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyC0F6T80165m9uP5wRaVFmFJ1yUMzm1iyg",authDomain:"lifehub-d2bbe.firebaseapp.com",projectId:"lifehub-d2bbe",storageBucket:"lifehub-d2bbe.firebasestorage.app",messagingSenderId:"817475657151",appId:"1:817475657151:web:5abaaf38828a6e5a87950a"};
+const q=s=>document.querySelector(s);
+const app=initializeApp(cfg),auth=getAuth(app);
+let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache(),ignoreUndefinedProperties:true})}catch(e){fs=initializeFirestore(app,{ignoreUndefinedProperties:true})}
+const errIt=e=>{const c=(e&&e.code)||"";
+  if(/invalid-credential|wrong-password|user-not-found/.test(c))return"E-mail o password non corrette.";
+  if(c.includes("invalid-email"))return"L'e-mail non sembra valida.";
+  if(c.includes("email-already-in-use"))return"Esiste già un account con questa e-mail: usa Accedi.";
+  if(c.includes("weak-password"))return"La password deve avere almeno 6 caratteri.";
+  if(c.includes("network"))return"Nessuna connessione. Riprova.";
+  if(c.includes("too-many"))return"Troppi tentativi. Aspetta un po' e riprova.";
+  if(c.includes("operation-not-allowed"))return"L'accesso con e-mail non è attivo nel progetto Firebase.";
+  if(c.includes("permission"))return"Permesso negato dal database: controlla le regole di sicurezza.";
+  return"Qualcosa non ha funzionato ("+(c||"errore")+").";};
+let mode="in",regP=null;
+q("#au-seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
+  document.querySelectorAll("#au-seg button").forEach(x=>x.classList.toggle("on",x===b));
+  q("#au-name").hidden=mode!=="up";q("#au-go").textContent=mode==="up"?"Crea account":"Accedi";
+  q("#au-pw").autocomplete=mode==="up"?"new-password":"current-password";q("#au-err").textContent=""};
+q("#au-f").onsubmit=async e=>{e.preventDefault();q("#au-err").textContent="";
+  const m=q("#au-mail").value.trim(),p=q("#au-pw").value,n=q("#au-name").value.trim();
+  try{
+    if(mode==="up"){regP=(async()=>{const c=await createUserWithEmailAndPassword(auth,m,p);if(n)await updateProfile(c.user,{displayName:n})})();await regP}
+    else await signInWithEmailAndPassword(auth,m,p);
+  }catch(x){regP=null;q("#au-err").textContent=errIt(x)}};
+q("#au-rst").onclick=async()=>{const m=q("#au-mail").value.trim();
+  if(!m){q("#au-err").textContent="Scrivi prima la tua e-mail qui sopra.";return}
+  try{await sendPasswordResetEmail(auth,m);q("#au-err").textContent="Ti ho inviato un'e-mail per reimpostare la password."}catch(x){q("#au-err").textContent=errIt(x)}};
+const out=async()=>{try{await signOut(auth)}catch(e){}try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&k!=="cio_theme").forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+q("#gr-out").onclick=out;q("#gr-new").onsubmit=q("#gr-join").onsubmit=e=>e.preventDefault();
+const rnd=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return Array.from(a,x=>"abcdefghjkmnpqrstuvwxyz23456789"[x%31]).join("")};
+function chooseGroup(u,gref){
+  return new Promise(res=>{
+    q("#grp").hidden=false;const er=q("#gr-err");er.textContent="";
+    const done=async gid=>{await setDoc(gref,{gid});q("#grp").hidden=true;res(gid)};
+    q("#gr-new").onsubmit=async e=>{e.preventDefault();er.textContent="";
+      try{const gid=rnd();await setDoc(fsDoc(fs,"groups/"+gid),{name:(q("#gr-n").value.trim()||"Casa"),members:[u.uid],created:Date.now()});await done(gid)}catch(x){er.textContent=errIt(x)}};
+    q("#gr-join").onsubmit=async e=>{e.preventDefault();er.textContent="";
+      const gid=q("#gr-c").value.trim();
+      try{await updateDoc(fsDoc(fs,"groups/"+gid),{members:arrayUnion(u.uid)});await done(gid)}
+      catch(x){er.textContent=(x&&/not-found|permission/.test(x.code||""))?"Codice non valido.":errIt(x)}};
+  });
+}
+function shim(u,gid){
+  const P=p=>{const pre="data/users/"+u.uid+"/";
+    if(p.startsWith(pre)){let r=p.slice(pre.length);if(r==="profile")r="meta/profile";else if(r==="lists/deadlines")r="deadlines";return"users/"+u.uid+"/"+r}
+    return"groups/"+gid+"/"+p};
+  const dref=r=>({set:o=>setDoc(r,o),delete:()=>deleteDoc(r),get:async()=>{const s=await getDoc(r);return{exists:s.exists(),data:()=>s.data()}}});
+  const db={collection:p=>{const c=fsCol(fs,P(p));return{onSnapshot:(ok,err)=>onSnapshot(c,s=>ok({docs:s.docs.map(d=>({data:()=>d.data()}))}),err),doc:id=>dref(fsDoc(c,id))}},doc:p=>dref(fsDoc(fs,P(p)))};
+  const user={me:async()=>({id:u.uid,name:(auth.currentUser&&auth.currentUser.displayName)||""})};
+  const downloads={save:async({filename,data})=>{const b=new Blob([data],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
+  window.claude={use:async n=>({db,user,downloads})[n]||null};
+}
+onAuthStateChanged(auth,async u=>{
+  if(!u){q("#grp").hidden=true;q("#auth").hidden=false;return}
+  q("#auth").hidden=true;
+  if(regP)await regP.catch(()=>{});
+  try{
+    const gref=fsDoc(fs,"users/"+u.uid+"/meta/group");
+    const s=await getDoc(gref);let gid=s.exists()?s.data().gid:null;
+    if(!gid)gid=await chooseGroup(u,gref);
+    let gname="Gruppo";try{const g=await getDoc(fsDoc(fs,"groups/"+gid));if(g.exists())gname=g.data().name||gname}catch(e){}
+    shim(u,gid);
+    window.__app={gid,gname,email:u.email,signOut:out};
+    window.__go();
+  }catch(x){
+    q("#grp").hidden=false;q("#gr-err").textContent=errIt(x)+" Se il problema resta, esci e riprova."}
+});
