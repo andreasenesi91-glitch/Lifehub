@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Life Hub</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#81d8d0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Life Hub">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="date" id="date"></div><h1 id="hi">Life Hub</h1><button id="av" type="button" aria-label="Impostazioni">?</button>
+<nav id="nav"><button data-t="hm" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button><button data-t="dl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button><button id="add" class="plus"><span class="pl"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Aggiungi</button><button data-t="sp"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>Spesa</button><button data-t="ex"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a3.5 3.5 0 1 0 0 6M8 11h5M8 13h5"/></svg>Spese</button></nav>
+<div class="sub" id="mode"></div>
+
+<section id="s-hm" class="on">
+<div class="card"><b style="font-size:20px">Life Hub</b><div class="tiles" style="margin-top:12px">
+<div class="tile" data-go="dl"><svg class="c1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><b id="n1">0</b><span>Oggi</span></div>
+<div class="tile" data-go="dl"><svg class="c2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b id="n2">0</b><span>Entro 7 giorni</span></div>
+<div class="tile" data-go="sp"><svg class="c3" viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6.5"/><circle cx="9" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg><b id="n3">0</b><span>Da comprare</span></div>
+<div class="tile" data-go="dl"><svg class="c4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="n4">0</b><span>In ritardo</span></div>
+</div></div>
+<div class="card"><b style="font-size:20px">In arrivo</b><div id="hm-l"></div></div></section>
+
+<section id="s-dl"><div class="card" id="cal"></div>
+<div class="hd" style="margin:16px 4px 0"><b id="dl-h"></b><button class="ghost" id="dl-all" hidden>Mostra tutte</button></div><div class="card" id="dl" style="margin-top:8px"></div></section>
+
+<section id="s-sp">
+<div class="card"><form id="f-sp"><input class="h" id="sp-t" placeholder="Aggiungi (anche più voci con la virgola)" required maxlength="200" autocomplete="off"><button class="btn">Aggiungi</button></form></div>
+<div class="card"><div class="hd"><b id="sp-h">Da comprare</b><span class="sub" id="sp-n"></span></div><div class="seg" id="sp-seg"><button data-m="cat">Per reparto</button><button data-m="az">A-Z</button></div><div id="sp"></div></div>
+<div id="sp-b" style="display:none;gap:8px"><button class="btn sec" id="clr" type="button">Rimuovi i presi</button><button class="btn sec dng" id="clrall" type="button">Elimina lista</button></div></section>
+
+<section id="s-ex">
+<div id="ex-home"><div id="ex-lists"></div>
+<div class="card lcard add" id="ex-add">＋ Nuova lista</div>
+<div class="card" id="nl" hidden><form id="f-list"><input class="h" id="nl-n" placeholder="Nome lista (es. Vacanze)" required maxlength="30" autocomplete="off"><button class="btn">Crea</button></form></div></div>
+<div id="ex-list" hidden>
+<button class="back" id="ex-back" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Tutte le liste</button>
+<div id="ex-name"></div>
+<div class="seg" id="ex-seg"><button data-p="add">Aggiungi</button><button data-p="bal">Saldi</button><button data-p="hist">Storico</button><button data-p="ppl">Gestisci</button></div>
+<div class="card xp" data-p="add"><b id="ex-h">Nuova spesa</b><form id="f-ex" style="margin-top:8px">
+<label class="fl wide"><span>Cosa è stato pagato</span><input id="ex-t" placeholder="es. Cena, bolletta luce" required maxlength="80"></label>
+<label class="fl"><span>Importo €</span><input id="ex-a" inputmode="decimal" placeholder="0,00" required></label>
+<label class="fl"><span>Chi ha pagato</span><select id="ex-p"></select></label>
+<label class="fl wide"><span>Come si divide</span><select id="ex-m"></select></label>
+<label class="fl wide" id="ex-wl" hidden><span>A carico di</span><select id="ex-w"></select></label>
+<button class="btn f" id="ex-sub">Registra spesa</button><button class="btn f sec" id="ex-cx" type="button" hidden>Annulla modifica</button><button class="btn f sec dng" id="ex-del" type="button" hidden>Elimina spesa</button></form></div>
+<div class="card xp" data-p="bal"><b>Chi deve pagare</b><div id="bal"></div></div>
+<div class="card xp" data-p="hist"><b>Storico spese</b><div id="exl"></div></div>
+<div class="card xp" data-p="ppl"><div class="hd"><b>Chi partecipa a questa lista</b><button class="ghost" id="me-ch" type="button" style="font-size:14px;color:var(--ac);font-weight:600"></button></div><div class="sub" id="me-l"></div><div id="mem"></div>
+<form id="f-mem" style="margin-top:8px"><input class="h" id="mem-n" placeholder="Nome" required maxlength="30"><button class="btn">Aggiungi persona</button></form></div>
+<div class="card" id="lset" hidden><b>Questa lista</b><form id="f-ren" style="margin-top:8px"><input class="h" id="ren-n" required maxlength="30"><button class="btn">Rinomina</button></form><button class="btn sec dng" id="ls-del" type="button" style="width:100%;margin-top:8px">Elimina lista</button></div>
+</div>
+</section>
+<section id="s-st">
+<button class="back" id="st-back" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Indietro</button>
+<div class="card"><b>Profilo</b><div class="prf" style="margin-top:10px"><div class="big" id="st-ini">?</div><div class="m"><b id="st-name">—</b><span class="sub" id="st-sub"></span></div><button class="btn" id="st-ch" type="button">Cambia</button></div></div>
+<div class="card"><b>Aspetto</b><div class="seg" id="st-th"><button data-v="auto">Automatico</button><button data-v="light">Chiaro</button><button data-v="dark">Scuro</button></div></div>
+<div class="card"><b>Dati</b><div class="sub">Scarica una copia di scadenze, spesa e spese (comprese le tue voci private).</div>
+<button class="btn sec" id="st-dl" type="button">Scarica una copia</button>
+<button class="btn sec dng" id="st-wipe" type="button">Cancella i dati salvati su questo dispositivo</button>
+<div class="sub">Gli altri dati condivisi non vengono toccati.</div></div>
+<div class="card"><b>Gruppo</b><div class="sub" id="gp-name"></div>
+<div class="sub" style="margin-top:12px"><b>Persone nel gruppo</b></div><div id="gp-ppl"></div>
+<div class="sub">Per invitare qualcuno: deve registrarsi e scegliere "Ho un codice".</div><div class="code" id="gp-code"></div>
+<button class="btn sec" id="gp-copy" type="button">Copia il codice</button><button class="btn sec" id="gp-share" type="button">Invia invito</button></div>
+<div class="card"><b>Account</b><div class="sub" id="st-mail"></div><button class="btn sec dng" id="st-out" type="button">Esci dall'account</button></div>
+<div class="card"><b>Info</b><div class="sub" style="font-size:14px;line-height:1.5">Scadenze, spesa e liste di spesa sono condivise con le persone del tuo gruppo. Le voci con 🔒 "Solo io" sono salvate in un'area privata del tuo account: nessun altro le vede.</div></div>
+</section>
+<div id="ov" hidden><div id="sheet">
+<div id="menu-w"><div class="sh-t"><b>Cosa vuoi aggiungere?</b><button class="ghost" id="x" type="button">✕</button></div><div id="menu"></div></div>
+<div id="fm" hidden><div class="sh-t"><button class="ghost" id="back" type="button">‹ Indietro</button><b id="fm-h"></b><span style="width:70px"></span></div><form id="f-new"></form></div>
+</div></div>
+<div id="who" class="ovl" hidden><div class="shb">
+<div class="sh-t"><b>Chi sei?</b><button class="ghost" id="who-x" type="button">✕</button></div>
+<div class="sub" style="color:var(--tt);margin:0 4px 6px">Così l'app ti riconosce e preimposta il tuo nome.</div>
+<div id="who-l"></div>
+<form id="who-f" class="card" style="margin-top:10px"><input class="h" id="who-n" placeholder="Il tuo nome" required maxlength="30" autocomplete="off"><button class="btn">Conferma</button></form>
+</div></div>
+<div id="auth" hidden><div class="ab">
+<div class="logo">Life Hub</div><div class="sub">Scadenze, spesa e spese di casa, insieme.</div>
+<div class="seg" id="au-seg"><button data-m="in" class="on">Accedi</button><button data-m="up">Registrati</button></div>
+<form id="au-f" class="card"><input class="h" id="au-name" placeholder="Il tuo nome" maxlength="30" autocomplete="given-name" hidden>
+<input class="h" id="au-mail" type="email" placeholder="E-mail" required autocomplete="email">
+<input class="h" id="au-pw" type="password" placeholder="Password (almeno 6 caratteri)" required minlength="6" autocomplete="current-password">
+<button class="btn" id="au-go">Accedi</button></form>
+<div class="err" id="au-err"></div><button class="ghost" id="au-rst" type="button">Password dimenticata?</button>
+</div></div>
+<div id="grp" hidden><div class="ab">
+<div class="logo">Il tuo gruppo</div><div class="sub">Scadenze, spesa e spese condivise vivono in un gruppo, per esempio la tua casa. Creane uno, oppure entra con il codice che ti ha dato un'altra persona.</div>
+<form id="gr-new" class="card"><b>Crea un gruppo</b><input class="h" id="gr-n" placeholder="Nome (es. Casa)" maxlength="30" value="Casa"><button class="btn">Crea</button></form>
+<form id="gr-join" class="card"><b>Ho un codice</b><input class="h" id="gr-c" placeholder="Codice del gruppo" required maxlength="40" autocapitalize="none" autocorrect="off" autocomplete="off"><button class="btn">Entra</button></form>
+<div class="err" id="gr-err"></div><button class="ghost" id="gr-out" type="button">Esci dall'account</button>
+</div></div>
+<div id="toast"></div>
+
+<script>window.__ready=new Promise(r=>{window.__go=r})</script>
+<script type="module" src="firebase.js"></script>
+<script src="app.js"></script></body></html>
