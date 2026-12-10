@@ -325,7 +325,11 @@ function openForm(k,x){
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
     add("Per chi",opt(ctl("select","who"),["Tutti",...allNames()],g("who")),"whoL");
   }
-  const syncV=()=>f.querySelectorAll(".whoL").forEach(l=>l.hidden=vis.value==="me");vis.onchange=syncV;syncV();
+  if(k!=="ric"){const AL=[["","Nessuna"],["0","All'ora esatta"],["10","10 minuti prima"],["60","1 ora prima"],["1440","1 giorno prima"],["2880","2 giorni prima"]];
+    const al=add("Notifica per questo impegno",opt(ctl("select","al"),AL,g("al","")==null?"":String(g("al",""))),"wide");
+    al.parentElement.firstChild.append(h("em","pro","PRO"));
+    const hint=h("div","sub","Se non c'è un orario, l'avviso parte alle 9. Serve avere le notifiche attive.");hint.style.cssText="font-size:13px;margin:-4px 0 4px";f.append(hint)}
+    const syncV=()=>f.querySelectorAll(".whoL").forEach(l=>l.hidden=vis.value==="me");vis.onchange=syncV;syncV();
   add("Note e appunti",ctl("textarea","note",{rows:4,maxLength:600,placeholder:"Scrivi qui quello che ti serve ricordare",value:g("note","")}),"wide");
   f.append(h("button","btn f",x?"Salva modifiche":"Aggiungi"));
   if(x){const d=h("button","btn f dng","Elimina");d.type="button";let c=false;
@@ -344,6 +348,7 @@ $("#f-new").onsubmit=e=>{e.preventDefault();
       o.rot=R;o.who=editing&&editing.rot&&R.includes(editing.who)?editing.who:R[0];if(!o.rep)o.rep="w"}else delete o.rot}
   if(cur==="ric"){o.cat="Ricorrenza";o.rep="y"}
   if(cur==="alt"){o.cat=v("cat").trim()||"Altro";o.time=v("time");o.rep=v("rep");o.who=v("who")}
+  {const al=v("al");if(al!==""){o.al=+al;o.alBy=meName||""}else{delete o.al;delete o.alBy}}
   delete o.scope;if(o.vis==="me"){delete o.who;delete o.rot}
   if(editing&&dbh&&(editing.vis||"shared")!==o.vis){del("dl",editing.id);o.id=null}
   save("dl",o);closeSheet();

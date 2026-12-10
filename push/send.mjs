@@ -7,6 +7,11 @@ const test=process.env.TEST==="1";
 const tz=d=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome"}).format(d);
 const now=new Date(),today=tz(now);
 const hour=+new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"numeric",hour12:false}).format(now)%24;
+const minute=+new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",minute:"numeric"}).format(now);
+// da data/ora locali (Roma) a istante UTC in millisecondi
+const romeMs=(d,t)=>{const [y,m,dd]=d.split("-").map(Number),[hh,mm]=(t||"09:00").split(":").map(Number);let g=Date.UTC(y,m-1,dd,hh,mm);
+  for(let i=0;i<2;i++){const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date(g)).map(x=>[x.type,x.value]));
+    const as=Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute);g+=Date.UTC(y,m-1,dd,hh,mm)-as}return g};
 const dn=s=>Math.round((new Date(s+"T00:00:00Z")-new Date(today+"T00:00:00Z"))/864e5);
 const shift=(d,r)=>{const x=new Date(d+"T12:00:00Z");if(r==="m")x.setUTCMonth(x.getUTCMonth()+1);else x.setUTCFullYear(x.getUTCFullYear()+1);return x.toISOString().slice(0,10)};
 const eff=x=>{if(!x.date)return"";if(x.type!=="ric")return x.date;let d=x.date;while(d<today)d=shift(d,"y");return d};
@@ -21,6 +26,7 @@ const wasteTomorrow=cfg=>{
   const r=cfg.r[d.getUTCDay()]||{},ab=isoWeek(d)%2===1?"A":"B",out=[];
   for(const id of Object.keys(TY)){const s=r[id];if(s===1||(s===2&&ab==="A")||(s===3&&ab==="B"))out.push(id==="altro"&&cfg.o?cfg.o:TY[id])}
   return out};
+const nowMs=Date.now();
 const gcache={},wcache={},ncache={};
 const users=await db.collection("users").listDocuments();
 let sent=0;
@@ -31,16 +37,28 @@ for(const uref of users){
   const tokens=P.tokens||[];
   if(!tokens.length)continue;
   const slot=[8,12,19].includes(P.slot)?P.slot:8,wantWaste=P.waste!==false,early=P.early!==false,wantTurn=P.turn!==false;
-  const doDl=test||hour===slot,doWaste=test||(wantWaste&&hour===19);
-  if(!doDl&&!doWaste)continue;
+  const first=minute<15,doDl=test||(first&&hour===slot),doWaste=test||(first&&wantWaste&&hour===19);
   const gs=await uref.collection("meta").doc("group").get();
   const gid=gs.exists?gs.data().gid:null;
   const parts=[];
   let myName="";
+  const alerts=[];
   if(gid){const k=gid+"/"+uref.id;if(!(k in ncache)){try{const p=await db.collection("groups").doc(gid).collection("people").doc(uref.id).get();ncache[k]=p.exists?(p.data().name||""):""}catch(e){ncache[k]=""}}myName=ncache[k]}
+  let items=await list(uref.collection("deadlines"));
+  if(gid){if(!gcache[gid])gcache[gid]=await list(db.collection("groups").doc(gid).collection("deadlines"));items=items.concat(gcache[gid])}
+  // avvisi per il singolo impegno (campo "al" = minuti prima)
+  let sentMap={};const aref=uref.collection("meta").doc("alerts");
+  {const hasAl=items.some(x=>x.al!=null&&x.al!==""&&!x.done&&x.date);
+   if(hasAl&&!test){const a=await aref.get();sentMap=a.exists?a.data():{};
+    for(const x of items){
+      if(x.al==null||x.al===""||x.done||!x.date)continue;
+      if(x.alBy&&x.alBy!==myName)continue;
+      const ev=romeMs(eff(x),x.time),at=ev-x.al*60000,k=x.id+"@"+eff(x)+"@"+x.al;
+      if(sentMap[k]||nowMs<at||nowMs>at+90*60000)continue;
+      const mins=Math.round((ev-nowMs)/60000);
+      alerts.push({k,title:"⏰ "+x.title,body:(mins<=1?"Adesso":mins<60?"Tra "+mins+" minuti":mins<1440?"Tra "+Math.round(mins/60)+" ore":"Domani")+(x.time?" · "+x.time:"")+(x.place?" · "+x.place:"")})}}}
+  if(!doDl&&!doWaste&&!alerts.length)continue;
   if(doDl){
-    let items=await list(uref.collection("deadlines"));
-    if(gid){if(!gcache[gid])gcache[gid]=await list(db.collection("groups").doc(gid).collection("deadlines"));items=items.concat(gcache[gid])}
     const late=[],td=[],tm=[],soon=[];
     for(const x of items){
       if(x.done||!x.date)continue;
@@ -60,6 +78,10 @@ for(const uref of users){
     const w=wasteTomorrow(wcache[gid]);
     if(w.length)parts.push("🗑️ Domani raccolta: "+w.join(", ")+" — esponi stasera");
   }
+  for(const a of alerts){
+    const r=await msg.sendEachForMulticast({tokens,data:{title:a.title,body:a.body},webpush:{headers:{Urgency:"high",TTL:"3600"}}});
+    sent+=r.successCount;sentMap[a.k]=nowMs}
+  if(alerts.length){const keep=Object.fromEntries(Object.entries(sentMap).filter(([,v])=>typeof v==="number"&&nowMs-v<10*864e5));await aref.set(keep)}
   if(!parts.length&&!test)continue;
   const body=parts.length?parts.join("\n"):"Nessuna scadenza: casa in ordine ☀️";
   const r=await msg.sendEachForMulticast({tokens,data:{title:test?"Life Hub (prova)":"Life Hub",body},webpush:{headers:{Urgency:"high",TTL:"43200"}}});
