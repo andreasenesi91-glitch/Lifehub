@@ -1,42 +1,66 @@
-// Invia ogni mattina la notifica con le scadenze (eseguito da GitHub Actions).
+// Invia le notifiche (eseguito da GitHub Actions ogni ora utile).
 import admin from "firebase-admin";
 const sa=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 admin.initializeApp({credential:admin.credential.cert(sa)});
 const db=admin.firestore(),msg=admin.messaging();
 const test=process.env.TEST==="1";
-const rome=d=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome"}).format(d); // YYYY-MM-DD
-const today=rome(new Date());
+const tz=d=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome"}).format(d);
+const now=new Date(),today=tz(now);
+const hour=+new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"numeric",hour12:false}).format(now)%24;
 const dn=s=>Math.round((new Date(s+"T00:00:00Z")-new Date(today+"T00:00:00Z"))/864e5);
 const shift=(d,r)=>{const x=new Date(d+"T12:00:00Z");if(r==="m")x.setUTCMonth(x.getUTCMonth()+1);else x.setUTCFullYear(x.getUTCFullYear()+1);return x.toISOString().slice(0,10)};
 const eff=x=>{if(!x.date)return"";if(x.type!=="ric")return x.date;let d=x.date;while(d<today)d=shift(d,"y");return d};
 const list=async col=>{const s=await col.get();return s.docs.map(d=>({id:d.id,...d.data()}))};
-const gcache={};
+const IMPORTANT=["Assicurazione","Bollo auto","Revisione","Affitto"];
+// raccolta differenziata
+const TY={umido:"Umido",plastica:"Plastica",carta:"Carta",vetro:"Vetro",indiff:"Indifferenziato",verde:"Verde",altro:"Altro"};
+const isoWeek=d=>{const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+const wasteTomorrow=cfg=>{
+  if(!cfg||!cfg.r)return[];
+  const d=new Date(today+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);
+  const r=cfg.r[d.getUTCDay()]||{},ab=isoWeek(d)%2===1?"A":"B",out=[];
+  for(const id of Object.keys(TY)){const s=r[id];if(s===1||(s===2&&ab==="A")||(s===3&&ab==="B"))out.push(id==="altro"&&cfg.o?cfg.o:TY[id])}
+  return out};
+const gcache={},wcache={};
 const users=await db.collection("users").listDocuments();
 let sent=0;
+const fmt=(l,a)=>l+": "+a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"");
 for(const uref of users){
   const ps=await uref.collection("meta").doc("push").get();
-  const tokens=ps.exists?(ps.data().tokens||[]):[];
+  const P=ps.exists?ps.data():{};
+  const tokens=P.tokens||[];
   if(!tokens.length)continue;
+  const slot=[8,12,19].includes(P.slot)?P.slot:8,wantWaste=P.waste!==false,early=P.early!==false;
+  const doDl=test||hour===slot,doWaste=test||(wantWaste&&hour===19);
+  if(!doDl&&!doWaste)continue;
   const gs=await uref.collection("meta").doc("group").get();
   const gid=gs.exists?gs.data().gid:null;
-  let items=await list(uref.collection("deadlines"));
-  if(gid){if(!gcache[gid])gcache[gid]=await list(db.collection("groups").doc(gid).collection("deadlines"));items=items.concat(gcache[gid])}
-  const late=[],td=[],tm=[];
-  for(const x of items){
-    if(x.done||!x.date||x.type==="att"||x.type==="alt")continue;
-    const n=dn(eff(x));const t=x.time?x.time+" ":"";
-    if(n<0)late.push(x.title);else if(n===0)td.push(t+x.title);else if(n===1)tm.push(t+x.title);
-  }
   const parts=[];
-  const fmt=(l,a)=>l+": "+a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"");
-  if(late.length)parts.push(fmt("In ritardo",late));
-  if(td.length)parts.push(fmt("Oggi",td));
-  if(tm.length)parts.push(fmt("Domani",tm));
+  if(doDl){
+    let items=await list(uref.collection("deadlines"));
+    if(gid){if(!gcache[gid])gcache[gid]=await list(db.collection("groups").doc(gid).collection("deadlines"));items=items.concat(gcache[gid])}
+    const late=[],td=[],tm=[],soon=[];
+    for(const x of items){
+      if(x.done||!x.date||x.type==="att"||x.type==="alt")continue;
+      const n=dn(eff(x)),t=x.time?x.time+" ":"";
+      if(n<0)late.push(x.title);else if(n===0)td.push(t+x.title);else if(n===1)tm.push(t+x.title);
+      else if(early&&n===7&&IMPORTANT.includes(x.cat))soon.push(x.title);
+    }
+    if(late.length)parts.push(fmt("⚠️ In ritardo",late));
+    if(td.length)parts.push(fmt("📌 Oggi",td));
+    if(tm.length)parts.push(fmt("🗓️ Domani",tm));
+    if(soon.length)parts.push(fmt("⏳ Tra 7 giorni",soon));
+  }
+  if(doWaste&&gid){
+    if(!(gid in wcache)){try{const w=await db.collection("groups").doc(gid).collection("waste").doc("cfg").get();wcache[gid]=w.exists?JSON.parse(w.data().json):null}catch(e){wcache[gid]=null}}
+    const w=wasteTomorrow(wcache[gid]);
+    if(w.length)parts.push("🗑️ Domani raccolta: "+w.join(", ")+" — esponi stasera");
+  }
   if(!parts.length&&!test)continue;
-  const body=parts.length?parts.join(" · "):"Nessuna scadenza: casa in ordine ☀️";
+  const body=parts.length?parts.join("\n"):"Nessuna scadenza: casa in ordine ☀️";
   const r=await msg.sendEachForMulticast({tokens,data:{title:test?"Life Hub (prova)":"Life Hub",body},webpush:{headers:{Urgency:"high",TTL:"43200"}}});
   sent+=r.successCount;
   const bad=[];r.responses.forEach((x,i)=>{if(!x.success&&/registration-token-not-registered|invalid-argument|invalid-registration/.test(x.error?.code||""))bad.push(tokens[i])});
   if(bad.length)await uref.collection("meta").doc("push").update({tokens:admin.firestore.FieldValue.arrayRemove(...bad)});
 }
-console.log("Notifiche inviate:",sent);
+console.log("Ora Roma:",hour,"Notifiche inviate:",sent);

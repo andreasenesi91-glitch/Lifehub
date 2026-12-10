@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Life Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=24"><link id="skin" rel="stylesheet" href="casa.css?v=24"><script>(function(){try{var t=localStorage.getItem("cio_theme")||"auto",d=new Date(),h=d.getHours()+d.getMinutes()/60,m=d.getMonth(),SR=[7.6,7.1,6.4,6.7,6,5.6,5.8,6.3,6.9,7.4,6.8,7.4],SS=[17.1,17.7,18.3,20,20.5,21,21,20.5,19.7,18.8,17,16.7];document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(h<SR[m]||h>=SS[m]+.3?"dark":"light")}catch(e){}})()</script><script>try{if(localStorage.getItem("cio_skin")==="classico")document.getElementById("skin").media="not all"}catch(e){}</script></head><body>
+<link rel="stylesheet" href="style.css?v=25"><link id="skin" rel="stylesheet" href="casa.css?v=25"><script>(function(){try{var t=localStorage.getItem("cio_theme")||"auto",d=new Date(),h=d.getHours()+d.getMinutes()/60,m=d.getMonth(),SR=[7.6,7.1,6.4,6.7,6,5.6,5.8,6.3,6.9,7.4,6.8,7.4],SS=[17.1,17.7,18.3,20,20.5,21,21,20.5,19.7,18.8,17,16.7];document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(h<SR[m]||h>=SS[m]+.3?"dark":"light")}catch(e){}})()</script><script>try{if(localStorage.getItem("cio_skin")==="classico")document.getElementById("skin").media="not all"}catch(e){}</script></head><body>
 <div class="date" id="date"></div><h1 id="hi">Life Hub<small id="hi-n"></small></h1><script>try{var n=localStorage.getItem("cio_me");if(n)document.getElementById("hi-n").textContent=n;var hh=new Date().getHours();document.getElementById("hi-n").dataset.g=(hh<5?"Buonanotte":hh<13?"Buongiorno":hh<18?"Buon pomeriggio":"Buonasera")+", "}catch(e){}</script><button id="av" type="button" aria-label="Impostazioni">?</button>
 <div id="bell"><b id="bell-n">Casa</b><i></i></div>
 <div id="wx"></div><div id="smoke"><i></i><i></i><i></i></div><div id="lights"></div>
@@ -65,7 +65,10 @@
 <div class="card" id="cv"><b>Casa viva</b>
 <div class="rw"><span>Meteo sulla casa<small>Pioggia e neve vere, in base a dove sei</small></span><div class="seg tg" data-k="wx"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
 <div class="rw"><span>Suoni e vibrazione</span><div class="seg tg" data-k="snd"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
-<div class="rw"><span>Notifiche<small id="pn-s">Ogni mattina ti ricordo le scadenze</small></span><button class="btn sec" id="pn-b" type="button" style="width:auto;margin:0;padding:10px 14px">Attiva</button></div></div>
+<div class="rw"><span>Notifiche<small id="pn-s">Ogni mattina ti ricordo le scadenze</small></span><button class="btn sec" id="pn-b" type="button" style="width:auto;margin:0;padding:10px 14px">Attiva</button></div>
+<div class="rw"><span>Orario<small>Quando ricevere il riepilogo</small></span><div class="seg tg" data-k="pslot" style="width:190px"><button data-v="8">Mattina</button><button data-v="12">Pranzo</button><button data-v="19">Sera</button></div></div>
+<div class="rw"><span>Raccolta differenziata<small>La sera prima, alle 19</small></span><div class="seg tg" data-k="pwaste"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
+<div class="rw"><span>Preavviso 7 giorni<small>Assicurazione, bollo, revisione, affitto</small></span><div class="seg tg" data-k="pearly"><button data-v="1">Sì</button><button data-v="0">No</button></div></div></div>
 <div class="card"><b>Dati</b><div class="sub">Scarica una copia di scadenze, spesa e spese (comprese le tue voci private).</div>
 <button class="btn sec" id="st-dl" type="button">Scarica una copia</button>
 <button class="btn sec dng" id="st-wipe" type="button">Cancella i dati salvati su questo dispositivo</button>
@@ -106,5 +109,5 @@
 <div id="toast"></div>
 
 <script>window.__ready=new Promise(r=>{window.__go=r})</script>
-<script type="module" src="firebase.js?v=24"></script>
-<script src="app.js?v=24"></script><script src="extra.js?v=24"></script><script src="waste.js?v=24"></script></body></html>
+<script type="module" src="firebase.js?v=25"></script>
+<script src="app.js?v=25"></script><script src="extra.js?v=25"></script><script src="waste.js?v=25"></script></body></html>

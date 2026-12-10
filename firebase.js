@@ -14,8 +14,9 @@ window.__push={vapid:"BHum-x_-eSVjbdpOsqT7V5aXyhG7ymhXSfZvi50l4YmbG8QCPWliOfOU0C
     const reg=await navigator.serviceWorker.ready;
     const token=await getToken(getMessaging(app),{vapidKey:window.__push.vapid,serviceWorkerRegistration:reg});
     if(!token)throw new Error("notoken");
-    await setDoc(fsDoc(fs,"users/"+u.uid+"/meta/push"),{tokens:arrayUnion(token),name:u.displayName||"",ts:Date.now()},{merge:true});
-    return token}};
+    await setDoc(fsDoc(fs,"users/"+u.uid+"/meta/push"),{tokens:arrayUnion(token),name:u.displayName||"",ts:Date.now(),...(window.__pushPrefs?window.__pushPrefs():{})},{merge:true});
+    return token},
+  async save(o){const u=auth.currentUser;if(!u)return;await setDoc(fsDoc(fs,"users/"+u.uid+"/meta/push"),o,{merge:true})}};
 const errIt=e=>{const c=(e&&e.code)||"";
   if(/invalid-credential|wrong-password|user-not-found/.test(c))return"E-mail o password non corrette.";
   if(c.includes("invalid-email"))return"L'e-mail non sembra valida.";
