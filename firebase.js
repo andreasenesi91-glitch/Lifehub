@@ -5,6 +5,17 @@ const cfg={apiKey:"AIzaSyC0F6T80165m9uP5wRaVFmFJ1yUMzm1iyg",authDomain:"lifehub-
 const q=s=>document.querySelector(s);
 const app=initializeApp(cfg),auth=getAuth(app);
 let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache(),ignoreUndefinedProperties:true})}catch(e){fs=initializeFirestore(app,{ignoreUndefinedProperties:true})}
+window.__push={vapid:"BHum-x_-eSVjbdpOsqT7V5aXyhG7ymhXSfZvi50l4YmbG8QCPWliOfOU0C4EwB44-vcLPjSZmTXCC02KkSrM_IA",
+  async enable(){
+    const u=auth.currentUser;if(!u)throw new Error("login");
+    if(!("Notification" in window)||!("serviceWorker" in navigator))throw new Error("unsupported");
+    const perm=await Notification.requestPermission();if(perm!=="granted")throw new Error("denied");
+    const {getMessaging,getToken}=await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js");
+    const reg=await navigator.serviceWorker.ready;
+    const token=await getToken(getMessaging(app),{vapidKey:window.__push.vapid,serviceWorkerRegistration:reg});
+    if(!token)throw new Error("notoken");
+    await setDoc(fsDoc(fs,"users/"+u.uid+"/meta/push"),{tokens:arrayUnion(token),name:u.displayName||"",ts:Date.now()},{merge:true});
+    return token}};
 const errIt=e=>{const c=(e&&e.code)||"";
   if(/invalid-credential|wrong-password|user-not-found/.test(c))return"E-mail o password non corrette.";
   if(c.includes("invalid-email"))return"L'e-mail non sembra valida.";

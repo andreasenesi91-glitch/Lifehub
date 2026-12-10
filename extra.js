@@ -188,8 +188,27 @@ function remind(){
   el.onclick=()=>el.remove();document.body.append(el);setTimeout(()=>el.remove(),12000);
 }
 
+
+/* ---------- notifiche push ---------- */
+function pushUI(){
+  const b=Q("#pn-b"),t=Q("#pn-s");if(!b)return;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||(ios&&!standalone)){b.disabled=true;t.textContent=ios&&!standalone?"Su iPhone apri Life Hub dall'icona sulla Home":"Questo browser non supporta le notifiche";return}
+  if(Notification.permission==="denied"){b.disabled=true;t.textContent="Bloccate: abilitale da Impostazioni del telefono";return}
+  if(get("push","")==="1"&&Notification.permission==="granted"){b.textContent="Attive ✓";b.disabled=true;t.textContent="Ogni mattina ti ricordo le scadenze";return}
+  b.disabled=false;b.textContent="Attiva";t.textContent="Ogni mattina ti ricordo le scadenze";
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("#pn-b");if(!b||b.disabled)return;
+  b.disabled=true;b.textContent="…";
+  try{await window.__push.enable();set("push","1");if(typeof toast==="function")toast("Notifiche attivate ✓")}
+  catch(x){const m=String(x&&x.message||x);if(typeof toast==="function")toast(m==="denied"?"Permesso negato":"Non sono riuscito ad attivarle")}
+  pushUI();
+});
+setTimeout(pushUI,800);
+
 /* ---------- aggancio al render dell'app ---------- */
-function all(){tiles();mail();jar();greet();civico();remind()}
+function all(){tiles();mail();jar();greet();civico();remind();pushUI()}
 if(typeof render==="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{all()}catch(e){}return r}}
 all();
 })();
