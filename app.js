@@ -201,6 +201,25 @@ function renderExHome(){
       h("div","sub",c.ns.length+(c.ns.length===1?" persona":" persone")+" · "+n+(n===1?" spesa":" spese")+" · "+eur(c.tot)),
       h("div","sub acc",!c.E.length?"Nessuna spesa":c.debts.length?(c.debts[0].from===meName?"Tu devi":c.debts[0].from+" deve")+" pagare "+eur(c.debts[0].amt)+" a "+nm(c.debts[0].to)+(c.debts.length>1?" e altri "+(c.debts.length-1):""):"Tutto in pari ✓"));
     r.append(h("span","em",lemo(l.name)),m,h("span","sub","›"));card.append(r);box.append(card)})}
+let exPer="m";try{exPer=localStorage.getItem("cio_exper")||"m"}catch(e){}
+function statsBox(c){
+  const box=h("div","stx"),now=new Date(),ym=d=>d.getFullYear()*12+d.getMonth(),cy=ym(now);
+  const E=c.E.filter(e=>!e.settle&&e.ts),inP=e=>{if(exPer==="t")return true;const d=ym(new Date(e.ts));return exPer==="m"?d===cy:d===cy-1};
+  const P=E.filter(inP),ns=c.ns,pd={},sh={};ns.forEach(n=>{pd[n]=0;sh[n]=0});let tot=0;
+  P.forEach(e=>{tot+=e.amt;pd[e.by]=(pd[e.by]||0)+e.amt;if(e.mode==="full")sh[e.who]=(sh[e.who]||0)+e.amt;else ns.forEach(n=>sh[n]+=e.amt/ns.length)});
+  if(!P.length){box.append(h("div","empty","Nessuna spesa in questo periodo."));return box}
+  {const t=h("div","sub","Totale speso: ");t.append(h("b",null,eur(tot)));box.append(t)}
+  const mx=Math.max(...ns.map(n=>pd[n]),1);
+  ns.forEach(n=>{const r=h("div","pb"),top=h("div","pt2"),bar=h("div","bar"),f=h("i");f.style.width=Math.max(pd[n]/mx*100,pd[n]>0?4:0)+"%";bar.append(f);
+    const diff=pd[n]-sh[n];
+    top.append(h("span",null,(n===meName?n+" (tu)":n)),h("b",null,eur(pd[n])+" · "+Math.round(tot?pd[n]/tot*100:0)+"%"));
+    r.append(top,bar,h("div","sub",(Math.abs(diff)<0.005?"Ha pagato la sua quota":diff>0?"Ha anticipato "+eur(diff)+" in più della sua quota":"Gli mancano "+eur(-diff)+" per la sua quota")));box.append(r)});
+  const M=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);M.push({k:ym(d),l:d.toLocaleDateString("it-IT",{month:"short"}).replace(".",""),v:0})}
+  E.forEach(e=>{const m=M.find(x=>x.k===ym(new Date(e.ts)));if(m)m.v+=e.amt});
+  const mm=Math.max(...M.map(x=>x.v),1);
+  box.append(h("div","gh","Mese per mese"));
+  const g=h("div","mch");M.forEach(m=>{const c1=h("div","mc"+(m.k===cy?" now":"")),b=h("i");b.style.height=Math.max(m.v/mm*100,m.v>0?5:0)+"%";c1.append(h("small",null,m.v?String(Math.round(m.v)):""),b,h("span",null,m.l));g.append(c1)});
+  box.append(g);return box}
 function renderEx(){
   const mb=$("#mem");mb.textContent="";
   if(!mbs().length)mb.append(h("div","sub","Aggiungi chi partecipa alle spese (te compreso)."));
@@ -220,9 +239,9 @@ function renderEx(){
         if(sb.dataset.c!=="1"){sb.dataset.c="1";sb.textContent="Conferma";setTimeout(()=>{sb.dataset.c="";sb.textContent="Saldato"},3500);return}
         save("ex",{text:"Saldo",amt:Math.round(d.amt*100)/100,by:d.from,mode:"full",who:d.to,settle:true,list:curL,ts:Date.now()});toast("Saldo registrato")});
       r.append(h("span","em","💸"),m,sb);bal.append(r)});
-    bal.append(h("div","gh","Riepilogo"));
-    bal.append(h("div","sub","Totale speso: "+eur(c.tot)));
-    ns.forEach(n=>bal.append(h("div","sub",(n===meName?"Tu hai":n+" ha")+" pagato "+eur(c.pd[n]))));
+    bal.append(h("div","gh","Chi paga quanto"));
+    const sg=h("div","seg stp");[["m","Questo mese"],["p","Mese scorso"],["t","Tutto"]].forEach(([k,t])=>{const b=h("button",exPer===k?"on":"",t);b.type="button";b.onclick=()=>{exPer=k;try{localStorage.setItem("cio_exper",k)}catch(e){}renderEx()};sg.append(b)});
+    bal.append(sg,statsBox(c));
   }
   const L=$("#exl");L.textContent="";
   if(!c.E.length)L.append(h("div","empty","Nessuna spesa registrata."));

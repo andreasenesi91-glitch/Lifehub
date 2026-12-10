@@ -566,3 +566,16 @@ nav button[data-t=ex] svg path{stroke:#F4E3C4;stroke-width:1.9}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button[data-t=ex] svg path{stroke:#43322A}}
 nav button[data-t=ex] svg path{fill:none!important}
 nav button[data-t=ex] svg path{stroke:currentColor!important;stroke-width:2.6!important}
+
+/* chi paga quanto */
+.stp{margin:8px 0 10px}
+.stx .pb{margin:12px 0 0}
+.stx .pt2{display:flex;justify-content:space-between;font-size:15px;color:var(--tx)}
+.stx .bar{height:14px;border-radius:8px;background:rgba(122,85,56,.16);overflow:hidden;margin:5px 0 3px;box-shadow:inset 0 1px 2px rgba(60,30,10,.25)}
+.stx .bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(#D9A441,#B98322)}
+.stx .pb:nth-of-type(2n) .bar i{background:linear-gradient(#C4553A,#9E3E27)}
+.mch{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:6px}
+.mc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.mc i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#C9A777;min-height:0}
+.mc.now i{background:linear-gradient(#D9A441,#B98322)}
+.mc small{font-size:10px;color:var(--mu,#8a6a4c)}.mc span{font-size:11px;color:var(--mu,#8a6a4c);text-transform:capitalize}
