@@ -483,21 +483,30 @@ section.on{animation:sin .28s ease-out}
 #arr{border:0!important;outline:0}
 
 /* ===== v18 animali in giardino ===== */
-#pets{position:absolute;left:30%;bottom:112px;z-index:2;display:flex;gap:4px;align-items:flex-end}
+#pets{display:block;position:absolute;left:0;right:0;bottom:112px;height:64px;z-index:2;pointer-events:none}
 #pets[hidden]{display:none}
-#pets .pt{position:relative;width:64px;height:64px;cursor:pointer;animation:pbr 4s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 100%;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
-#pets .pt svg{display:block}
+#pets .pt{position:absolute;left:var(--x);bottom:0;width:64px;height:64px;pointer-events:auto;cursor:pointer;margin-left:-32px}
+#pets .pt.mv1{animation:pwalk 9s ease-in-out infinite alternate;animation-delay:var(--d)}
+#pets .pt.mv2{animation:pwalk 3.4s ease-in-out infinite alternate;animation-delay:var(--d)}
+#pets .pf{position:relative;width:64px;height:64px;transform-origin:50% 100%;animation:pbr 4s ease-in-out infinite;animation-delay:var(--d);filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+#pets .pt.mv1 .pf{animation:pbob .55s ease-in-out infinite}
+#pets .pt.mv2 .pf{animation:pbob2 .32s ease-in-out infinite}
+#pets .pf svg{display:block}
 #pets .pt .tl{transform-origin:72px 86px;animation:ptl 3.2s ease-in-out infinite;animation-delay:var(--d)}
 #pets .pt.cat .tl{animation-duration:5.5s}
+#pets .pt.mv2 .tl{animation-duration:.5s}
 #pets .pt .zz{display:none;position:absolute;right:-4px;top:-8px;font:italic 800 11px/1 ui-rounded,system-ui;color:#fff;text-shadow:0 0 4px #5C7FD6;animation:pzz 3s ease-in-out infinite}
-#pets .pt.hop{animation:phop .5s ease-out}
+#pets .pf.hop{animation:phop .5s ease-out}
+@keyframes pwalk{from{transform:translateX(0)}to{transform:translateX(var(--w))}}
+@keyframes pbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes pbob2{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
 @keyframes pbr{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
 @keyframes ptl{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(14deg)}}
 @keyframes pzz{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
 @keyframes phop{0%{transform:translateY(0)}40%{transform:translateY(-14px)}100%{transform:translateY(0)}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pets .pt .eo{display:none}:root:not([data-theme="light"]) #pets .pt .ec{display:block}:root:not([data-theme="light"]) #pets .pt .zz{display:block}:root:not([data-theme="light"]) #pets .pt .tl{animation:none}:root:not([data-theme="light"]) #pets .pt{filter:brightness(.8) drop-shadow(0 3px 2px rgba(0,0,0,.4))}}
-:root[data-theme="dark"] #pets .pt .eo{display:none}:root[data-theme="dark"] #pets .pt .ec{display:block}:root[data-theme="dark"] #pets .pt .zz{display:block}:root[data-theme="dark"] #pets .pt .tl{animation:none}:root[data-theme="dark"] #pets .pt{filter:brightness(.8) drop-shadow(0 3px 2px rgba(0,0,0,.4))}
-@media (prefers-reduced-motion:reduce){#pets .pt,#pets .pt .tl,#pets .pt .zz{animation:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pets .pt .eo{display:none}:root:not([data-theme="light"]) #pets .pt .ec{display:block}:root:not([data-theme="light"]) #pets .pt .zz{display:block}:root:not([data-theme="light"]) #pets .pt .tl{animation:none}:root:not([data-theme="light"]) #pets .pt{animation:none!important}:root:not([data-theme="light"]) #pets .pf{animation:pbr 4s ease-in-out infinite!important;filter:brightness(.8) drop-shadow(0 3px 2px rgba(0,0,0,.4))}}
+:root[data-theme="dark"] #pets .pt .eo{display:none}:root[data-theme="dark"] #pets .pt .ec{display:block}:root[data-theme="dark"] #pets .pt .zz{display:block}:root[data-theme="dark"] #pets .pt .tl{animation:none}:root[data-theme="dark"] #pets .pt{animation:none!important}:root[data-theme="dark"] #pets .pf{animation:pbr 4s ease-in-out infinite!important;filter:brightness(.8) drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+@media (prefers-reduced-motion:reduce){#pets .pt,#pets .pf,#pets .pt .tl,#pets .pt .zz{animation:none!important}}
 
 /* targhetta animali (in alto a destra, all'altezza dell'intestazione) */
 #pp{display:flex;align-items:center;gap:6px;position:absolute;right:2px;top:50%;transform:translateY(-50%);z-index:4;padding:5px 11px 5px 7px;border:0;border-radius:9px;color:#4A3410;font:800 12px/1 ui-rounded,system-ui,sans-serif;letter-spacing:.03em;text-shadow:0 1px 0 rgba(255,255,255,.45);

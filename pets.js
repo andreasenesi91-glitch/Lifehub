@@ -52,12 +52,14 @@ function avatar(p,size){
 /* ---- giardino ---- */
 function renderGarden(){
   const el=Q("#pets");if(!el)return;
-  const list=isPro()?pets.filter(p=>p.g!==false).slice(0,3):[];
-  el.innerHTML=list.map((p,i)=>'<div class="pt '+p.t+'" data-i="'+p.id+'" style="--d:'+(i*1.3)+'s">'+avatar(p,64)+'<i class="zz">z z</i></div>').join("");
+  const list=(isPro()?pets.filter(p=>p.g!==false).slice(0,3):pets.slice(0,1));
+  el.innerHTML=list.map((p,i)=>{
+    const mv=isPro()?(p.mv||0):0,x=20+i*28,w=(x>50?-1:1)*(mv===2?150:100)*(i%2?-1:1);
+    return '<div class="pt '+p.t+' mv'+mv+'" data-i="'+p.id+'" style="--x:'+x+'%;--w:'+w+'px;--d:'+(i*1.3)+'s"><div class="pf">'+avatar(p,64)+'<i class="zz">z z</i></div></div>'}).join("");
   el.hidden=!list.length}
 document.addEventListener("click",e=>{const x=e.target.closest("#pets .pt");if(!x)return;
   const p=pets.find(q=>q.id===x.dataset.i);if(!p)return;
-  x.classList.remove("hop");void x.offsetWidth;x.classList.add("hop");
+  const pf=x.querySelector(".pf");pf.classList.remove("hop");void pf.offsetWidth;pf.classList.add("hop");
   try{toast(p.n+(p.t==="dog"?" scodinzola 🐕":" fa le fusa 🐈"))}catch(e){}});
 
 /* ---- targhetta in alto a destra ---- */
@@ -101,6 +103,7 @@ function renderSet(){
   h+='<div class="pr"><span>Disegno'+pro()+'</span><div class="chips" id="pt-p">'+PAT.map((n,i)=>'<button type="button" data-v="'+i+'" class="'+((p.pat||0)===i?"on":"")+'">'+n+'</button>').join("")+'</div></div>';
   if(p.t==="dog")h+='<div class="pr"><span>Orecchie'+pro()+'</span><div class="chips" id="pt-e2"><button type="button" data-v="1" class="'+(p.ear===1?"on":"")+'">Pendenti</button><button type="button" data-v="0" class="'+(p.ear===0?"on":"")+'">Dritte</button></div></div>';
   h+='<div class="pr"><span>Accessorio'+pro()+'</span><div class="chips" id="pt-a">'+ACC.map((n,i)=>'<button type="button" data-v="'+i+'" class="'+((p.acc||0)===i?"on":"")+'">'+n+'</button>').join("")+'</div></div>';
+  h+='<div class="pr"><span>Movimento in giardino'+pro()+'</span><div class="chips" id="pt-m">'+["Fermo","Passeggia","Corre"].map((n,i)=>'<button type="button" data-v="'+i+'" class="'+((p.mv||0)===i?"on":"")+'">'+n+'</button>').join("")+'</div></div>';
   h+='<div class="pr"><span>Fai apparire in giardino'+pro()+'</span><div class="chips" id="pt-g"><button type="button" data-v="1" class="'+(p.g!==false?"on":"")+'">Sì</button><button type="button" data-v="0" class="'+(p.g===false?"on":"")+'">No</button></div></div>';
   if(!p._new)h+='<div class="pr"><span>Scadenze del veterinario</span><div class="chips" id="pt-v">'+VET.map((v,i)=>'<button type="button" data-v="'+i+'">'+v[1]+' '+v[0]+'</button>').join("")+'</div></div>';
   h+='<button class="btn" id="pt-s" type="button" style="margin-top:12px">'+(p._new?"Aggiungi":"Salva")+'</button>';
@@ -113,7 +116,7 @@ function renderSet(){
   Q("#pt-n2").oninput=e=>{p.n=e.target.value};Q("#pt-b2").oninput=e=>{p.b=e.target.value};
   QA("#pt-f button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v&&!isPro()){lock();return}p.fur=v;QA("#pt-f button").forEach(x=>x.classList.toggle("on",x===b));prev()});
   const gated=(id,key)=>QA("#"+id+" button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(!isPro()&&(key==="g"?v!==1:v!==(key==="ear"?1:0))){lock();return}if(key==="g")p.g=v===1;else p[key]=v;QA("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b));prev()});
-  gated("pt-p","pat");gated("pt-a","acc");gated("pt-g","g");if(Q("#pt-e2"))gated("pt-e2","ear");
+  gated("pt-p","pat");gated("pt-m","mv");gated("pt-a","acc");gated("pt-g","g");if(Q("#pt-e2"))gated("pt-e2","ear");
   QA("#pt-v button").forEach(b=>b.onclick=()=>{
     if(typeof openForm!=="function")return;
     const v=VET[+b.dataset.v],nm=p.n||"animale";
