@@ -306,8 +306,16 @@ function openForm(k,x){
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
   }
   if(k==="att"){
-    add("Per chi",opt(ctl("select","who"),["Tutti",...allNames(),["__rot","🔄 A turno tra tutti"]],x&&x.rot?"__rot":g("who")),"whoL");
+    const ws=add("Per chi",opt(ctl("select","who"),["Tutti",...allNames(),["__rot","🔄 A turno"]],x&&x.rot?"__rot":g("who")),"whoL");
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
+    const rb=h("div","fl wide rotL"),all=allNames();rb.append(h("span",null,"Chi fa il turno e in che ordine"));
+    const rw=h("div","rotw"),ord=x&&x.rot?[...x.rot.filter(n=>all.includes(n)),...all.filter(n=>!x.rot.includes(n))]:all;
+    ord.forEach(n=>{const l=h("div","rotc"),lb=h("label",null),c=document.createElement("input");c.type="checkbox";c.name="rotp";c.value=n;c.checked=x&&x.rot?x.rot.includes(n):true;lb.append(c,h("span",null,n));
+      const up=h("button","rotb","▲"),dn=h("button","rotb","▼");up.type=dn.type="button";
+      up.onclick=()=>{const p=l.previousElementSibling;if(p)rw.insertBefore(l,p)};dn.onclick=()=>{const q=l.nextElementSibling;if(q)rw.insertBefore(q,l)};
+      l.append(lb,up,dn);rw.append(l)});
+    rb.append(rw);f.append(rb);
+    const sr=()=>{rb.hidden=ws.value!=="__rot"||vis.value==="me"};ws.addEventListener("change",sr);vis.addEventListener("change",sr);sr();
   }
   if(k==="alt"){
     add("Etichetta",ctl("input","cat",{type:"text",maxLength:30,placeholder:"es. Palestra, Scuola",value:g("cat","")}));
@@ -330,11 +338,11 @@ $("#f-new").onsubmit=e=>{e.preventDefault();
   if(cur==="scad"){o.cat=v("cat");o.rep=v("rep")}
   if(cur==="app"){o.cat="Appuntamento";o.time=v("time");o.place=v("place").trim();o.rep=v("rep")}
   if(cur==="att"){o.cat="Attività";o.who=v("who");o.rep=v("rep");
-    if(o.who==="__rot"){const R=allNames();if(R.length<2){toast("Servono almeno due persone per il turno");return}
+    if(o.who==="__rot"){const R=[...e.target.querySelectorAll("input[name=rotp]:checked")].map(c=>c.value);if(R.length<2){toast("Scegli almeno due persone per il turno");return}
       o.rot=R;o.who=editing&&editing.rot&&R.includes(editing.who)?editing.who:R[0];if(!o.rep)o.rep="w"}else delete o.rot}
   if(cur==="ric"){o.cat="Ricorrenza";o.rep="y"}
   if(cur==="alt"){o.cat=v("cat").trim()||"Altro";o.time=v("time");o.rep=v("rep");o.who=v("who")}
-  delete o.scope;if(o.vis==="me")delete o.who;
+  delete o.scope;if(o.vis==="me"){delete o.who;delete o.rot}
   if(editing&&dbh&&(editing.vis||"shared")!==o.vis){del("dl",editing.id);o.id=null}
   save("dl",o);closeSheet();
   toast(dbh&&o.vis==="me"&&!meId?"Salvato solo su questo dispositivo":editing?"Salvato":"Aggiunto");
