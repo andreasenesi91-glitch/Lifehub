@@ -22,4 +22,9 @@ jobs:
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS" --quiet
           gcloud services enable cloudbilling.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com cloudfunctions.googleapis.com --project lifehub-d2bbe --quiet || true
           npx --yes firebase-tools@13 deploy --only functions --project lifehub-d2bbe --non-interactive --force
+          gcloud scheduler jobs list --location europe-west1 --project lifehub-d2bbe 2>&1 | head -5
+          J=$(gcloud scheduler jobs list --location europe-west1 --project lifehub-d2bbe --format='value(name)' | head -1)
+          [ -n "$J" ] && gcloud scheduler jobs run "$J" --location europe-west1 --project lifehub-d2bbe 2>&1 | tail -2
+          sleep 45
+          gcloud functions logs read notifiche --gen2 --region europe-west1 --project lifehub-d2bbe --limit 8 2>&1 | tail -10
           rm -f "$RUNNER_TEMP/sa.json"
