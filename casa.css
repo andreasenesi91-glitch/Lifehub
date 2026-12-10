@@ -536,3 +536,25 @@ background:linear-gradient(145deg,#F4DE9A,#C99F46 55%,#E8CB7C);box-shadow:inset 
 #av svg{display:block;width:50px;height:50px;margin:0;transition:none}
 #av .cog{transform-origin:26px 26px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
 #av:active .cog{transform:rotate(45deg)}
+
+/* ===== barra in stile casa: asse di legno ===== */
+nav{border-radius:18px!important;border:3px solid #4A2C1A!important;padding:8px 6px 7px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+background:repeating-linear-gradient(0deg,rgba(60,30,10,.0) 0 7px,rgba(60,30,10,.14) 7px 8px),linear-gradient(#BB7F50,#9A6440 55%,#8A5733)!important;
+box-shadow:inset 0 2px 0 rgba(255,235,200,.35),inset 0 -3px 0 rgba(50,25,10,.3),0 8px 16px rgba(50,25,10,.4)!important}
+nav::before,nav::after{content:"";position:absolute;top:6px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#E8D3A8,#6B4A2A 75%);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+nav::before{left:7px}nav::after{right:7px}
+nav button{color:#F8E8CC!important;text-shadow:0 1px 1px rgba(40,20,5,.55);font-weight:700!important;border-radius:12px!important;padding:6px 2px 4px!important}
+nav button.on{color:#3F2610!important;text-shadow:0 1px 0 rgba(255,245,210,.6);background:linear-gradient(#FBE9A8,#E6BE5A)!important;box-shadow:inset 0 0 0 2px #6B4A12,inset 0 -3px 0 rgba(120,80,10,.35),0 2px 3px rgba(40,20,5,.35)}
+nav svg{stroke-width:2.1}
+nav .pl{background:radial-gradient(circle at 35% 28%,#FFF1BC,#E2B450 55%,#B78628)!important;color:#3F2610;border:3px solid #4A2C1A;box-shadow:inset 0 -3px 0 rgba(120,80,10,.4),0 5px 8px rgba(40,20,5,.45)!important}
+nav .plus{color:#F8E8CC!important}
+nav .plus.on{background:none!important;box-shadow:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.2) 7px 8px),linear-gradient(#6C4630,#553523 55%,#472B1B)!important;border-color:#26150C!important}}
+:root[data-theme="dark"] nav{background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.2) 7px 8px),linear-gradient(#6C4630,#553523 55%,#472B1B)!important;border-color:#26150C!important}
+
+/* barra tetto (C) */
+nav::before,nav::after{display:none!important}nav button{text-shadow:none!important}nav button.on,nav .plus.on{box-shadow:none!important}nav{background:radial-gradient(circle at 50% 0,#C4553A 0 9px,transparent 10px) 0 0/22px 14px repeat-x,linear-gradient(#B24A32,#8F3622)!important;background-color:#8F3622!important;border:3px solid #4A1E12!important;border-radius:16px 16px 22px 22px!important;box-shadow:inset 0 3px 0 rgba(255,200,170,.25),0 8px 16px rgba(50,15,5,.4)!important;padding-top:12px!important}
+nav button{color:#FFE9D6!important;font-weight:700!important}
+nav button.on{color:#6B2A18!important;background:#FFF1DE!important;border-radius:12px!important;box-shadow:0 2px 0 #4A1E12!important}
+nav .pl{background:radial-gradient(circle at 35% 28%,#FFF1BC,#E2B450 60%,#B78628)!important;color:#4A1E12!important;border:3px solid #4A1E12;box-shadow:0 4px 0 #4A1E12!important}
+nav .plus{color:#FFE9D6!important}nav .plus.on{background:none!important;box-shadow:none!important}
