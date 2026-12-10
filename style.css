@@ -134,7 +134,7 @@ h1{padding-right:56px;font-size:28px}
 .ab .ghost{color:var(--tt);font-weight:600;font-size:14px;padding:8px 4px}
 .code{font:600 15px ui-monospace,Menlo,monospace;background:var(--fl);padding:10px 12px;border-radius:12px;word-break:break-all;margin-top:8px}
 
-#bell,#door,#bell2,#lawn,#wx,#smoke,#lights,#tree,#bin,#fence,#mailbox,#jar,#toolbox,#xm,#lawn-s,.cur{display:none}
+#bell,#door,#bell2,#lawn,#wx,#smoke,#lights,#tree,#bin,#fence,#pets,#pp,#mailbox,#jar,#toolbox,#xm,#lawn-s,.cur{display:none}
 #porch{margin-top:14px}
 #arr{background:var(--card);border:1.5px solid var(--bd);border-radius:20px;padding:14px}
 #arr::before{content:"In arrivo";font-weight:700;font-size:20px;display:block;margin-bottom:8px}
@@ -157,3 +157,16 @@ h1{padding-right:56px;font-size:28px}
 .bellrow .btn{flex:1;margin:0}
 #ra{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;white-space:pre-line;padding:12px 40px 12px 14px;border-radius:14px;background:var(--card);color:var(--tx);border:1.5px solid var(--ac);box-shadow:0 8px 24px rgba(0,0,0,.25);font:600 14px/1.45 ui-rounded,system-ui,sans-serif;animation:sin .3s ease-out}
 #ra b{position:absolute;right:14px;top:10px;color:var(--mu)}
+
+#pt .ptl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#pt .pti{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;color:var(--tx);font:inherit;text-align:left;width:100%}
+#pt .pti span{display:flex;flex-direction:column;flex:1}#pt .pti small{color:var(--mu);font-size:12px}#pt .pti em{font-style:normal;color:var(--mu);font-size:22px}
+#pt .pv{display:flex;justify-content:center;margin:8px 0;background:rgba(0,0,0,.04);border-radius:16px;padding:8px}
+#pt .pr{margin-top:12px}#pt .pr>span{display:block;font-size:13px;color:var(--mu);margin-bottom:5px;font-weight:600}
+#pt .seg{display:flex}#pt .seg button{flex:1}
+#pt .chips,#pt .sw{display:flex;flex-wrap:wrap;gap:6px}
+#pt .chips button,#pt .seg button{border:1.5px solid var(--bd);background:none;color:var(--mu);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px}
+#pt .chips button.on,#pt .seg button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+#pt .sw button{width:38px;height:38px;border-radius:50%;border:2px solid var(--bd);font-size:13px;padding:0}
+#pt .sw button.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+#pt .pav .ec{display:none}

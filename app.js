@@ -276,7 +276,7 @@ function openForm(k,x){
   add("Data",ctl("input","date",{type:"date",required:true,value:g("date",selDay||iso(new Date()))}));
   const vis=add("Chi lo vede",opt(ctl("select","vis"),[["shared","👥 Tutti"],["me","🔒 Solo io"]],g("vis","shared")));
   if(k==="scad"){
-    add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Altro"],g("cat")));
+    add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Animali","Altro"],g("cat")));
     add("Si ripete",opt(ctl("select","rep"),[["","No"],["m","Ogni mese"],["y","Ogni anno"]],g("rep","")));
   }
   if(k==="app"){
