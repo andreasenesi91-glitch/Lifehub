@@ -149,9 +149,7 @@ function makeIcs(x,when){
 async function sendIcs(x,when){
   const name=(x.title||"promemoria").replace(/[^\w\- ]+/g,"").trim().slice(0,30)||"promemoria";
   const file=new File([makeIcs(x,when)],name+".ics",{type:"text/calendar"});
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(ios){try{const u="data:text/calendar;charset=utf-8,"+encodeURIComponent(makeIcs(x,when));const w=window.open(u,"_blank");if(w)return}catch(e){}}
-  else{try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&typeof toast==="function")toast("Scegli Salva su File, poi tocca il file");await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   if(typeof toast==="function")toast("Apri il file per aggiungerlo al calendario");
@@ -165,7 +163,9 @@ function addBell(x){
   sel.value="1";
   const b=document.createElement("button");b.type="button";b.className="btn f";b.textContent="🔔 Avvisami nel calendario";
   b.onclick=()=>sendIcs(x,+sel.value);
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   w.append(sel,b);
+  if(ios){const n=document.createElement("small");n.textContent="Su iPhone: scegli Salva su File, poi apri il file e tocca Aggiungi.";n.style.cssText="color:var(--mu);font-size:12px;line-height:1.35";w.append(n)}
   const last=f.querySelector("button.btn.f");f.insertBefore(w,last);
 }
 if(typeof openForm==="function"){const _of=openForm;openForm=function(k,x){_of.apply(this,arguments);try{addBell(x)}catch(e){}}}
