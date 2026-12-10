@@ -52,7 +52,7 @@ document.addEventListener("submit",e=>{
   editing=null;window.__dcRef=null;render();say("Salvato")});
 // ingresso: targhetta in Home e riga in Impostazioni
 function open(){editing=null;filter="";go("dc");render()}
-document.addEventListener("click",e=>{if(e.target.closest("#dcp")||e.target.closest(".smr[data-g=documenti]"))open()});
+document.addEventListener("click",e=>{if(e.target.closest(".smr[data-g=documenti]"))open()});
 render();
 if(window.__ready)window.__ready.then(async()=>{
   try{db=window.claude?await claude.use("db"):null}catch(e){}
