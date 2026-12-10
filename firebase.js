@@ -41,13 +41,19 @@ q("#au-f").onsubmit=async e=>{e.preventDefault();q("#au-err").textContent="";
 q("#au-rst").onclick=async()=>{const m=q("#au-mail").value.trim();
   if(!m){q("#au-err").textContent="Scrivi prima la tua e-mail qui sopra.";return}
   try{await sendPasswordResetEmail(auth,m);q("#au-err").textContent="Ti ho inviato un'e-mail per reimpostare la password."}catch(x){q("#au-err").textContent=errIt(x)}};
-const out=async()=>{try{await signOut(auth)}catch(e){}try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&k!=="cio_theme"&&k!=="cio_skin").forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+const KEEP=["theme","skin","wx","snd","pslot","pwaste","pearly","pturn","ev","spmode","exper"].map(k=>"cio_"+k);
+const clr=all=>{try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&(all?k!=="cio_theme"&&k!=="cio_skin":!KEEP.includes(k))).forEach(k=>localStorage.removeItem(k))}catch(e){}};
+const out=async()=>{try{await signOut(auth)}catch(e){}clr(true);location.reload()};
 q("#gr-out").onclick=out;q("#gr-new").onsubmit=q("#gr-join").onsubmit=e=>e.preventDefault();
 const rnd=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return Array.from(a,x=>"abcdefghjkmnpqrstuvwxyz23456789"[x%31]).join("")};
-function chooseGroup(u,gref){
-  return new Promise(res=>{
+async function dropHouse(gref,gid){
+  const s=await getDoc(gref);const all=((s.exists()&&s.data().all)||[]).filter(x=>x!==gid);
+  if(all.length)await setDoc(gref,{gid:all[0],all});else await deleteDoc(gref)}
+function chooseGroup(u,gref,cancelable){
+  return new Promise((res,rej)=>{
     q("#grp").hidden=false;const er=q("#gr-err");er.textContent="";
-    const done=async gid=>{await setDoc(gref,{gid});q("#grp").hidden=true;res(gid)};
+    const gx=q("#gr-x");gx.hidden=!cancelable;gx.onclick=()=>{q("#grp").hidden=true;rej(new Error("cancel"))};
+    const done=async gid=>{await setDoc(gref,{gid,all:arrayUnion(gid)},{merge:true});q("#grp").hidden=true;res(gid)};
     q("#gr-new").onsubmit=async e=>{e.preventDefault();er.textContent="";
       try{const gid=rnd();await setDoc(fsDoc(fs,"groups/"+gid),{name:(q("#gr-n").value.trim()||"Casa"),members:[u.uid],created:Date.now()});await done(gid)}catch(x){er.textContent=errIt(x)}};
     q("#gr-join").onsubmit=async e=>{e.preventDefault();er.textContent="";
@@ -73,15 +79,20 @@ onAuthStateChanged(auth,async u=>{
   try{
     const gref=fsDoc(fs,"users/"+u.uid+"/meta/group");
     const s=await getDoc(gref);let gid=s.exists()?s.data().gid:null;
-    if(gid){try{const g0=await getDoc(fsDoc(fs,"groups/"+gid));if(g0.exists()&&!(g0.data().members||[]).includes(u.uid)){await deleteDoc(gref);gid=null}}catch(e){}}
-    if(!gid)gid=await chooseGroup(u,gref);
+    if(gid){try{const g0=await getDoc(fsDoc(fs,"groups/"+gid));if(g0.exists()&&!(g0.data().members||[]).includes(u.uid)){await dropHouse(gref,gid);gid=null}}catch(e){}}
+    if(gid&&!(s.data().all||[]).includes(gid))setDoc(gref,{gid,all:arrayUnion(gid)},{merge:true}).catch(()=>{});
+    if(!gid){const s2=await getDoc(gref);const o=s2.exists()?(s2.data().all||[]):[];gid=o.length?o[0]:await chooseGroup(u,gref);if(o.length)await setDoc(gref,{gid},{merge:true})}
     let gname="Gruppo",mem=[];const gd=fsDoc(fs,"groups/"+gid);
     try{const g=await getDoc(gd);if(g.exists()){gname=g.data().name||gname;mem=g.data().members||[]}}catch(e){}
     shim(u,gid);
     const A=window.__app={gid,gname,email:u.email,uid:u.uid,members:mem,admin:mem[0]===u.uid,signOut:out,
+      houses:async()=>{const s=await getDoc(gref);const all=(s.exists()&&s.data().all)||[gid];if(!all.includes(gid))all.unshift(gid);
+        return Promise.all(all.map(async g=>{let n="Casa";try{const d=await getDoc(fsDoc(fs,"groups/"+g));if(d.exists())n=d.data().name||n;else return null}catch(e){}return{gid:g,name:n,active:g===gid}})).then(a=>a.filter(Boolean))},
+      switchTo:async g=>{if(g===gid)return;await setDoc(gref,{gid:g,all:arrayUnion(g)},{merge:true});clr(false);location.reload()},
+      addHouse:async()=>{try{await chooseGroup(u,gref,true)}catch(e){return}clr(false);location.reload()},
       rename:async n=>{await updateDoc(gd,{name:n.slice(0,24)})},remove:async id=>{if(!A.admin||id===u.uid)return;try{await deleteDoc(fsDoc(fs,"groups/"+gid+"/people/"+id))}catch(e){}await updateDoc(gd,{members:arrayRemove(id)})}};
     onSnapshot(gd,g=>{if(!g.exists())return;const m=g.data().members||[];
-      if(!m.includes(u.uid)){deleteDoc(gref).catch(()=>{}).then(()=>location.reload());return}
+      if(!m.includes(u.uid)){dropHouse(gref,gid).catch(()=>{}).then(()=>{clr(false);location.reload()});return}
       A.members=m;A.admin=m[0]===u.uid;A.gname=g.data().name||A.gname;window.dispatchEvent(new Event("lh-group"))},()=>{});
     window.__go();
   }catch(x){

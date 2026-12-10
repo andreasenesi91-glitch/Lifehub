@@ -8,8 +8,8 @@ const set=(k,v)=>{try{localStorage.setItem("cio_"+k,v)}catch(e){}};
 /* ---------- stagioni, alba e tramonto ---------- */
 function season(){
   const d=new Date(),m=d.getMonth(),dd=d.getDate();
-  R.dataset.season=m===11||m<2?"winter":m<5?"spring":m<8?"summer":"autumn";
-  const xm=(m===11&&dd>=8)||(m===0&&dd<=6);
+  const md=m*100+dd;R.dataset.season=(md>=1121||md<220)?"winter":md<521?"spring":md<823?"summer":"autumn";
+  const xm=get("ev","1")!=="0"&&((m===11&&dd>=8)||(m===0&&dd<=6));
   if(xm)R.dataset.xmas="1";else delete R.dataset.xmas;
   const h=d.getHours()+d.getMinutes()/60,mo=m;
   const sr=(typeof SR!=="undefined"?SR:[7.6,7.1,6.4,6.7,6,5.6,5.8,6.3,6.9,7.4,6.8,7.4])[mo],ss=(typeof SS!=="undefined"?SS:[17.1,17.7,18.3,20,20.5,21,21,20.5,19.7,18.8,17,16.7])[mo];
@@ -20,7 +20,7 @@ function season(){
 season();setInterval(season,600000);
 
 /* ---------- interruttori in Impostazioni ---------- */
-const DEF={wx:"0",snd:"1",pslot:"8",pwaste:"1",pearly:"1",pturn:"1"};
+const DEF={wx:"0",snd:"1",pslot:"8",pwaste:"1",pearly:"1",pturn:"1",ev:"1"};
 function applyPrefs(){
   QA(".cvc .tg").forEach(g=>{const k=g.dataset.k,v=get(k,DEF[k]);g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))});
 }
@@ -28,6 +28,7 @@ applyPrefs();
 document.addEventListener("click",e=>{
   const b=e.target.closest(".cvc .tg button");if(!b)return;
   const k=b.closest(".tg").dataset.k;set(k,b.dataset.v);applyPrefs();
+  if(k==="ev")season();
   if(k==="wx"){if(b.dataset.v==="1")weather(true);else{delete R.dataset.wx}}
   if(k==="snd"&&b.dataset.v==="1")sfx("plin");
 });

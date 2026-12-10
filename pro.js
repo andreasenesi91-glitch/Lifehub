@@ -14,11 +14,11 @@ const PRO={
     ["🌦️","Meteo sulla casa","Pioggia e neve vere sulla casa, in base a dove sei"],
     ["🔒","Privato o condiviso","Scegli se un impegno lo vedi solo tu o tutta la casa"],
     ["🔄","Compiti a turno","Pulizie e faccende che ruotano tra le persone"],
+    ["🏠","Più case","Passa da una casa all'altra senza uscire dall'account"],
+    ["🎃","Eventi speciali","Natale, Pasqua, Halloween, Ferragosto e San Valentino sulla casa"],
     ["💶","Chi paga quanto","Grafici e riepilogo per persona e per mese"]
   ],
   soon:[
-    ["🏠","Più case","Gestisci più case e persone senza limiti"],
-    ["🎃","Eventi speciali","Pasqua, Halloween, Ferragosto e stili extra"],
     ["📲","Widget","La Home del telefono con le prossime scadenze"]
   ]
 };
