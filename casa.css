@@ -585,3 +585,8 @@ nav button[data-t=ex] svg path{stroke:currentColor!important;stroke-width:2.6!im
 :root[data-theme="dark"] #st-menu .smr b{color:#F3E4CC}
 :root[data-theme="dark"] #st-menu .smr small,:root[data-theme="dark"] #st-menu .smr em{color:#BFA586}
 :root[data-theme="dark"] #st-menu .smr i{background:rgba(230,190,130,.16)}
+
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #st-menu .smr-pro{background:linear-gradient(#F3D27A,#D9A441)!important}:root:not([data-theme="light"]) #st-menu .smr-pro b{color:#4A2C1A}:root:not([data-theme="light"]) #st-menu .smr-pro small,:root:not([data-theme="light"]) #st-menu .smr-pro em{color:#6B4A2A}}
+:root[data-theme="dark"] #st-menu .smr-pro{background:linear-gradient(#F3D27A,#D9A441)!important}
+:root[data-theme="dark"] #st-menu .smr-pro b{color:#4A2C1A}
+:root[data-theme="dark"] #st-menu .smr-pro small,:root[data-theme="dark"] #st-menu .smr-pro em{color:#6B4A2A}

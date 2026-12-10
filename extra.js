@@ -161,7 +161,7 @@ function addBell(x){
   const timed=!!x.time;
   [["0",timed?"1 ora prima":"Il giorno stesso, ore 9"],["1",timed?"Il giorno prima":"Il giorno prima, ore 9"],["3",timed?"3 giorni prima":"3 giorni prima, ore 9"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)});
   sel.value="1";
-  const b=document.createElement("button");b.type="button";b.className="btn f";b.textContent="🔔 Avvisami nel calendario";
+  const b=document.createElement("button");b.type="button";b.className="btn f";b.textContent="🔔 Avvisami nel calendario · PRO";
   b.onclick=()=>sendIcs(x,+sel.value);
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   w.append(sel,b);

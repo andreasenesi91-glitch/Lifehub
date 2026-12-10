@@ -1,0 +1,34 @@
+/* Life Hub - elenco centrale delle funzioni Pro (per ora tutte sbloccate: sono solo etichette) */
+(function(){
+const Q=s=>document.querySelector(s);
+const PRO={
+  badges:true,   // false = nasconde le etichette PRO
+  price:"2,99 € al mese o 19,99 € all'anno · 7 giorni di prova gratis",
+  done:[
+    ["🔔","Notifiche complete","Orario a scelta, raccolta la sera prima, preavviso di 7 giorni"],
+    ["📅","Tasto Avvisami","Aggiungi la scadenza al calendario del telefono"],
+    ["🐾","Animali","Più animali, colori, accessori e movimento in giardino"],
+    ["🔒","Privato o condiviso","Scegli se un impegno lo vedi solo tu o tutta la casa"],
+    ["🔄","Compiti a turno","Pulizie e faccende che ruotano tra le persone"],
+    ["💶","Chi paga quanto","Grafici e riepilogo per persona e per mese"]
+  ],
+  soon:[
+    ["🏠","Più case","Gestisci più case e persone senza limiti"],
+    ["🧾","Foto scontrini e allegati","Allega foto alle spese e alle scadenze"],
+    ["🌦️","Meteo reale","Il tempo vero sulla tua casa"],
+    ["🎃","Eventi speciali","Pasqua, Halloween, Ferragosto e stili extra"],
+    ["📲","Widget","La Home del telefono con le prossime scadenze"]
+  ]
+};
+window.PRO=PRO;
+function badges(){document.documentElement.toggleAttribute("data-nopro",!PRO.badges)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+  const c=Q("#pr");if(!c)return;
+  const li=a=>a.map(x=>'<div class="row pr-r"><span class="em">'+x[0]+'</span><div class="m"><div class="t">'+esc(x[1])+'</div><div class="sub">'+esc(x[2])+'</div></div></div>').join("");
+  c.innerHTML='<b>Life Hub Pro</b><div class="sub" style="font-size:14px;line-height:1.45;margin-top:4px">'+esc(PRO.price)+'</div>'+
+    '<div class="gh">Già incluso nel Pro</div>'+li(PRO.done)+'<div class="gh">In arrivo</div>'+li(PRO.soon)+
+    '<button class="btn" id="pr-b" type="button" style="margin-top:12px;width:100%">Prova 7 giorni gratis</button><div class="sub" style="margin-top:6px">Per ora tutte le funzioni sono sbloccate: l\'abbonamento arriverà presto.</div>'}
+document.addEventListener("click",e=>{if(e.target.id==="pr-b"){try{toast("Presto disponibile ✨")}catch(x){}}});
+badges();render();
+})();

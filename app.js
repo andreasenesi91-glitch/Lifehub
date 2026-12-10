@@ -239,7 +239,7 @@ function renderEx(){
         if(sb.dataset.c!=="1"){sb.dataset.c="1";sb.textContent="Conferma";setTimeout(()=>{sb.dataset.c="";sb.textContent="Saldato"},3500);return}
         save("ex",{text:"Saldo",amt:Math.round(d.amt*100)/100,by:d.from,mode:"full",who:d.to,settle:true,list:curL,ts:Date.now()});toast("Saldo registrato")});
       r.append(h("span","em","💸"),m,sb);bal.append(r)});
-    bal.append(h("div","gh","Chi paga quanto"));
+    bal.append((()=>{const g=h("div","gh","Chi paga quanto ");g.append(h("em","pro","PRO"));return g})());
     const sg=h("div","seg stp");[["m","Questo mese"],["p","Mese scorso"],["t","Tutto"]].forEach(([k,t])=>{const b=h("button",exPer===k?"on":"",t);b.type="button";b.onclick=()=>{exPer=k;try{localStorage.setItem("cio_exper",k)}catch(e){}renderEx()};sg.append(b)});
     bal.append(sg,statsBox(c));
   }
@@ -296,6 +296,7 @@ function openForm(k,x){
   add("Titolo",ctl("input","title",{type:"text",required:true,maxLength:80,placeholder:TY[k].ph,value:g("title","")}),"wide");
   add("Data",ctl("input","date",{type:"date",required:true,value:g("date",selDay||iso(new Date()))}));
   const vis=add("Chi lo vede",opt(ctl("select","vis"),[["shared","👥 Tutti"],["me","🔒 Solo io"]],g("vis","shared")));
+  vis.parentElement.firstChild.append(h("em","pro","PRO"));
   if(k==="scad"){
     add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Animali","Altro"],g("cat")));
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
@@ -306,7 +307,7 @@ function openForm(k,x){
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
   }
   if(k==="att"){
-    const ws=add("Per chi",opt(ctl("select","who"),["Tutti",...allNames(),["__rot","🔄 A turno"]],x&&x.rot?"__rot":g("who")),"whoL");
+    const ws=add("Per chi",opt(ctl("select","who"),["Tutti",...allNames(),["__rot","🔄 A turno · PRO"]],x&&x.rot?"__rot":g("who")),"whoL");
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
     const rb=h("div","fl wide rotL"),all=allNames();rb.append(h("span",null,"Chi fa il turno e in che ordine"));
     const rw=h("div","rotw"),ord=x&&x.rot?[...x.rot.filter(n=>all.includes(n)),...all.filter(n=>!x.rot.includes(n))]:all;

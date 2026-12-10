@@ -80,7 +80,7 @@ function persist(){
   const j=JSON.stringify(pets);try{localStorage.setItem("cio_pets",j)}catch(e){}
   if(db)db.collection("pets").doc("all").set({json:j,ts:Date.now()}).catch(()=>{});
   renderGarden();renderPlate()}
-function pro(txt){return isPro()?"":" 🔒"}
+function pro(txt){return ' <em class="pro">PRO</em>'}
 function renderSet(){
   const c=Q("#pt");if(!c)return;
   if(!editing){

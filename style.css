@@ -175,7 +175,7 @@ h1{padding-right:56px;font-size:28px}
 
 /* menu impostazioni a gruppi */
 #s-st .card[data-g]{display:none}
-#s-st[data-open="profilo"] .card[data-g="profilo"],#s-st[data-open="aspetto"] .card[data-g="aspetto"],#s-st[data-open="casa"] .card[data-g="casa"],#s-st[data-open="notifiche"] .card[data-g="notifiche"],#s-st[data-open="raccolta"] .card[data-g="raccolta"],#s-st[data-open="gruppo"] .card[data-g="gruppo"],#s-st[data-open="dati"] .card[data-g="dati"],#s-st[data-open="info"] .card[data-g="info"],#s-st[data-open="casainfo"] .card[data-g="casainfo"]{display:block}
+#s-st[data-open="profilo"] .card[data-g="profilo"],#s-st[data-open="aspetto"] .card[data-g="aspetto"],#s-st[data-open="casa"] .card[data-g="casa"],#s-st[data-open="notifiche"] .card[data-g="notifiche"],#s-st[data-open="raccolta"] .card[data-g="raccolta"],#s-st[data-open="gruppo"] .card[data-g="gruppo"],#s-st[data-open="dati"] .card[data-g="dati"],#s-st[data-open="info"] .card[data-g="info"],#s-st[data-open="casainfo"] .card[data-g="casainfo"],#s-st[data-open="pro"] .card[data-g="pro"]{display:block}
 #s-st[data-open] #st-menu{display:none}
 #st-menu{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 #st-menu .smr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--tx);border:0;border-radius:16px;padding:13px 14px;font:inherit;box-shadow:0 1px 0 rgba(0,0,0,.05)}
@@ -190,3 +190,8 @@ h1{padding-right:56px;font-size:28px}
 #ci .ci-r{align-items:center;gap:6px}#ci .ci-v{word-break:break-all;font-size:17px}#ci .ghost{font-size:18px;padding:8px;min-width:38px}.ci-sg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ci-s{border:0;border-radius:14px;padding:7px 11px;background:var(--bd);color:var(--tx);font-size:13px}
 #ci input.h{display:block;width:100%;box-sizing:border-box}
 #ci-f{display:block!important}#ci-f .btn{display:inline-block}
+
+.pro{font-style:normal;display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:7px;background:linear-gradient(#F3D27A,#D9A441);color:#4A2C1A;vertical-align:middle;margin-left:4px;box-shadow:0 1px 0 rgba(120,80,10,.35)}
+html[data-nopro] .pro{display:none}
+#st-menu .smr-pro{background:linear-gradient(#FFF1C9,#F3D27A)!important;border-color:#C9962E!important}
+#pr .pr-r{align-items:center;gap:10px}#pr .em{font-size:22px;width:34px;text-align:center}
