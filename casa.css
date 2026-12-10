@@ -579,3 +579,9 @@ nav button[data-t=ex] svg path{stroke:currentColor!important;stroke-width:2.6!im
 .mc i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#C9A777;min-height:0}
 .mc.now i{background:linear-gradient(#D9A441,#B98322)}
 .mc small{font-size:10px;color:var(--mu,#8a6a4c)}.mc span{font-size:11px;color:var(--mu,#8a6a4c);text-transform:capitalize}
+/* menu impostazioni: notte */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #st-menu .smr{background:linear-gradient(#3A2B22,#2F221B);border-color:rgba(230,190,130,.22);box-shadow:0 2px 0 rgba(0,0,0,.35)}:root:not([data-theme="light"]) #st-menu .smr b{color:#F3E4CC}:root:not([data-theme="light"]) #st-menu .smr small,:root:not([data-theme="light"]) #st-menu .smr em{color:#BFA586}:root:not([data-theme="light"]) #st-menu .smr i{background:rgba(230,190,130,.16)}}
+:root[data-theme="dark"] #st-menu .smr{background:linear-gradient(#3A2B22,#2F221B);border-color:rgba(230,190,130,.22);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+:root[data-theme="dark"] #st-menu .smr b{color:#F3E4CC}
+:root[data-theme="dark"] #st-menu .smr small,:root[data-theme="dark"] #st-menu .smr em{color:#BFA586}
+:root[data-theme="dark"] #st-menu .smr i{background:rgba(230,190,130,.16)}
