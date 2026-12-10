@@ -151,3 +151,9 @@ h1{padding-right:56px;font-size:28px}
 #wm .wc u{display:flex;gap:2px;justify-content:center;margin-top:2px;min-height:6px;text-decoration:none}#wm .wc s,#wm .wl s{display:inline-block;width:7px;height:7px;border-radius:50%}
 #wm .wc.td{border-color:var(--ac);border-width:2px}#wm .wc.sel{background:color-mix(in srgb,var(--ac) 15%,var(--card))}
 #wm .wdet{margin:10px 2px;font-size:15px}#wm .wl{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mu)}#wm .wl span{display:flex;align-items:center;gap:5px}
+
+.bellrow{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;margin:4px 0}
+.bellrow select{min-width:0;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx)}
+.bellrow .btn{flex:1;margin:0}
+#ra{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;white-space:pre-line;padding:12px 40px 12px 14px;border-radius:14px;background:var(--card);color:var(--tx);border:1.5px solid var(--ac);box-shadow:0 8px 24px rgba(0,0,0,.25);font:600 14px/1.45 ui-rounded,system-ui,sans-serif;animation:sin .3s ease-out}
+#ra b{position:absolute;right:14px;top:10px;color:var(--mu)}

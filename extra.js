@@ -130,8 +130,64 @@ function greet(){const h=new Date().getHours(),e=Q("#hi-n");if(e)e.dataset.g=(h<
 function civico(){}
 setInterval(greet,60000);greet();
 
+
+/* ---------- promemoria: calendario del telefono + avviso all'apertura ---------- */
+const pad=n=>String(n).padStart(2,"0");
+function icsText(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+function makeIcs(x,when){
+  const d=x.date.replace(/-/g,""),timed=!!x.time,rep={d:"DAILY",w:"WEEKLY",m:"MONTHLY",y:"YEARLY"}[x.rep||(x.type==="ric"?"y":"")];
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Life Hub//IT","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+x.id+"-lh@lifehub","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,"")];
+  if(timed){const t=x.time.replace(":","")+"00";L.push("DTSTART:"+d+"T"+t,"DTEND:"+d+"T"+t)}
+  else{const n=new Date(x.date+"T12:00:00");n.setDate(n.getDate()+1);L.push("DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate()))}
+  L.push("SUMMARY:"+icsText(x.title));
+  const desc=[x.place?("Luogo: "+x.place):"",x.note||""].filter(Boolean).join("\n");if(desc)L.push("DESCRIPTION:"+icsText(desc));
+  if(rep)L.push("RRULE:FREQ="+rep);
+  const tr=timed?({0:"-PT1H",1:"-P1D",3:"-P3D"}[when]):({0:"PT9H",1:"-PT15H",3:"-P2DT15H"}[when]);
+  L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsText(x.title),"TRIGGER:"+tr,"END:VALARM","END:VEVENT","END:VCALENDAR");
+  return L.join("\r\n");
+}
+async function sendIcs(x,when){
+  const name=(x.title||"promemoria").replace(/[^\w\- ]+/g,"").trim().slice(0,30)||"promemoria";
+  const file=new File([makeIcs(x,when)],name+".ics",{type:"text/calendar"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  if(typeof toast==="function")toast("Apri il file per aggiungerlo al calendario");
+}
+function addBell(x){
+  const f=Q("#f-new");if(!f||!x||!x.date)return;
+  const w=document.createElement("div");w.className="bellrow";
+  const sel=document.createElement("select");
+  const timed=!!x.time;
+  [["0",timed?"1 ora prima":"Il giorno stesso, ore 9"],["1",timed?"Il giorno prima":"Il giorno prima, ore 9"],["3",timed?"3 giorni prima":"3 giorni prima, ore 9"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)});
+  sel.value="1";
+  const b=document.createElement("button");b.type="button";b.className="btn f";b.textContent="🔔 Avvisami nel calendario";
+  b.onclick=()=>sendIcs(x,+sel.value);
+  w.append(sel,b);
+  const last=f.querySelector("button.btn.f");f.insertBefore(w,last);
+}
+if(typeof openForm==="function"){const _of=openForm;openForm=function(k,x){_of.apply(this,arguments);try{addBell(x)}catch(e){}}}
+
+let remDone=false;
+function remind(){
+  if(remDone||typeof mem==="undefined"||!mem.dl||!mem.dl.length)return;
+  const t=new Date(),key=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());
+  if(get("ra","")===key){remDone=true;return}
+  const act=mem.dl.filter(x=>!x.done&&x.date&&(x.type==="scad"||x.type==="app"||x.type==="ric"||!x.type));
+  const late=[],td=[],tm=[];
+  act.forEach(x=>{const n=dnum(x);if(n===null)return;if(n<0)late.push(x);else if(n===0)td.push(x);else if(n===1)tm.push(x)});
+  remDone=true;
+  if(!late.length&&!td.length&&!tm.length)return;
+  set("ra",key);
+  const part=(l,a,e)=>a.length?e+" "+l+": "+a.slice(0,3).map(x=>x.title).join(", ")+(a.length>3?" +"+(a.length-3):""):"";
+  const txt=[part("In ritardo",late,"⚠️"),part("Oggi",td,"📌"),part("Domani",tm,"🗓️")].filter(Boolean).join("\n");
+  const el=document.createElement("div");el.id="ra";el.textContent=txt;
+  const c=document.createElement("b");c.textContent="✕";el.prepend(c);
+  el.onclick=()=>el.remove();document.body.append(el);setTimeout(()=>el.remove(),12000);
+}
+
 /* ---------- aggancio al render dell'app ---------- */
-function all(){tiles();mail();jar();greet();civico()}
+function all(){tiles();mail();jar();greet();civico();remind()}
 if(typeof render==="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);try{all()}catch(e){}return r}}
 all();
 })();
