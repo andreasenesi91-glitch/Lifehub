@@ -170,3 +170,5 @@ h1{padding-right:56px;font-size:28px}
 #pt .sw button{width:38px;height:38px;border-radius:50%;border:2px solid var(--bd);font-size:13px;padding:0}
 #pt .sw button.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 #pt .pav .ec{display:none}
+
+#s-pt .card{margin-bottom:12px}

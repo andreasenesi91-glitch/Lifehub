@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Life Hub</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=29">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=30">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#81d8d0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Life Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=29"><link id="skin" rel="stylesheet" href="casa.css?v=29"><script>(function(){try{var t=localStorage.getItem("cio_theme")||"auto",d=new Date(),h=d.getHours()+d.getMinutes()/60,m=d.getMonth(),SR=[7.6,7.1,6.4,6.7,6,5.6,5.8,6.3,6.9,7.4,6.8,7.4],SS=[17.1,17.7,18.3,20,20.5,21,21,20.5,19.7,18.8,17,16.7];document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(h<SR[m]||h>=SS[m]+.3?"dark":"light")}catch(e){}})()</script><script>try{if(localStorage.getItem("cio_skin")==="classico")document.getElementById("skin").media="not all"}catch(e){}</script></head><body>
+<link rel="stylesheet" href="style.css?v=30"><link id="skin" rel="stylesheet" href="casa.css?v=30"><script>(function(){try{var t=localStorage.getItem("cio_theme")||"auto",d=new Date(),h=d.getHours()+d.getMinutes()/60,m=d.getMonth(),SR=[7.6,7.1,6.4,6.7,6,5.6,5.8,6.3,6.9,7.4,6.8,7.4],SS=[17.1,17.7,18.3,20,20.5,21,21,20.5,19.7,18.8,17,16.7];document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(h<SR[m]||h>=SS[m]+.3?"dark":"light")}catch(e){}})()</script><script>try{if(localStorage.getItem("cio_skin")==="classico")document.getElementById("skin").media="not all"}catch(e){}</script></head><body>
 <div class="date" id="date"></div><h1 id="hi">Life Hub<small id="hi-n"></small><button id="pp" type="button" aria-label="Animali"></button></h1><script>try{var n=localStorage.getItem("cio_me");if(n)document.getElementById("hi-n").textContent=n;var hh=new Date().getHours();document.getElementById("hi-n").dataset.g=(hh<5?"Buonanotte":hh<13?"Buongiorno":hh<18?"Buon pomeriggio":"Buonasera")+", "}catch(e){}</script><button id="av" type="button" aria-label="Impostazioni">?</button>
 <div id="bell"><b id="bell-n">Casa</b><i></i></div>
 <div id="wx"></div><div id="smoke"><i></i><i></i><i></i></div><div id="lights"></div>
@@ -56,13 +56,13 @@
 <div class="card" id="lset" hidden><b>Questa lista</b><form id="f-ren" style="margin-top:8px"><input class="h" id="ren-n" required maxlength="30"><button class="btn">Rinomina</button></form><button class="btn sec dng" id="ls-del" type="button" style="width:100%;margin-top:8px">Elimina lista</button></div>
 </div>
 </section>
+<section id="s-pt"><div class="card" id="pt"></div></section>
 <section id="s-st">
 <div id="toolbox"></div>
 <button class="back" id="st-back" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Indietro</button>
 <div class="card"><b>Profilo</b><div class="prf" style="margin-top:10px"><div class="big" id="st-ini">?</div><div class="m"><b id="st-name">—</b><span class="sub" id="st-sub"></span></div><button class="btn" id="st-ch" type="button">Cambia</button></div></div>
 <div class="card"><b>Aspetto</b><div class="seg" id="st-th"><button data-v="auto">Automatico</button><button data-v="light">Giorno</button><button data-v="dark">Notte</button></div><div class="sub" style="margin:6px 0 10px">Automatico: notte dal tramonto all'alba, in base all'ora.</div><div class="sub">Stile</div><div class="seg" id="st-sk"><button data-s="casa">Casa</button><button data-s="classico">Classico</button></div></div>
 <div class="card" id="ws"></div>
-<div class="card" id="pt"></div>
 <div class="card" id="cv"><b>Casa viva</b>
 <div class="rw"><span>Meteo sulla casa<small>Pioggia e neve vere, in base a dove sei</small></span><div class="seg tg" data-k="wx"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
 <div class="rw"><span>Suoni e vibrazione</span><div class="seg tg" data-k="snd"><button data-v="1">Sì</button><button data-v="0">No</button></div></div>
@@ -110,5 +110,5 @@
 <div id="toast"></div>
 
 <script>window.__ready=new Promise(r=>{window.__go=r})</script>
-<script type="module" src="firebase.js?v=29"></script>
-<script src="app.js?v=29"></script><script src="extra.js?v=29"></script><script src="waste.js?v=29"></script><script src="pets.js?v=29"></script></body></html>
+<script type="module" src="firebase.js?v=30"></script>
+<script src="app.js?v=30"></script><script src="extra.js?v=30"></script><script src="waste.js?v=30"></script><script src="pets.js?v=30"></script></body></html>

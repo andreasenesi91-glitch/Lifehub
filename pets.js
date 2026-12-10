@@ -67,9 +67,8 @@ function renderPlate(){
   b.innerHTML=(p?'<span class="ppa">'+avatar(p,30)+'</span>':'<span class="ppa">🐾</span>')+'<b>'+(p?esc(p.n):"Animali")+'</b>';
   b.title=p?p.n:"Animali"}
 function openSettings(){
-  open=true;editing=null;
-  if(typeof go==="function")go("st");if(typeof renderSt==="function")renderSt();renderSet();
-  setTimeout(()=>{const e=Q("#pt");e&&e.scrollIntoView({behavior:"smooth",block:"start"})},90)}
+  editing=null;renderSet();
+  if(typeof go==="function")go("pt");window.scrollTo(0,0)}
 document.addEventListener("click",e=>{if(e.target.closest("#pp"))openSettings()});
 
 /* ---- impostazioni ---- */
@@ -82,17 +81,13 @@ function persist(){
 function pro(txt){return isPro()?"":" 🔒"}
 function renderSet(){
   const c=Q("#pt");if(!c)return;
-  if(!open){
-    c.innerHTML='<div class="hd"><b>Animali</b><button class="ghost" id="pt-e" type="button" style="font-size:14px;color:var(--ac);font-weight:600">'+(pets.length?"Modifica":"Aggiungi")+'</button></div>'+
-      (pets.length?'<div class="ptl">'+pets.map(p=>'<div class="pti">'+avatar(p,44)+'<span><b>'+esc(p.n)+'</b><small>'+(p.t==="dog"?"Cane":"Gatto")+(age(p.b)?" · "+age(p.b):"")+'</small></span></div>').join("")+'</div>':'<div class="sub" style="margin-top:4px">Aggiungi il tuo cane o gatto: avatar, scadenze del veterinario e un posto in giardino.</div>');
-    Q("#pt-e").onclick=()=>{open=true;editing=null;renderSet()};return}
   if(!editing){
-    let h='<div class="hd"><b>Animali</b><button class="ghost" id="pt-c" type="button" style="font-size:14px;color:var(--ac);font-weight:600">Chiudi</button></div><div class="ptl">';
+    let h='<div class="hd"><b>Animali</b><button class="ghost" id="pt-c" type="button" style="font-size:14px;color:var(--ac);font-weight:600">‹ Home</button></div>'+(pets.length?"":'<div class="sub" style="margin:10px 0 4px">Aggiungi il tuo cane o gatto: avatar personalizzato, scadenze del veterinario e un posto in giardino.</div>')+'<div class="ptl">';
     pets.forEach(p=>{h+='<button type="button" class="pti btn-i" data-i="'+p.id+'">'+avatar(p,44)+'<span><b>'+esc(p.n)+'</b><small>'+(p.t==="dog"?"Cane":"Gatto")+(age(p.b)?" · "+age(p.b):"")+'</small></span><em>›</em></button>'});
     h+='</div>';
     h+='<button class="btn sec" id="pt-n" type="button" style="margin-top:10px">+ Aggiungi animale'+(pets.length>=1&&!isPro()?' 🔒 PRO':'')+'</button>';
     c.innerHTML=h;
-    Q("#pt-c").onclick=()=>{open=false;renderSet()};
+    Q("#pt-c").onclick=()=>{if(typeof go==="function")go("hm")};
     QA("#pt .btn-i").forEach(b=>b.onclick=()=>{editing=pets.find(p=>p.id===b.dataset.i);renderSet()});
     Q("#pt-n").onclick=()=>{if(pets.length>=1&&!isPro()){lock();return}editing={id:uid(),t:"dog",n:"",b:"",fur:0,pat:0,ear:1,acc:0,g:true,_new:true};renderSet()};
     return}
@@ -133,7 +128,6 @@ function renderSet(){
   if(Q("#pt-d"))Q("#pt-d").onclick=()=>{const b=Q("#pt-d");if(!b.dataset.c){b.dataset.c=1;b.textContent="Tocca di nuovo per eliminare";return}
     pets=pets.filter(q=>q.id!==p.id);persist();editing=null;renderSet()}}
 
-if(typeof renderSt==="function"){const _r=renderSt;renderSt=function(){const r=_r.apply(this,arguments);try{renderSet()}catch(e){}return r}}
 const _r2=typeof render==="function"?render:null;
 if(_r2){render=function(){const r=_r2.apply(this,arguments);try{renderGarden()}catch(e){}return r}}
 renderSet();renderGarden();renderPlate();
