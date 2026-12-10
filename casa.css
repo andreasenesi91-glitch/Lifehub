@@ -613,3 +613,9 @@ nav button[data-t=ex] svg path{stroke:currentColor!important;stroke-width:2.6!im
 #dint.on{opacity:1}
 .dopen #arr{opacity:0;transition:opacity .25s}
 #arr{transition:opacity .3s}
+
+/* targhetta Documenti */
+#dcp{display:inline-flex;align-items:center;gap:5px;margin-top:8px;border:2px solid #8A6A2F;border-radius:8px;padding:4px 9px 4px 6px;background:linear-gradient(135deg,#F1DC9A,#D9B65E 55%,#C79E43);color:#4A2C1A;font:800 9.5px ui-rounded,system-ui;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 0 rgba(90,60,10,.4),0 4px 8px rgba(40,20,5,.3)}
+#dcp span{font-size:13px;letter-spacing:0}#dcp:active{transform:translateY(1px)}
+
+#dcp{grid-column:3;grid-row:1;align-self:start;justify-self:center;margin-top:88px}

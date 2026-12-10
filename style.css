@@ -209,3 +209,7 @@ html[data-nopro] .pro{display:none}
 #dsh.in .dsp{transform:none}
 #dsh .dsh-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#dsh .dsh-h b{font-size:19px}
 #dsh .dsl .row{margin:6px 0}
+
+#dcp{display:none}
+#s-dc .dcf{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}#s-dc .dcf button{flex:none;border:0;border-radius:14px;padding:8px 12px;background:var(--bd);color:var(--tx);font:inherit;font-size:14px}#s-dc .dcf button.on{background:var(--ac);color:var(--acx)}
+#dc .row{margin:6px 0}#dc .em{font-size:22px;width:34px;text-align:center}

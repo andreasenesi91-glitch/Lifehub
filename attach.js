@@ -38,22 +38,26 @@ function block(){
   const b=document.createElement("div");b.className="att fl wide";return b}
 function paint(){document.querySelectorAll(".att").forEach(fill)}
 async function fill(b){
-  const c=b.dataset.k==="ex"?{kind:"ex",ref:window.__exRef||null}:ctx;
+  const tk=b.__tk=(b.__tk||0)+1;
+  const c=b.dataset.k==="ex"?{kind:"ex",ref:window.__exRef||null}:b.dataset.k==="dc"?{kind:"dc",ref:window.__dcRef||null}:ctx;const LIM=c.kind==="dc"?8:MAX;
   b.textContent="";
   const lab=document.createElement("span");lab.textContent="Foto e allegati ";const pr=document.createElement("em");pr.className="pro";pr.textContent="PRO";lab.append(pr);b.append(lab);
   const row=document.createElement("div");row.className="attr";b.append(row);
   const have=refs(c.ref),pend=pending.filter(p=>p.kind===c.kind);
-  for(const f of have){const t=document.createElement("button");t.type="button";t.className="att-t";const d=await load(f.id);if(d)t.style.backgroundImage="url("+d+")";t.onclick=async()=>view(f.id,await load(f.id),false);row.append(t)}
+  const loaded=await Promise.all(have.map(f=>load(f.id)));
+  if(b.__tk!==tk)return;
+  have.forEach((f,i)=>{const t=document.createElement("button");t.type="button";t.className="att-t";if(loaded[i])t.style.backgroundImage="url("+loaded[i]+")";t.onclick=async()=>view(f.id,await load(f.id),false);row.append(t)});
   for(const p of pend){const t=document.createElement("button");t.type="button";t.className="att-t";t.style.backgroundImage="url("+p.d+")";t.onclick=()=>view(p.id,p.d,true);row.append(t)}
-  if(have.length+pend.length<MAX){
+  if(have.length+pend.length<LIM){
     const add=document.createElement("button");add.type="button";add.className="att-a";add.textContent="📷 Aggiungi foto";
     const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
     inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;add.disabled=true;add.textContent="Carico…";
       try{const d=await compress(f);if(c.ref)await upload(c.ref,d);else pending.push({id:gen(),kind:c.kind,d})}catch(e){say("Foto non valida")}
       paint()};
     add.onclick=()=>inp.click();b.append(add,inp)}
-  else{const n=document.createElement("div");n.className="sub";n.textContent="Massimo "+MAX+" foto";b.append(n)}
+  else{const n=document.createElement("div");n.className="sub";n.textContent="Massimo "+LIM+" foto";b.append(n)}
 }
+window.__att={fill,paint,refs,remove,block};
 // ---- aggancio alle funzioni dell'app
 const w=(n,f)=>{const o=window[n];if(typeof o==="function")window[n]=f(o)};
 w("openForm",o=>function(k,x){const r=o.apply(this,arguments);try{

@@ -9,6 +9,7 @@ const PRO={
     ["📅","Tasto Avvisami","Aggiungi la scadenza al calendario del telefono"],
     ["🐾","Animali","Più animali, colori, accessori e movimento in giardino"],
     ["🧾","Foto e allegati","Allega foto di scontrini e bollette a spese e scadenze"],
+    ["📁","Documenti della casa","Archivio di ricevute, garanzie, bollette e contratti con foto"],
     ["🧮","Più liste di spese","Una lista per le vacanze, una cena, un viaggio: oltre a quella della casa"],
     ["🌦️","Meteo sulla casa","Pioggia e neve vere sulla casa, in base a dove sei"],
     ["🔒","Privato o condiviso","Scegli se un impegno lo vedi solo tu o tutta la casa"],
