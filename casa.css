@@ -590,3 +590,18 @@ nav button[data-t=ex] svg path{stroke:currentColor!important;stroke-width:2.6!im
 :root[data-theme="dark"] #st-menu .smr-pro{background:linear-gradient(#F3D27A,#D9A441)!important}
 :root[data-theme="dark"] #st-menu .smr-pro b{color:#4A2C1A}
 :root[data-theme="dark"] #st-menu .smr-pro small,:root[data-theme="dark"] #st-menu .smr-pro em{color:#6B4A2A}
+
+/* poche note sulla porta, il resto nel calendario */
+#hm-l .row:nth-child(1){width:146px}
+#hm-l .row:nth-child(2){transform:rotate(2.5deg) translateX(6px) translateY(2px);width:146px}
+#hm-l .more{display:block;margin:8px auto 0;border:0;border-radius:10px;padding:6px 10px;background:rgba(255,248,226,.95);color:#4A2C1A;font:700 11px ui-rounded,system-ui;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:rotate(-1deg)}
+#arr{top:58px!important}
+#hm-l .row:nth-child(1){transform:rotate(-2deg);width:150px}
+
+/* pila di foglietti infilati nella porta */
+#hm-l.stk{position:relative;padding-bottom:30px}
+#hm-l.stk .row.pk{position:absolute;left:0;top:0;pointer-events:auto;overflow:hidden;color:transparent}
+#hm-l.stk .row.pk *{visibility:hidden}
+#hm-l.stk .row:nth-child(2){transform:rotate(4deg) translate(10px,9px);z-index:-1;background:#F7E2A0}
+#hm-l.stk .row:nth-child(3){transform:rotate(-5deg) translate(-8px,17px);z-index:-2;background:#F3D9B8}
+#hm-l .dh{margin:22px auto 0;width:max-content;max-width:150px;text-align:center;font:800 10.5px/1.2 ui-rounded,system-ui;letter-spacing:.04em;text-transform:uppercase;color:#FFF3D6;text-shadow:0 1px 2px rgba(0,0,0,.6);background:rgba(60,32,16,.55);border-radius:9px;padding:5px 9px}

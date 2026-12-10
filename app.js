@@ -366,11 +366,29 @@ function renderHome(){
   $("#n3").textContent=mem.sp.filter(x=>!x.done).length;
   $("#n4").textContent=a.filter(x=>n(x)!==null&&n(x)<0).length;
   const L=$("#hm-l");L.textContent="";
-  const s=[...a].sort(cmp).slice(0,4);
+  const all=[...a].sort(cmp),s=all.slice(0,3);
   if(!s.length)L.append(h("div","empty","Niente in arrivo."));
-  s.forEach(x=>{const d=n(x),r=h("div","row"),m=h("div","m");
-    m.append(h("div","t",x.title),h("div","sub"+(d!==null&&d<0?" late":""),(d===null?"":d<0?"In ritardo · ":d===0?"Oggi · ":"Tra "+d+" g · ")+meta(x)));r.className+=" go";r.onclick=()=>openForm(x.type||"scad",x);r.append(h("span","em",emo(x)),m);L.append(r)});
+  s.forEach((x,i)=>{const d=n(x),r=h("div","row"),m=h("div","m");
+    m.append(h("div","t",x.title),h("div","sub"+(d!==null&&d<0?" late":""),(d===null?"":d<0?"In ritardo · ":d===0?"Oggi · ":"Tra "+d+" g · ")+meta(x)));
+    r.className+=" go"+(i?" pk":"");r.append(h("span","em",emo(x)),m);
+    r.onclick=all.length>1?openDoor:()=>openForm(x.type||"scad",x);L.append(r)});
+  L.classList.toggle("stk",all.length>1);
+  if(all.length>1){const t=h("div","dh","Tocca per aprire · "+all.length+" impegni");L.append(t)}
 }
+function openDoor(){
+  const old=document.getElementById("dsh");if(old)old.remove();
+  const a=mem.dl.filter(x=>!x.done).sort(cmp),o=h("div",""),p=h("div","dsp");o.id="dsh";
+  const close=()=>{o.classList.remove("in");setTimeout(()=>o.remove(),220)};
+  o.onclick=e=>{if(e.target===o)close()};
+  const hd=h("div","dsh-h"),x=btn("✕","ghost",close);hd.append(h("b",null,"In arrivo"),x);p.append(hd);
+  const L=h("div","dsl");
+  a.forEach(it=>{const d=dnum(it),r=h("div","row go"),m=h("div","m");
+    m.append(h("div","t",it.title),h("div","sub"+(d!==null&&d<0?" late":""),(d===null?"":d<0?"In ritardo · ":d===0?"Oggi · ":"Tra "+d+" g · ")+meta(it)));
+    r.append(h("span","em",emo(it)),m);r.onclick=()=>{close();openForm(it.type||"scad",it)};L.append(r)});
+  p.append(L);
+  const c=btn("Apri il calendario","btn",()=>{close();go("dl")});c.style.cssText="width:100%;margin-top:10px";p.append(c);
+  o.append(p);document.body.append(o);requestAnimationFrame(()=>o.classList.add("in"))}
+document.addEventListener("click",e=>{if($("#s-hm").classList.contains("on")&&(e.target.closest("#door")||e.target.closest("#hm-l"))&&!e.target.closest("#hm-l .row")){if(mem.dl.some(x=>!x.done))openDoor()}});
 function hiName(){const e=$("#hi-n");if(e)e.textContent=meName||""}
 function fitHome(){const s=$("#s-hm"),lw=$("#lawn");if(s)s.style.zoom="";if(lw)lw.style.height=""}
 window.addEventListener("resize",fitHome);window.addEventListener("orientationchange",fitHome);
