@@ -34,7 +34,9 @@ async function del(k,id){
   else{mem[k]=mem[k].filter(x=>x.id!==id);lsSave(k);render()}
 }
 function days(d){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+"T00:00:00")-t)/864e5)}
-function shift(d,r){const x=new Date(d+"T12:00:00");if(r==="m")x.setMonth(x.getMonth()+1);else if(r==="d")x.setDate(x.getDate()+1);else if(r==="w")x.setDate(x.getDate()+7);else x.setFullYear(x.getFullYear()+1);return x.toISOString().slice(0,10)}
+function shift(d,r){const x=new Date(d+"T12:00:00"),dd=x.getDate();if(r==="m"||r==="3m"||r==="6m"){x.setDate(1);x.setMonth(x.getMonth()+(r==="m"?1:r==="3m"?3:6));x.setDate(Math.min(dd,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()))}else if(r==="d")x.setDate(x.getDate()+1);else if(r==="w")x.setDate(x.getDate()+7);else if(r==="2w")x.setDate(x.getDate()+14);else x.setFullYear(x.getFullYear()+1);return x.toISOString().slice(0,10)}
+function nextOcc(d,r){let n=shift(d,r);const t=iso(new Date());for(let i=0;i<800&&n<t;i++)n=shift(n,r);return n}
+const REPS=[["","No"],["d","Ogni giorno"],["w","Ogni settimana"],["2w","Ogni 2 settimane"],["m","Ogni mese"],["3m","Ogni 3 mesi"],["6m","Ogni 6 mesi"],["y","Ogni anno"]];
 function fmtD(d){return new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})}
 
 function ed(x){if(!x.date)return"";if(x.type!=="ric")return x.date;const t=iso(new Date());let d=x.date;while(d<t)d=shift(d,"y");return d}
@@ -69,7 +71,7 @@ function emo(x){
   const t=((x.title||"")+" "+(x.cat||"")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   for(const [re,e] of EM)if(re.test(t))return e;
   return EF[x.type||"scad"]}
-const RL={d:"ogni giorno",w:"ogni settimana",m:"ogni mese",y:"ogni anno"};
+const RL={d:"ogni giorno",w:"ogni settimana","2w":"ogni 2 settimane",m:"ogni mese","3m":"ogni 3 mesi","6m":"ogni 6 mesi",y:"ogni anno"};
 function meta(x){
   const d=ed(x),p=[(x.vis==="me"?"🔒 ":"")+(x.type==="att"?"Attività":x.cat||"Scadenza")];
   if(x.who)p.push(x.who);if(x.scope)p.push(x.scope);
@@ -92,7 +94,7 @@ function renderDl(){
   act.forEach(x=>{
     const r=h("div","row go"),m=h("div","m");r.onclick=open(x);
     m.append(h("div","t",x.title),h("div","sub",meta(x)));
-    if(x.type!=="ric")r.append(btn("✓","chk",ev=>{ev.stopPropagation();x.rep?save("dl",{...x,date:shift(x.date,x.rep)}):save("dl",{...x,done:true})}));
+    if(x.type!=="ric")r.append(btn("✓","chk",ev=>{ev.stopPropagation();x.rep?save("dl",{...x,date:nextOcc(x.date,x.rep)}):save("dl",{...x,done:true})}));
     r.append(h("span","em",emo(x)),m);const b=badge(x);if(b)r.append(b);
     box.append(r)});
   if(fin.length){box.append(h("div","sub","Completate"));fin.forEach(x=>{
@@ -277,19 +279,21 @@ function openForm(k,x){
   const vis=add("Chi lo vede",opt(ctl("select","vis"),[["shared","👥 Tutti"],["me","🔒 Solo io"]],g("vis","shared")));
   if(k==="scad"){
     add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Animali","Altro"],g("cat")));
-    add("Si ripete",opt(ctl("select","rep"),[["","No"],["m","Ogni mese"],["y","Ogni anno"]],g("rep","")));
+    add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
   }
   if(k==="app"){
     add("Ora",ctl("input","time",{type:"time",required:true,value:g("time","")}));
     add("Luogo (facoltativo)",ctl("input","place",{type:"text",maxLength:60,value:g("place","")}),"wide");
+    add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
   }
   if(k==="att"){
     add("Per chi",opt(ctl("select","who"),["Tutti",...allNames()],g("who")),"whoL");
+    add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
   }
   if(k==="alt"){
     add("Etichetta",ctl("input","cat",{type:"text",maxLength:30,placeholder:"es. Palestra, Scuola",value:g("cat","")}));
     add("Ora (facoltativa)",ctl("input","time",{type:"time",value:g("time","")}));
-    add("Si ripete",opt(ctl("select","rep"),[["","No"],["d","Ogni giorno"],["w","Ogni settimana"],["m","Ogni mese"],["y","Ogni anno"]],g("rep","")));
+    add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
     add("Per chi",opt(ctl("select","who"),["Tutti",...allNames()],g("who")),"whoL");
   }
   const syncV=()=>f.querySelectorAll(".whoL").forEach(l=>l.hidden=vis.value==="me");vis.onchange=syncV;syncV();
@@ -305,8 +309,8 @@ $("#f-new").onsubmit=e=>{e.preventDefault();
   if(!editing)o.done=false;
   if(!o.title)return;
   if(cur==="scad"){o.cat=v("cat");o.rep=v("rep")}
-  if(cur==="app"){o.cat="Appuntamento";o.time=v("time");o.place=v("place").trim()}
-  if(cur==="att"){o.cat="Attività";o.who=v("who")}
+  if(cur==="app"){o.cat="Appuntamento";o.time=v("time");o.place=v("place").trim();o.rep=v("rep")}
+  if(cur==="att"){o.cat="Attività";o.who=v("who");o.rep=v("rep")}
   if(cur==="ric"){o.cat="Ricorrenza";o.rep="y"}
   if(cur==="alt"){o.cat=v("cat").trim()||"Altro";o.time=v("time");o.rep=v("rep");o.who=v("who")}
   delete o.scope;if(o.vis==="me")delete o.who;

@@ -135,7 +135,7 @@ setInterval(greet,60000);greet();
 const pad=n=>String(n).padStart(2,"0");
 function icsText(t){return String(t||"").replace(/\\/g,"\\\\").replace(/;/g,"\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
 function makeIcs(x,when){
-  const d=x.date.replace(/-/g,""),timed=!!x.time,rep={d:"DAILY",w:"WEEKLY",m:"MONTHLY",y:"YEARLY"}[x.rep||(x.type==="ric"?"y":"")];
+  const d=x.date.replace(/-/g,""),timed=!!x.time,rep={d:"DAILY",w:"WEEKLY","2w":"WEEKLY;INTERVAL=2",m:"MONTHLY","3m":"MONTHLY;INTERVAL=3","6m":"MONTHLY;INTERVAL=6",y:"YEARLY"}[x.rep||(x.type==="ric"?"y":"")];
   const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Life Hub//IT","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+x.id+"-lh@lifehub","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,"")];
   if(timed){const t=x.time.replace(":","")+"00";L.push("DTSTART:"+d+"T"+t,"DTEND:"+d+"T"+t)}
   else{const n=new Date(x.date+"T12:00:00");n.setDate(n.getDate()+1);L.push("DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate()))}
