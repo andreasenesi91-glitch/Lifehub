@@ -417,7 +417,7 @@ html:has(#s-hm.on)[data-wx="storm"] #wx::after{content:"";position:absolute;inse
 #s-st>.card{position:relative;border-radius:6px;border:2px solid color-mix(in srgb,var(--mu) 40%,transparent)}
 #s-st>.card::before{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9AA0A8);box-shadow:-0 0 0 1px rgba(0,0,0,.2),-14px 0 0 -0px transparent}
 #s-st>.card>b:first-child{font-family:ui-serif,Georgia,serif}
-#cv .rw span{color:var(--tx)}
+.cvc .rw span{color:var(--tx)}
 #cat{left:44px;width:56px;height:34px}
 #s-hm .tile.hot:nth-of-type(3),#s-hm .tile:nth-child(3).hot{--gl:var(--gl)!important;box-shadow:inherit}
 
@@ -525,3 +525,14 @@ background:linear-gradient(145deg,#F4DE9A,#C99F46 55%,#E8CB7C);box-shadow:inset 
 #pp .ppa svg{margin-top:4px}
 #pp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 #pp::after{display:none}
+
+/* gruppi impostazioni e rotella */
+#st-menu .smr{background:linear-gradient(#FFFDF7,#F7EEDC);border:1.5px solid rgba(160,120,80,.25);box-shadow:0 2px 0 rgba(120,80,50,.1),0 4px 10px rgba(80,50,30,.08)}
+#st-menu .smr i{background:rgba(201,159,70,.22)}
+#av{display:flex;align-items:center;justify-content:center;color:#FBEFD2;box-shadow:inset 0 0 0 2px rgba(255,236,190,.35),0 3px 8px rgba(0,0,0,.35)}
+
+/* rotella stile casa: targa di legno con ingranaggio disegnato */
+#av{width:50px;height:50px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 4px rgba(50,25,10,.4))}
+#av svg{display:block;width:50px;height:50px;margin:0;transition:none}
+#av .cog{transform-origin:26px 26px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+#av:active .cog{transform:rotate(45deg)}

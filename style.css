@@ -138,9 +138,9 @@ h1{padding-right:56px;font-size:28px}
 #porch{margin-top:14px}
 #arr{background:var(--card);border:1.5px solid var(--bd);border-radius:20px;padding:14px}
 #arr::before{content:"In arrivo";font-weight:700;font-size:20px;display:block;margin-bottom:8px}
-#cv .rw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
-#cv .rw span{font-size:15px}#cv .rw small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
-#cv .seg{width:132px;flex:none}
+.cvc .rw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.cvc .rw span{font-size:15px}.cvc .rw small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+.cvc .seg{width:132px;flex:none}
 
 #ws .wr{margin-top:10px}#ws .wdn{font-weight:700;font-size:14px;display:block;margin-bottom:4px}#ws .wch{display:flex;flex-wrap:wrap;gap:6px}
 #ws .wt{border:1.5px solid var(--bd);background:none;color:var(--mu);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;position:relative}
@@ -172,3 +172,14 @@ h1{padding-right:56px;font-size:28px}
 #pt .pav .ec{display:none}
 
 #s-pt .card{margin-bottom:12px}
+
+/* menu impostazioni a gruppi */
+#s-st .card[data-g]{display:none}
+#s-st[data-open="profilo"] .card[data-g="profilo"],#s-st[data-open="aspetto"] .card[data-g="aspetto"],#s-st[data-open="casa"] .card[data-g="casa"],#s-st[data-open="notifiche"] .card[data-g="notifiche"],#s-st[data-open="raccolta"] .card[data-g="raccolta"],#s-st[data-open="gruppo"] .card[data-g="gruppo"],#s-st[data-open="dati"] .card[data-g="dati"],#s-st[data-open="info"] .card[data-g="info"]{display:block}
+#s-st[data-open] #st-menu{display:none}
+#st-menu{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#st-menu .smr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);color:var(--tx);border:0;border-radius:16px;padding:13px 14px;font:inherit;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+#st-menu .smr i{font-style:normal;font-size:22px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(0,0,0,.05)}
+#st-menu .smr span{flex:1;display:flex;flex-direction:column}#st-menu .smr b{font-size:16px}#st-menu .smr small{color:var(--mu);font-size:12.5px;margin-top:2px}
+#st-menu .smr em{font-style:normal;color:var(--mu);font-size:24px}
+#av svg{display:block;margin:auto;transition:transform .45s ease}#av:active svg{transform:rotate(70deg)}

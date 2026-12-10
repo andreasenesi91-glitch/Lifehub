@@ -64,7 +64,7 @@ function renderCal(){
   Q("#wm-p").onclick=()=>{wk0=new Date(wk0.getFullYear(),wk0.getMonth(),wk0.getDate()-7);renderCal()};
   Q("#wm-n").onclick=()=>{wk0=new Date(wk0.getFullYear(),wk0.getMonth(),wk0.getDate()+7);renderCal()};
   Q("#wm-ed").onclick=()=>{Q("#wm").hidden=true;openEditor()}}
-function openEditor(){editing=true;if(typeof go==="function")go("st");if(typeof renderSt==="function")renderSt();renderSet();setTimeout(()=>{const e=Q("#ws");e&&e.scrollIntoView({behavior:"smooth",block:"start"})},80)}
+function openEditor(){editing=true;if(typeof go==="function")go("st");if(window.__stOpen)__stOpen("raccolta");if(typeof renderSt==="function")renderSt();renderSet();setTimeout(()=>{const e=Q("#ws");e&&e.scrollIntoView({behavior:"smooth",block:"start"})},80)}
 function openCal(){
   if(!anySet()){openEditor();return}
   wk0=monday(new Date());renderCal();Q("#wm").hidden=false}

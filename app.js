@@ -435,7 +435,7 @@ function renderSt(){
       if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Conferma";setTimeout(()=>{b.dataset.c="";b.textContent="Rimuovi"},3500);return}
       A.remove(id).then(()=>toast("Persona rimossa")).catch(()=>toast("Rimozione non riuscita"))});r.append(b)}
     L.append(r)})}
-  const n=meName||"";$("#av").textContent=(n[0]||"?").toUpperCase();
+  const n=meName||"";
   $("#st-ini").textContent=(n[0]||"?").toUpperCase();$("#st-name").textContent=n||"Nessun nome";
   $("#st-sub").textContent=n?"Il tuo nome nell'app":"Tocca Cambia per scegliere";
   const t=theme();document.querySelectorAll("#st-th button").forEach(b=>b.classList.toggle("on",b.dataset.v===t));
@@ -449,8 +449,11 @@ function applyTheme(t){const r=document.documentElement;if(t==="light"||t==="dar
 setInterval(()=>{if(theme()==="auto")applyTheme("auto")},60000);
 applyTheme(theme());
 window.addEventListener("lh-group",()=>renderSt());
-$("#av").onclick=()=>{go("st");renderSt()};
-$("#st-back").onclick=()=>go("hm");
+$("#av").onclick=()=>{go("st");stOpen(null);renderSt()};
+function stOpen(g){const s=$("#s-st");if(g)s.dataset.open=g;else delete s.dataset.open;window.scrollTo(0,0)}
+window.__stOpen=stOpen;
+$("#st-menu").onclick=e=>{const b=e.target.closest(".smr");if(b)stOpen(b.dataset.g)};
+$("#st-back").onclick=()=>{if($("#s-st").dataset.open)stOpen(null);else go("hm")};
 $("#gp-copy").onclick=async()=>{try{await navigator.clipboard.writeText(window.__app.gid);toast("Codice copiato")}catch(e){toast("Tieni premuto sul codice per copiarlo")}};
 $("#gp-share").onclick=async()=>{const A=window.__app;if(!A)return;const t="Entra nel mio gruppo su Life Hub: apri "+location.origin+location.pathname+", registrati e scegli \"Ho un codice\". Codice: "+A.gid;
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Invito copiato")}}catch(e){}};
