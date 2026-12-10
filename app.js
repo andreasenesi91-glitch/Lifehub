@@ -375,10 +375,23 @@ function renderHome(){
   L.classList.toggle("stk",all.length>1);
   if(all.length>1){const t=h("div","dh","Tocca per aprire · "+all.length+" impegni");L.append(t)}
 }
+function doorAnim(on){
+  const d=$("#door");if(!d)return;
+  let i=document.getElementById("dint");
+  if(on){
+    if(!i){i=document.createElement("div");i.id="dint";const p=d.parentNode;if(getComputedStyle(p).position==="static")p.style.position="relative";p.insertBefore(i,d)}
+    i.style.cssText="left:"+d.offsetLeft+"px;top:"+d.offsetTop+"px;width:"+d.offsetWidth+"px;height:"+d.offsetHeight+"px";
+    requestAnimationFrame(()=>{i.classList.add("on");d.classList.add("open")});
+    document.documentElement.classList.add("dopen")}
+  else{d.classList.remove("open");document.documentElement.classList.remove("dopen");if(i){i.classList.remove("on");setTimeout(()=>i.remove(),600)}}}
 function openDoor(){
+  if(document.getElementById("dsh"))return;
+  doorAnim(true);
+  setTimeout(buildDoor,330)}
+function buildDoor(){
   const old=document.getElementById("dsh");if(old)old.remove();
   const a=mem.dl.filter(x=>!x.done).sort(cmp),o=h("div",""),p=h("div","dsp");o.id="dsh";
-  const close=()=>{o.classList.remove("in");setTimeout(()=>o.remove(),220)};
+  const close=()=>{o.classList.remove("in");doorAnim(false);setTimeout(()=>o.remove(),220)};
   o.onclick=e=>{if(e.target===o)close()};
   const hd=h("div","dsh-h"),x=btn("✕","ghost",close);hd.append(h("b",null,"In arrivo"),x);p.append(hd);
   const L=h("div","dsl");
