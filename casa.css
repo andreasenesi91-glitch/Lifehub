@@ -565,3 +565,4 @@ nav button[data-t=ex] svg path{stroke:#F4E3C4;stroke-width:1.9}
 :root[data-theme="dark"] nav button[data-t=ex] svg path{stroke:#43322A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button[data-t=ex] svg path{stroke:#43322A}}
 nav button[data-t=ex] svg path{fill:none!important}
+nav button[data-t=ex] svg path{stroke:currentColor!important;stroke-width:2.6!important}
