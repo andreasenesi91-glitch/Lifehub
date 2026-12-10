@@ -560,3 +560,8 @@ nav .pl{background:linear-gradient(#8A5733,#6B3F22)!important;color:#FFE9B8!impo
 nav .plus{color:#7A5A3C!important}nav .plus.on{background:none!important;box-shadow:none!important}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:linear-gradient(#54402F,#43322A)!important;border-color:#1E120A!important}}
 :root[data-theme="dark"] nav{background:linear-gradient(#54402F,#43322A)!important;border-color:#1E120A!important}:root[data-theme="dark"] nav button{color:#E9D3B0!important}:root[data-theme="dark"] nav button.on{color:#FFF3C8!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button{color:#E9D3B0!important}:root:not([data-theme="light"]) nav button.on{color:#FFF3C8!important}}
+nav button[data-t=ex] svg circle{fill:currentColor}
+nav button[data-t=ex] svg path{stroke:#F4E3C4;stroke-width:1.9}
+:root[data-theme="dark"] nav button[data-t=ex] svg path{stroke:#43322A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button[data-t=ex] svg path{stroke:#43322A}}
+nav button[data-t=ex] svg path{fill:none!important}
