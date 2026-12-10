@@ -19,5 +19,7 @@ jobs:
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS" --quiet
+          gcloud services enable cloudbilling.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com cloudfunctions.googleapis.com --project lifehub-d2bbe --quiet || true
           npx --yes firebase-tools@13 deploy --only functions --project lifehub-d2bbe --non-interactive --force
           rm -f "$RUNNER_TEMP/sa.json"
