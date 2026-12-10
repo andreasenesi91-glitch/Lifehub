@@ -149,7 +149,9 @@ function makeIcs(x,when){
 async function sendIcs(x,when){
   const name=(x.title||"promemoria").replace(/[^\w\- ]+/g,"").trim().slice(0,30)||"promemoria";
   const file=new File([makeIcs(x,when)],name+".ics",{type:"text/calendar"});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios){try{const u=URL.createObjectURL(new Blob([makeIcs(x,when)],{type:"text/calendar;charset=utf-8"}));const w=window.open(u,"_blank");if(w)return}catch(e){}}
+  else{try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   if(typeof toast==="function")toast("Apri il file per aggiungerlo al calendario");
