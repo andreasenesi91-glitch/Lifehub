@@ -54,8 +54,8 @@ function renderGarden(){
   const el=Q("#pets");if(!el)return;
   const list=(isPro()?pets.filter(p=>p.g!==false).slice(0,3):pets.slice(0,1));
   el.innerHTML=list.map((p,i)=>{
-    const mv=isPro()?(p.mv||0):0,x=20+i*28,w=(x>50?-1:1)*(mv===2?150:100)*(i%2?-1:1);
-    return '<div class="pt '+p.t+' mv'+mv+'" data-i="'+p.id+'" style="--x:'+x+'%;--w:'+w+'px;--d:'+(i*1.3)+'s"><div class="pf">'+avatar(p,64)+'<i class="zz">z z</i></div></div>'}).join("");
+    const mv=isPro()?(p.mv||0):0,x=22+i*28,sg=(x>50?-1:1)*(i%2&&i>1?-1:1);
+    return '<div class="pt '+p.t+' mv'+mv+'" data-i="'+p.id+'" style="--x:'+x+'%;--s:'+sg+';--k:'+(mv===2?1.3:1)+';--d:'+(i*1.3)+'s;--dl:-'+(i*7+3)+'s"><div class="pf">'+avatar(p,64)+'<i class="zz">z z</i></div></div>'}).join("");
   el.hidden=!list.length}
 document.addEventListener("click",e=>{const x=e.target.closest("#pets .pt");if(!x)return;
   const p=pets.find(q=>q.id===x.dataset.i);if(!p)return;

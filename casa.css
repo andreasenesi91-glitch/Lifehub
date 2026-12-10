@@ -483,11 +483,11 @@ section.on{animation:sin .28s ease-out}
 #arr{border:0!important;outline:0}
 
 /* ===== v18 animali in giardino ===== */
-#pets{display:block;position:absolute;left:0;right:0;bottom:112px;height:64px;z-index:2;pointer-events:none}
+#pets{display:block;position:absolute;left:0;right:0;bottom:178px;height:64px;z-index:2;pointer-events:none}
 #pets[hidden]{display:none}
 #pets .pt{position:absolute;left:var(--x);bottom:0;width:64px;height:64px;pointer-events:auto;cursor:pointer;margin-left:-32px}
-#pets .pt.mv1{animation:pwalk 9s ease-in-out infinite alternate;animation-delay:var(--d)}
-#pets .pt.mv2{animation:pwalk 3.4s ease-in-out infinite alternate;animation-delay:var(--d)}
+#pets .pt.mv1{animation:pwalk 28s infinite;animation-delay:var(--dl);transform-origin:50% 100%}
+#pets .pt.mv2{animation:pwalk 12s infinite;animation-delay:var(--dl);transform-origin:50% 100%}
 #pets .pf{position:relative;width:64px;height:64px;transform-origin:50% 100%;animation:pbr 4s ease-in-out infinite;animation-delay:var(--d);filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 #pets .pt.mv1 .pf{animation:pbob .55s ease-in-out infinite}
 #pets .pt.mv2 .pf{animation:pbob2 .32s ease-in-out infinite}
@@ -497,7 +497,14 @@ section.on{animation:sin .28s ease-out}
 #pets .pt.mv2 .tl{animation-duration:.5s}
 #pets .pt .zz{display:none;position:absolute;right:-4px;top:-8px;font:italic 800 11px/1 ui-rounded,system-ui;color:#fff;text-shadow:0 0 4px #5C7FD6;animation:pzz 3s ease-in-out infinite}
 #pets .pf.hop{animation:phop .5s ease-out}
-@keyframes pwalk{from{transform:translateX(0)}to{transform:translateX(var(--w))}}
+@keyframes pwalk{
+0%{transform:translate(0,0) scale(1);animation-timing-function:ease-in-out}
+16%{transform:translate(calc(var(--s)*var(--k)*70px),calc(var(--k)*-48px)) scale(.9);animation-timing-function:ease-in-out}
+32%{transform:translate(calc(var(--s)*var(--k)*135px),calc(var(--k)*-14px)) scale(.97)}
+42%{transform:translate(calc(var(--s)*var(--k)*135px),calc(var(--k)*-14px)) scale(.97);animation-timing-function:ease-in-out}
+60%{transform:translate(calc(var(--s)*var(--k)*60px),calc(var(--k)*22px)) scale(1.06);animation-timing-function:ease-in-out}
+78%{transform:translate(calc(var(--s)*var(--k)*-45px),calc(var(--k)*-30px)) scale(.94);animation-timing-function:ease-in-out}
+100%{transform:translate(0,0) scale(1)}}
 @keyframes pbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes pbob2{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
 @keyframes pbr{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
