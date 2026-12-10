@@ -307,6 +307,7 @@ function openForm(k,x){
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
   }
   if(k==="att"){
+    add("Ora (facoltativa)",ctl("input","time",{type:"time",value:g("time","")}));
     const ws=add("Per chi",opt(ctl("select","who"),["Tutti",...allNames(),["__rot","🔄 A turno · PRO"]],x&&x.rot?"__rot":g("who")),"whoL");
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
     const rb=h("div","fl wide rotL"),all=allNames();rb.append(h("span",null,"Chi fa il turno e in che ordine"));
@@ -338,7 +339,7 @@ $("#f-new").onsubmit=e=>{e.preventDefault();
   if(!o.title)return;
   if(cur==="scad"){o.cat=v("cat");o.rep=v("rep")}
   if(cur==="app"){o.cat="Appuntamento";o.time=v("time");o.place=v("place").trim();o.rep=v("rep")}
-  if(cur==="att"){o.cat="Attività";o.who=v("who");o.rep=v("rep");
+  if(cur==="att"){o.cat="Attività";o.time=v("time");o.who=v("who");o.rep=v("rep");
     if(o.who==="__rot"){const R=[...e.target.querySelectorAll("input[name=rotp]:checked")].map(c=>c.value);if(R.length<2){toast("Scegli almeno due persone per il turno");return}
       o.rot=R;o.who=editing&&editing.rot&&R.includes(editing.who)?editing.who:R[0];if(!o.rep)o.rep="w"}else delete o.rot}
   if(cur==="ric"){o.cat="Ricorrenza";o.rep="y"}
