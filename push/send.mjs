@@ -30,7 +30,7 @@ for(const uref of users){
   const P=ps.exists?ps.data():{};
   const tokens=P.tokens||[];
   if(!tokens.length)continue;
-  const slot=[8,12,19].includes(P.slot)?P.slot:8,wantWaste=P.waste!==false,early=P.early!==false;
+  const slot=[8,12,19].includes(P.slot)?P.slot:8,wantWaste=P.waste!==false,early=P.early!==false,wantTurn=P.turn!==false;
   const doDl=test||hour===slot,doWaste=test||(wantWaste&&hour===19);
   if(!doDl&&!doWaste)continue;
   const gs=await uref.collection("meta").doc("group").get();
@@ -45,7 +45,7 @@ for(const uref of users){
     for(const x of items){
       if(x.done||!x.date)continue;
       const mine=x.type==="att"||x.type==="alt";
-      if(mine&&x.who&&x.who!=="Tutti"&&x.who!==myName)continue;
+      if(mine&&(!wantTurn||(x.who&&x.who!=="Tutti"&&x.who!==myName)))continue;
       const n=dn(eff(x)),t=(x.rot&&x.who===myName?"🔄 Tocca a te: ":"")+(x.time?x.time+" ":"");
       if(n<0)late.push(x.title);else if(n===0)td.push(t+x.title);else if(n===1)tm.push(t+x.title);
       else if(early&&n===7&&IMPORTANT.includes(x.cat))soon.push(x.title);
