@@ -21,7 +21,7 @@ const wasteTomorrow=cfg=>{
   const r=cfg.r[d.getUTCDay()]||{},ab=isoWeek(d)%2===1?"A":"B",out=[];
   for(const id of Object.keys(TY)){const s=r[id];if(s===1||(s===2&&ab==="A")||(s===3&&ab==="B"))out.push(id==="altro"&&cfg.o?cfg.o:TY[id])}
   return out};
-const gcache={},wcache={};
+const gcache={},wcache={},ncache={};
 const users=await db.collection("users").listDocuments();
 let sent=0;
 const fmt=(l,a)=>l+": "+a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"");
@@ -36,13 +36,17 @@ for(const uref of users){
   const gs=await uref.collection("meta").doc("group").get();
   const gid=gs.exists?gs.data().gid:null;
   const parts=[];
+  let myName="";
+  if(gid){const k=gid+"/"+uref.id;if(!(k in ncache)){try{const p=await db.collection("groups").doc(gid).collection("people").doc(uref.id).get();ncache[k]=p.exists?(p.data().name||""):""}catch(e){ncache[k]=""}}myName=ncache[k]}
   if(doDl){
     let items=await list(uref.collection("deadlines"));
     if(gid){if(!gcache[gid])gcache[gid]=await list(db.collection("groups").doc(gid).collection("deadlines"));items=items.concat(gcache[gid])}
     const late=[],td=[],tm=[],soon=[];
     for(const x of items){
-      if(x.done||!x.date||x.type==="att"||x.type==="alt")continue;
-      const n=dn(eff(x)),t=x.time?x.time+" ":"";
+      if(x.done||!x.date)continue;
+      const mine=x.type==="att"||x.type==="alt";
+      if(mine&&x.who&&x.who!=="Tutti"&&x.who!==myName)continue;
+      const n=dn(eff(x)),t=(x.rot&&x.who===myName?"🔄 Tocca a te: ":"")+(x.time?x.time+" ":"");
       if(n<0)late.push(x.title);else if(n===0)td.push(t+x.title);else if(n===1)tm.push(t+x.title);
       else if(early&&n===7&&IMPORTANT.includes(x.cat))soon.push(x.title);
     }
