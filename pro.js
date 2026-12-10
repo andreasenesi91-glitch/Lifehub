@@ -8,6 +8,8 @@ const PRO={
     ["🔔","Notifiche complete","Orario a scelta, raccolta la sera prima, preavviso di 7 giorni"],
     ["📅","Tasto Avvisami","Aggiungi la scadenza al calendario del telefono"],
     ["🐾","Animali","Più animali, colori, accessori e movimento in giardino"],
+    ["🧮","Più liste di spese","Una lista per le vacanze, una cena, un viaggio: oltre a quella della casa"],
+    ["🌦️","Meteo sulla casa","Pioggia e neve vere sulla casa, in base a dove sei"],
     ["🔒","Privato o condiviso","Scegli se un impegno lo vedi solo tu o tutta la casa"],
     ["🔄","Compiti a turno","Pulizie e faccende che ruotano tra le persone"],
     ["💶","Chi paga quanto","Grafici e riepilogo per persona e per mese"]
@@ -15,7 +17,6 @@ const PRO={
   soon:[
     ["🏠","Più case","Gestisci più case e persone senza limiti"],
     ["🧾","Foto scontrini e allegati","Allega foto alle spese e alle scadenze"],
-    ["🌦️","Meteo reale","Il tempo vero sulla tua casa"],
     ["🎃","Eventi speciali","Pasqua, Halloween, Ferragosto e stili extra"],
     ["📲","Widget","La Home del telefono con le prossime scadenze"]
   ]
