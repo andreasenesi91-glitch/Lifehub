@@ -74,7 +74,7 @@ function emo(x){
 const RL={d:"ogni giorno",w:"ogni settimana","2w":"ogni 2 settimane",m:"ogni mese","3m":"ogni 3 mesi","6m":"ogni 6 mesi",y:"ogni anno"};
 function meta(x){
   const d=ed(x),p=[(x.vis==="me"?"🔒 ":"")+(x.type==="att"?"Attività":x.cat||"Scadenza")];
-  if(x.who)p.push(x.who);if(x.scope)p.push(x.scope);
+  if(x.who)p.push((x.rot?"🔄 ":"")+x.who);if(x.scope)p.push(x.scope);
   if(d)p.push(fmtD(d));
   if(x.time)p.push(x.time);
   if(x.place)p.push(x.place);
@@ -94,7 +94,7 @@ function renderDl(){
   act.forEach(x=>{
     const r=h("div","row go"),m=h("div","m");r.onclick=open(x);
     m.append(h("div","t",x.title),h("div","sub",meta(x)));
-    if(x.type!=="ric")r.append(btn("✓","chk",ev=>{ev.stopPropagation();x.rep?save("dl",{...x,date:nextOcc(x.date,x.rep)}):save("dl",{...x,done:true})}));
+    if(x.type!=="ric")r.append(btn("✓","chk",ev=>{ev.stopPropagation();x.rep?save("dl",{...x,date:nextOcc(x.date,x.rep),...(x.rot&&x.rot.length>1?{who:x.rot[(x.rot.indexOf(x.who)+1)%x.rot.length]}:{})}):save("dl",{...x,done:true})}));
     r.append(h("span","em",emo(x)),m);const b=badge(x);if(b)r.append(b);
     box.append(r)});
   if(fin.length){box.append(h("div","sub","Completate"));fin.forEach(x=>{
@@ -306,7 +306,7 @@ function openForm(k,x){
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
   }
   if(k==="att"){
-    add("Per chi",opt(ctl("select","who"),["Tutti",...allNames()],g("who")),"whoL");
+    add("Per chi",opt(ctl("select","who"),["Tutti",...allNames(),["__rot","🔄 A turno tra tutti"]],x&&x.rot?"__rot":g("who")),"whoL");
     add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
   }
   if(k==="alt"){
@@ -329,7 +329,9 @@ $("#f-new").onsubmit=e=>{e.preventDefault();
   if(!o.title)return;
   if(cur==="scad"){o.cat=v("cat");o.rep=v("rep")}
   if(cur==="app"){o.cat="Appuntamento";o.time=v("time");o.place=v("place").trim();o.rep=v("rep")}
-  if(cur==="att"){o.cat="Attività";o.who=v("who");o.rep=v("rep")}
+  if(cur==="att"){o.cat="Attività";o.who=v("who");o.rep=v("rep");
+    if(o.who==="__rot"){const R=allNames();if(R.length<2){toast("Servono almeno due persone per il turno");return}
+      o.rot=R;o.who=editing&&editing.rot&&R.includes(editing.who)?editing.who:R[0];if(!o.rep)o.rep="w"}else delete o.rot}
   if(cur==="ric"){o.cat="Ricorrenza";o.rep="y"}
   if(cur==="alt"){o.cat=v("cat").trim()||"Altro";o.time=v("time");o.rep=v("rep");o.who=v("who")}
   delete o.scope;if(o.vis==="me")delete o.who;
