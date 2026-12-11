@@ -2,6 +2,13 @@ import {getFirestore} from "firebase-admin/firestore";
 // Controlla le nuove richieste dei clienti (database "bike") e avvisa il titolare con una notifica.
 export async function runBike({admin}){
   const db=getFirestore(admin.app(),"bike"),msg=admin.messaging();
+  // prova notifica richiesta dall'app (Account > Prova notifica)
+  try{const ow=await db.collection("owners").listDocuments();
+    for(const o of ow){const pg=await db.doc(o.path+"/meta/ping").get();if(!pg.exists||!(pg.data().ts>(pg.data().done||0)))continue;
+      const ps=await db.doc(o.path+"/meta/push").get(),tk=(ps.exists&&ps.data().tokens)||[];let ok=0,fail=0,code="";
+      if(tk.length){const r=await msg.sendEachForMulticast({tokens:tk,data:{title:"Notifica di prova ✓",body:"Le notifiche di Bike & Scooter Lab funzionano."},webpush:{headers:{Urgency:"high",TTL:"600"}}});ok=r.successCount;fail=r.failureCount;const e=r.responses.find(x=>!x.success);code=e&&e.error?e.error.code||"":""}
+      else code="nessun-telefono-registrato";
+      await db.doc(o.path+"/meta/ping").update({done:pg.data().ts,ok,fail,code})}}catch(e){console.warn("ping",e)}
   const snap=await db.collection("requests").where("notified","==",false).limit(25).get();
   let sent=0;
   for(const d of snap.docs){const r=d.data();

@@ -52,6 +52,9 @@ window.__cloud={user:()=>U,status:()=>st,pushOn:()=>pushOn,
   logout:()=>signOut(auth),reset:e=>wrap(sendPasswordResetEmail(auth,e)),
   link:()=>U?new URL("richiesta.html?o="+U.uid,location.href).href:"",
   async getDoc(id){const s=await getDoc(doc(fs,P()+"/docs/"+id));return s.exists()?s.data().d:""},
+  async testPush(){if(!U)throw new Error("Accedi prima");const ts=Date.now();await setDoc(doc(fs,P()+"/meta/ping"),{ts});
+    for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,5000));const g=await getDoc(doc(fs,P()+"/meta/ping"));const d=g.exists()?g.data():{};if(d.done>=ts)return d}
+    throw new Error("Nessuna risposta dal server: riprova tra poco")},
   async enablePush(){if(!U)throw new Error("Accedi prima");
     if(!("Notification" in window)||!("serviceWorker" in navigator))throw new Error("Questo telefono non supporta le notifiche. Su iPhone: aggiungi l'app alla Home.");
     const perm=await Notification.requestPermission();if(perm!=="granted")throw new Error("Notifiche non consentite");
