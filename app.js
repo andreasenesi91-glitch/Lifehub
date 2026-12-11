@@ -46,6 +46,7 @@ const REPS=[["","No"],["d","Ogni giorno"],["w","Ogni settimana"],["2w","Ogni 2 s
 function fmtD(d){return new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})}
 
 function ed(x){if(!x.date)return"";if(x.type!=="ric")return x.date;const t=iso(new Date());let d=x.date;while(d<t)d=shift(d,"y");return d}
+const near=x=>{const n=dnum(x);return n===null||n<=7};
 function dnum(x){const d=ed(x);return d?days(d):null}
 function cmp(a,b){const p=ed(a)||"9999",q=ed(b)||"9999";return p<q?-1:p>q?1:(a.time||"")<(b.time||"")?-1:1}
 const EM=[
@@ -318,7 +319,7 @@ function openForm(k,x){
       syncC=()=>{fillD();f.querySelectorAll(".costL").forEach(l=>{if(l!==dw.parentElement)l.hidden=costOff()});dw.parentElement.hidden=!(dv.value==="full"&&dw.options.length>1)||costOff()};
     cs.addEventListener("input",syncC);bw.addEventListener("change",syncC);dv.addEventListener("change",syncC);vis.addEventListener("change",syncC);
     const hc=h("div","sub","Quando arriva il giorno della scadenza, la spesa va in automatico nella sezione Spese.");hc.style.cssText="font-size:13px;margin:-4px 0 4px";hc.className="sub costL";f.append(hc);
-    const o0=hc.hidden;syncC();
+    cs.parentElement.firstChild.append(h("em","pro","PRO"));syncC();
   }
   if(k==="app"){
     add("Ora",ctl("input","time",{type:"time",required:true,value:g("time","")}));
@@ -389,7 +390,7 @@ function renderHome(){
   $("#n3").textContent=mem.sp.filter(x=>!x.done).length;
   $("#n4").textContent=a.filter(x=>n(x)!==null&&n(x)<0).length;
   const L=$("#hm-l");L.textContent="";
-  const all=[...a].sort(cmp),s=all.slice(0,3);
+  const all=a.filter(near).sort(cmp),s=all.slice(0,3);
   if(!s.length)L.append(h("div","empty","Niente in arrivo."));
   s.forEach((x,i)=>{const d=n(x),r=h("div","row"),m=h("div","m");
     m.append(h("div","t",x.title),h("div","sub"+(d!==null&&d<0?" late":""),(d===null?"":d<0?"In ritardo · ":d===0?"Oggi · ":"Tra "+d+" g · ")+meta(x)));
@@ -413,7 +414,7 @@ function openDoor(){
   setTimeout(buildDoor,330)}
 function buildDoor(){
   const old=document.getElementById("dsh");if(old)old.remove();
-  const a=mem.dl.filter(x=>!x.done).sort(cmp),o=h("div",""),p=h("div","dsp");o.id="dsh";
+  const a=mem.dl.filter(x=>!x.done&&near(x)).sort(cmp),o=h("div",""),p=h("div","dsp");o.id="dsh";
   const close=()=>{o.classList.remove("in");doorAnim(false);setTimeout(()=>o.remove(),220)};
   o.onclick=e=>{if(e.target===o)close()};
   const hd=h("div","dsh-h"),x=btn("✕","ghost",close);hd.append(h("b",null,"In arrivo"),x);p.append(hd);
@@ -424,7 +425,7 @@ function buildDoor(){
   p.append(L);
   const c=btn("Apri il calendario","btn",()=>{close();go("dl")});c.style.cssText="width:100%;margin-top:10px";p.append(c);
   o.append(p);document.body.append(o);requestAnimationFrame(()=>o.classList.add("in"))}
-document.addEventListener("click",e=>{if($("#s-hm").classList.contains("on")&&(e.target.closest("#door")||e.target.closest("#hm-l"))&&!e.target.closest("#hm-l .row")){if(mem.dl.some(x=>!x.done))openDoor()}});
+document.addEventListener("click",e=>{if($("#s-hm").classList.contains("on")&&(e.target.closest("#door")||e.target.closest("#hm-l"))&&!e.target.closest("#hm-l .row")){if(mem.dl.some(x=>!x.done&&near(x)))openDoor()}});
 function hiName(){const e=$("#hi-n");if(e)e.textContent=meName||""}
 function fitHome(){const s=$("#s-hm"),lw=$("#lawn");if(s)s.style.zoom="";if(lw)lw.style.height=""}
 window.addEventListener("resize",fitHome);window.addEventListener("orientationchange",fitHome);
