@@ -13,3 +13,4 @@ const r=await db.collection("requests").get();
 console.log("richieste in coda:",r.size);
 r.forEach(d=>console.log(" - notified:",d.data().notified,"ts:",d.data().ts&&d.data().ts.toDate().toISOString()));
 const pub=await db.collection("public").get();console.log("listino pubblico:",pub.size);
+for(const o of owners){const g=await db.doc(o.path+"/meta/ping").get();if(g.exists){const d=g.data();console.log("ultima prova:",new Date(d.ts).toISOString(),"consegnate:",d.ok,"fallite:",d.fail,"errore:",d.code||"-")}}
