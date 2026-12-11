@@ -99,22 +99,28 @@ const rowT=(r,kind)=>{const c=cust(r.cust),d=due(r),isDel=kind==="del",t=isDel?r
   return `<div class="tk ${over?"late":""} ${isDel&&r.del?"dn":""}" data-a="open" data-r="${r.id}"><div class="tm"><b>${ft(t)}</b>${over?`<small>${fd(t)}</small>`:""}</div>
   <div class="tb"><b>${esc(c?c.name:"Cliente")}</b><span>${esc(sumLines(r))}</span>${d>0?`<small class="due">da incassare ${eur(d)}</small>`:""}${c&&c.phone?`<small>${esc(c.phone)}</small>`:""}</div>
   ${isDel?(r.del?'<span class="ok">✓</span>':`<button class="qa" data-a="deliv" data-r="${r.id}">Consegnata</button>`):`<button class="qa" data-a="ret" data-r="${r.id}">Rientrata</button>`}</div>`};
+let hd=0;
 function rHome(){
   const t0=ymd(new Date()),t1=ymd(new Date(Date.now()+864e5)),nw=new Date();
+  const dayK=n=>ymd(new Date(Date.now()+n*864e5)),dayL=n=>n===0?"Oggi":n===1?"Domani":fd(dayK(n)+"T12:00").replace(/ (\w+)$/,"");
+  const okAll=S.rents.filter(r=>r.st==="ok"&&!r.ret);
+  const cnt=n=>okAll.filter(r=>r.start.slice(0,10)===dayK(n)||r.end.slice(0,10)===dayK(n)).length;
+  const dk=dayK(hd),lab=hd===0?"oggi":hd===1?"domani":fd(dk+"T12:00");
   const ok=S.rents.filter(r=>r.st==="ok"&&!r.ret);
-  const cons=ok.filter(r=>r.start.slice(0,10)===t0).sort((a,b)=>P(a.start)-P(b.start));
-  const rien=ok.filter(r=>r.end.slice(0,10)===t0).sort((a,b)=>P(a.end)-P(b.end));
+  const cons0=ok.filter(r=>r.start.slice(0,10)===t0),rien0=ok.filter(r=>r.end.slice(0,10)===t0);
+  const cons=ok.filter(r=>r.start.slice(0,10)===dk).sort((a,b)=>P(a.start)-P(b.start));
+  const rien=ok.filter(r=>r.end.slice(0,10)===dk).sort((a,b)=>P(a.end)-P(b.end));
   const late=ok.filter(r=>P(r.end)<nw&&r.end.slice(0,10)<t0).sort((a,b)=>P(a.end)-P(b.end));
   const reqs=S.rents.filter(r=>r.st==="req"&&firstOf(r));
   const nC=ok.filter(r=>r.start.slice(0,10)===t1).length,nR=ok.filter(r=>r.end.slice(0,10)===t1).length;
   const fuori=ok.filter(r=>P(r.start)<=nw).reduce((a,r)=>a+r.lines.reduce((x,l)=>{const it=item(l.item);return x+(it&&it.kind==="bike"?l.q:0)},0),0);
-  main.innerHTML=`<section class="td"><div class="k"><b>${cons.length}</b><small>Da consegnare</small></div><div class="k"><b>${rien.length}</b><small>Rientri oggi</small></div><div class="k ${late.length?"warn":""}"><b>${late.length}</b><small>In ritardo</small></div><div class="k"><b>${fuori}</b><small>Bici fuori</small></div></section>
+  main.innerHTML=`<section class="td"><div class="k"><b>${cons0.length}</b><small>Da consegnare</small></div><div class="k"><b>${rien0.length}</b><small>Rientri oggi</small></div><div class="k ${late.length?"warn":""}"><b>${late.length}</b><small>In ritardo</small></div><div class="k"><b>${fuori}</b><small>Bici fuori</small></div></section>
+  <div class="days7">${[0,1,2,3,4,5,6].map(n=>`<button data-a="hday" data-d="${n}" class="${hd===n?"on":""}"><span>${dayL(n)}</span>${cnt(n)?`<em>${cnt(n)}</em>`:""}</button>`).join("")}</div>
   ${window.__cloud&&!window.__cloud.user()?`<div class="note" data-a="cloud" style="cursor:pointer">☁︎ Tocca qui per accedere: così ricevi le richieste dei clienti con la notifica.</div>`:""}
   ${reqs.length?`<section class="card"><div class="rh"><b>Richieste da approvare</b><span class="bd">${reqs.length}</span></div>${reqs.map(reqRow).join("")}</section>`:""}
   ${late.length?`<h3 class="hr">⚠ In ritardo</h3><div class="lst2">${late.map(r=>rowT(r,"late")).join("")}</div>`:""}
-  <h3 class="hr">Da consegnare oggi</h3><div class="lst2">${cons.map(r=>rowT(r,"del")).join("")||'<p class="em">Nessuna consegna oggi.</p>'}</div>
-  <h3 class="hr">Rientri di oggi</h3><div class="lst2">${rien.map(r=>rowT(r,"ret")).join("")||'<p class="em">Nessun rientro oggi.</p>'}</div>
-  <p class="note ctr">Domani: ${nC} consegn${nC===1?"a":"e"} · ${nR} rientr${nR===1?"o":"i"}</p>`}
+  <h3 class="hr">Da consegnare ${lab}</h3><div class="lst2">${cons.map(r=>rowT(r,"del")).join("")||`<p class="em">Nessuna consegna ${lab}.</p>`}</div>
+  <h3 class="hr">Rientri ${lab}</h3><div class="lst2">${rien.map(r=>rowT(r,"ret")).join("")||`<p class="em">Nessun rientro ${lab}.</p>`}</div>`}
 
 const gid=r=>r.grp||r.id;
 const grpOf=r=>S.rents.filter(x=>x.st==="req"&&gid(x)===gid(r));
@@ -322,7 +328,7 @@ function addReq(q){if(S.rents.some(r=>r.rid===q.id))return false;
   const note=String(q.note||"").slice(0,600)+(q.lang==="en"?" [cliente in inglese]":"");
   Object.values(G).forEach(g=>S.rents.push({id:uid(),rid:q.id,grp:q.id,cust:c.id,lines:g.lines,start:g.s,end:g.e,price:calc(g.lines,g.s,g.e),pays:[],dep:0,notes:note,st:"req",created:nowS()}));
   return true}
-function pubData(){return {biz:S.biz,cutoff:cutoff(),items:S.items.filter(i=>i.qty>0).map(i=>({id:i.id,name:i.name,kind:i.kind,tar:Object.assign({},tarOf(i))}))}}
+function pubData(){return {biz:S.biz,cutoff:cutoff(),items:S.items.filter(i=>i.qty>0).map(i=>({id:i.id,name:i.name,kind:i.kind,note:String(i.notes||"").slice(0,200),tar:Object.assign({},tarOf(i))}))}}
 function applyCloud(o,u){S=Object.assign({biz:"Bike & Scooter Lab",items:[],custs:[],rents:[]},o);S.items.forEach(norm);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem("bk_lu",String(u))}catch(e){}render()}
 function demo(){const d0=new Date();const at=(o,h,m=0)=>{const d=new Date(d0);d.setDate(d.getDate()+o);d.setHours(h,m,0,0);return dtl(d)};
   const I=(name,kind,qty,cat,r,shop=0)=>({id:uid(),name,kind,qty,cat,rates:r,shop});
@@ -379,6 +385,7 @@ document.addEventListener("click",e=>{
   if(a==="cdoc0"){custKeep();custForm.cur.doc="";custForm.cur.hasDoc=false;const c=Object.assign({},custForm.cur);const k=S.custs.findIndex(x=>x.id===c.id);if(k>=0){S.custs[k]=c;save()}custForm.override=c;custForm(c.id);custForm.override=null;return}
   if(a==="csave"){custKeep();const c=custForm.cur;if(c.doc)c.hasDoc=true;if(!c.name.trim())return toast("Scrivi il nome");const k=S.custs.findIndex(x=>x.id===c.id);k>=0?S.custs[k]=c:S.custs.push(c);save();closeSheet();return render()}
   if(a==="cdel"){if(confirm("Eliminare il cliente e la foto del documento?")){S.custs=S.custs.filter(x=>x.id!==d.c);save();closeSheet();render()}return}
+  if(a==="hday"){hd=+d.d;return render()}
   if(a==="cloud")return account();
   if(a==="alog"||a==="areg"){const c=window.__cloud,e=$("#a-e").value.trim(),p=$("#a-p").value;if(!e||!p)return toast("Scrivi email e password");toast("Un attimo…");(a==="alog"?c.login(e,p):c.signup(e,p)).then(()=>{closeSheet();toast("Fatto!");render()}).catch(x=>toast(x.message||"Errore"));return}
   if(a==="arst"){const e=$("#a-e").value.trim();if(!e)return toast("Scrivi la tua email");window.__cloud.reset(e).then(()=>toast("Ti ho mandato una email per cambiare password")).catch(x=>toast(x.message));return}
