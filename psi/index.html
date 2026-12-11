@@ -149,7 +149,6 @@ function rPg(){const D=S.ap.filter(due).sort(sortAp),tot=D.reduce((s,a)=>s+(+a.p
 function detail(id){const a=S.ap.find(x=>x.id===id);if(!a)return;const p=pzOf(a.pid);
   sheet(`<h2>${esc(nameOf(a))}</h2><p class="sb">${esc(fd(a.d))} · ${esc(a.h)}–${esc(endT(a))} · ${a.p>0?eur(a.p):"senza importo"}${a.x?" · <b>disdetta</b>":a.paid?" · <b>pagata</b>":""}</p>${a.x?`<div class="cb"><small>Disdetta</small><b style="font-size:15px;font-weight:500">${xinfo(a).map(esc).join("<br>")}</b></div>`:""}
   ${a.note?`<div class="cb"><small>Nota</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(a.note)}</b></div>`:""}
-  ${p&&p.t?`<a class="cta wa" href="${remind(a)}" target="_blank" rel="noopener">Invia promemoria su WhatsApp</a>`:""}
   ${!a.x&&a.p>0?`<button class="cta pay" id="d-p">${a.paid?"Segna come non pagata":"Segna come pagata"}</button>`:""}
   <button class="ghost" id="d-e">Modifica</button>${a.x?`<button class="ghost" id="d-xe">Modifica i dati della disdetta</button><button class="ghost" id="d-x">Ripristina appuntamento</button>`:`<button class="ghost" id="d-x">Segna come disdetta</button>`}<button class="ghost bad" id="d-d">Elimina questa seduta</button><button class="ghost" id="d-c">Chiudi</button>`);
   $("#d-c").onclick=closeSheet;$("#d-e").onclick=()=>form(a.id);
