@@ -175,6 +175,8 @@ function openRent(id){const r=S.rents.find(x=>x.id===id);if(!r)return;if(r.st===
   const act=[];
   if(r.st==="req"){act.push(`<button class="cta" data-a="acc" data-r="${id}">Accetta</button><button class="ghost bad" data-a="rej" data-r="${id}">Rifiuta</button>`)}
   else if(r.st==="ok"&&!r.ret){if(!r.del&&r.start.slice(0,10)>=ymd(new Date()))act.push(`<button class="cta" data-a="deliv" data-r="${id}">Segna consegnata</button>`);act.push(`<button class="cta" data-a="ret" data-r="${id}">Segna rientro</button>`)}
+  if(r.st==="ok"&&r.ret)act.push(`<button class="cta alt" data-a="reopen" data-r="${id}">↩ Riapri: non è ancora rientrata</button>`);
+  if(r.st==="ok"&&r.del&&!r.ret)act.push(`<button class="ghost" data-a="undel" data-r="${id}">Annulla la consegna</button>`);
   if(r.st==="ok"&&d>0)act.push(`<button class="cta alt" data-a="pay" data-r="${id}">Incassa ${eur(d)}</button>`);
   sheet(`<h2>${esc(c?c.name:"Cliente")} <span class="tag ${s}">${STL[s]}</span></h2>
   <div class="kv"><span>Periodo</span><b>${fdt(r.start)}<br>→ ${fdt(endOf(r))}${r.ret?" (rientrato)":""}</b></div>
@@ -232,8 +234,9 @@ function payRent(id){const r=S.rents.find(x=>x.id===id),d=due(r);const v=prompt(
   r.pays=(r.pays||[]).concat([{d:nowS(),a,m:"contanti"}]);save();toast("Incasso registrato");openRent(id);render()}
 function retRent(id){const r=S.rents.find(x=>x.id===id);r.ret=nowS();
   const real=calc(r.lines,r.start,r.ret);
-  if(P(r.ret)>P(r.end)&&real>(+r.price||0)){const v=confirm("Rientro in ritardo. Aggiorno il prezzo a "+eur(real)+" (era "+eur(+r.price||0)+")?");if(v)r.price=real}
-  if(+r.dep&&!r.depBack&&confirm("Cauzione di "+eur(+r.dep)+" restituita?"))r.depBack=true;
+  if(P(r.ret)>P(r.end)&&real>(+r.price||0)){const v=confirm("Rientro in ritardo. Aggiorno il prezzo a "+eur(real)+" (era "+eur(+r.price||0)+")?");if(v){r.p0=r.price;r.price=real}}
+  r.db0=!!r.depBack;if(+r.dep&&!r.depBack&&confirm("Cauzione di "+eur(+r.dep)+" restituita?"))r.depBack=true;
+  const dd=due(r);if(dd>0&&confirm("Il cliente paga ora? Registro l'incasso di "+eur(dd)+"."))r.pays=(r.pays||[]).concat([{d:nowS(),a:dd,m:"contanti"}]);
   save();closeSheet();toast("Rientro registrato");render()}
 // ---- INVENTARIO ----
 const CATS={bike:"Bici",acc:"Accessori"};
@@ -371,8 +374,11 @@ document.addEventListener("click",e=>{
   if(a==="close")return closeSheet();
   if(a==="rp"||a==="rm"){const r=rentForm.cur;r._keep&&r._keep();const l=r.lines.find(x=>x.item===d.i);if(a==="rp"){l?l.q++:r.lines.push({item:d.i,q:1})}else if(l){l.q--;if(l.q<=0)r.lines=r.lines.filter(x=>x!==l)}return rentForm.draw()}
   if(a==="rsave")return saveRent();
+  if(a==="reopen"){const r=S.rents.find(x=>x.id===d.r);if(confirm("Riapro il noleggio? Torna tra quelli in corso e le bici risultano di nuovo fuori.")){r.ret=null;if(r.p0!==undefined){r.price=r.p0;delete r.p0}if(r.db0!==undefined){r.depBack=r.db0;delete r.db0}save();closeSheet();toast("Noleggio di nuovo in corso");render()}return}
+  if(a==="undel"){const r=S.rents.find(x=>x.id===d.r);delete r.del;save();closeSheet();toast("Consegna annullata");render();return}
   if(a==="ret"){e.stopPropagation();return retRent(d.r)}
-  if(a==="deliv"){e.stopPropagation();S.rents.find(x=>x.id===d.r).del=nowS();save();closeSheet();toast("Consegna registrata");return render()}
+  if(a==="deliv"){e.stopPropagation();const r=S.rents.find(x=>x.id===d.r);r.del=nowS();const dd=due(r);
+    if(dd>0&&confirm("Consegna registrata. Il cliente paga adesso? Registro l'incasso di "+eur(dd)+"."))r.pays=(r.pays||[]).concat([{d:nowS(),a:dd,m:"contanti"}]);save();closeSheet();toast("Consegna registrata");return render()}
   if(a==="pay")return payRent(d.r);
   if(a==="redit"){const r=S.rents.find(x=>x.id===d.r);return rentForm(JSON.parse(JSON.stringify(r)))}
   if(a==="rcanc"){if(confirm("Annullare il noleggio?")){S.rents.find(x=>x.id===d.r).st="canc";save();closeSheet();render()}return}
