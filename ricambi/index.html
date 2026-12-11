@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#17181A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ricambi">
+<meta name="theme-color" content="#0E1A2B"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ricambi">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Magazzino ricambi</title>
 <style>
-:root{--bg:#17181A;--card:#222427;--card2:#2E3135;--ink:#ECECEC;--mut:#9A9DA2;--ac:#FFC800;--ln:#34373B;--bad:#FF5A4A;--or:#FF9F1A;--ok:#5FD08A;--fs:"Arial Narrow","Helvetica Neue",Arial,sans-serif}
+:root{--bg:#0E1A2B;--card:#16253A;--card2:#1F3350;--ink:#EAF1F8;--mut:#8FA3BA;--ac:#2DD4BF;--ln:#2A3F5C;--bad:#FF5A4A;--or:#FF9F1A;--ok:#5FD08A;--fs:"Arial Narrow","Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}body{background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 body.noscroll{overflow:hidden}
@@ -14,11 +14,11 @@ header small{display:block;font-size:12px;color:var(--mut)}header b{font:700 22p
 header button{background:none;border:0;color:var(--ink);font-size:22px;padding:6px}
 main{padding:0 16px}
 button{font:inherit;cursor:pointer}
-.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.k{background:var(--card);border-top:3px solid #6b5600;border-radius:8px;padding:10px}.k b{display:block;font:700 24px var(--fs)}.k small{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}.k.warn{border-color:var(--or)}.k.warn b{color:var(--or)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.k{background:var(--card);border-top:3px solid #1f6f66;border-radius:8px;padding:10px}.k b{display:block;font:700 24px var(--fs)}.k small{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}.k.warn{border-color:var(--or)}.k.warn b{color:var(--or)}
 .srch{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:10px;color:var(--ink);padding:12px 14px;font-size:16px;margin-bottom:10px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{flex:none;background:var(--card);border:1px solid var(--ln);color:var(--ink);border-radius:20px;padding:6px 12px;font-size:13px}.chips button.on{background:var(--ac);color:#111;border-color:var(--ac);font-weight:700}
 .it{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;border-left:4px solid var(--ok);display:flex;gap:10px;align-items:center}
-.it.low{border-left-color:var(--or)}.it.zero{border-left-color:var(--bad);background:#2a2020}
+.it.low{border-left-color:var(--or)}.it.zero{border-left-color:var(--bad);background:#2b2230}
 .it .tx{flex:1;min-width:0}.it .tx b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it .tx small{color:var(--mut);font-size:12.5px}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:1px;text-transform:uppercase;background:var(--or);color:#111}.tag.z{background:var(--bad);color:#fff}
 .stp{display:flex;align-items:center;gap:6px}.stp button{width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--card2);color:var(--ink);font-size:20px}.stp span{min-width:34px;text-align:center;font:700 20px var(--fs)}
@@ -40,7 +40,7 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;f
 .buy .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.buy b{font-size:16px}.buy .pr{font:700 16px var(--fs);white-space:nowrap}
 .buy small{color:var(--mut);display:block;margin:2px 0 8px;font-size:12.5px}
 .buy .act{display:flex;gap:8px;align-items:center}.buy .act .stp{flex:1}.buy .ok{flex:1;margin:0;padding:10px}
-.cn{font-weight:400;color:var(--mut);letter-spacing:0;text-transform:none;margin-left:6px;font-size:12px}.cn em{color:var(--or);font-style:normal}
+.ed{margin-top:6px;background:none;border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:5px 12px;font:700 12px var(--fs);text-transform:uppercase;letter-spacing:1px}.pz{color:var(--ink)!important;margin:2px 0}.cn{font-weight:400;color:var(--mut);letter-spacing:0;text-transform:none;margin-left:6px;font-size:12px}.cn em{color:var(--or);font-style:normal}
 .tot{background:var(--card2);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin:10px 0}.tot b{font:700 22px var(--fs)}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;border:1px solid var(--ac);border-radius:10px;padding:10px 16px;z-index:50}#toast[hidden]{display:none}
 </style></head><body>
@@ -52,7 +52,7 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;f
 <script>
 (()=>{
 const $=s=>document.querySelector(s),KEY="rc_data";
-let S={items:[]},tab="mag",flt="cat",q="";
+let S={items:[]},tab="mag",flt="cat",q="";const shown=new Set();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=j}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Memoria piena: esporta un backup")}};
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -61,6 +61,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2400)}
 // un articolo va riordinato quando la quantità è uguale o sotto il minimo
 const low=i=>(+i.min||0)>0&&(+i.qty||0)<=(+i.min||0);
+const isTyre=c=>/coperton|camer|pneumatic|gomm/i.test(String(c||""));
 const urg=i=>(+i.min||0)>0?(+i.qty||0)/(+i.min):Infinity;
 const byUrg=(a,b)=>urg(a)-urg(b)||a.name.localeCompare(b.name);
 const cats=()=>[...new Set(S.items.map(i=>(i.cat||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -70,12 +71,12 @@ function render(){
   const L=lows();$("#bb").hidden=!L.length;$("#bb").textContent=L.length;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));$("#fab").hidden=tab!=="mag";
   $("#ttl").textContent=tab==="mag"?"Magazzino":"Da riordinare";
-  const val=S.items.reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0);$("#sub").textContent=S.items.length+" articoli · valore "+eur(val);
+  const val=S.items.reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0);$("#sub").textContent=tab==="mag"?S.items.length+(S.items.length===1?" articolo":" articoli")+" · valore di vendita "+eur(val):L.length+(L.length===1?" articolo":" articoli")+" da riordinare";
   tab==="mag"?rMag(L,val):rBuy(L)}
 function rMag(L,val){
   let list=S.items.slice();
   if(q)list=list.filter(i=>(i.name+" "+(i.note||"")+" "+(i.cat||"")).toLowerCase().includes(q.toLowerCase()));
-  const row=i=>`<div class="it ${(+i.qty||0)<=0&&low(i)?"zero":low(i)?"low":""}" data-open="${i.id}"><div class="tx"><b>${esc(i.name)}${low(i)?`<span class="tag ${(+i.qty||0)<=0?"z":""}">${(+i.qty||0)<=0?"Esaurito":"Sta finendo"}</span>`:""}</b><small>${eur(+i.price||0)} · minimo ${+i.min||0}${i.note?" · "+esc(i.note):""}</small></div><div class="stp"><button data-d="-1" data-id="${i.id}">−</button><span>${+i.qty||0}</span><button data-d="1" data-id="${i.id}">+</button></div></div>`;
+  const row=i=>`<div class="it ${(+i.qty||0)<=0&&low(i)?"zero":low(i)?"low":""}" data-pr="${i.id}"><div class="tx"><b>${esc(i.name)}${low(i)?`<span class="tag ${(+i.qty||0)<=0?"z":""}">${(+i.qty||0)<=0?"Esaurito":"Sta finendo"}</span>`:""}</b>${shown.has(i.id)?`<small class="pz">In mano ${eur(+i.price||0)}${+i.pm?" · Con manodopera "+eur(+i.pm):""}${+i.pr?" · Solo ruota "+eur(+i.pr):""}</small>`:""}<small>Minimo ${+i.min||0}${i.note?" · "+esc(i.note):""}</small>${shown.has(i.id)?`<button class="ed" data-open="${i.id}">Modifica</button>`:""}</div><div class="stp"><button data-d="-1" data-id="${i.id}">−</button><span>${+i.qty||0}</span><button data-d="1" data-id="${i.id}">+</button></div></div>`;
   let body="";
   if(flt==="urg"){list.sort(byUrg);body=list.map(row).join("")}
   else{const g={};list.forEach(i=>{const c=(i.cat||"").trim()||"Senza categoria";(g[c]=g[c]||[]).push(i)});
@@ -87,30 +88,32 @@ function rMag(L,val){
   ${body||`<p class="em">${S.items.length?"Nessun articolo trovato.":"Il magazzino è vuoto. Tocca ＋ per aggiungere il primo articolo."}</p>`}`;
   const qi=$("#q");qi.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;rMag(L,val);const n=$("#q");n.focus();n.setSelectionRange(p,p)}}
 function rBuy(L){
-  const tot=L.reduce((a,i)=>a+toBuy(i)*(+i.price||0),0);
-  $("#main").innerHTML=L.length?`<p class="hint">Qui finiscono da soli gli articoli arrivati alla quantità minima. Quando la merce arriva, tocca “Arrivata”.</p>
-  ${L.map(i=>`<div class="buy ${(+i.qty||0)<=0?"z":""}"><div class="top"><b>${esc(i.name)}</b><span class="pr">${eur(toBuy(i)*(+i.price||0))}</span></div><small>In magazzino ${+i.qty||0} · minimo ${+i.min||0} · ${eur(+i.price||0)} l'uno</small>
+    $("#main").innerHTML=L.length?`<p class="hint">Qui finiscono da soli gli articoli arrivati alla quantità minima. Quando la merce arriva, tocca “Arrivata”.</p>
+  ${L.map(i=>`<div class="buy ${(+i.qty||0)<=0?"z":""}"><div class="top"><b>${esc(i.name)}</b></div><small>In magazzino ${+i.qty||0} · minimo ${+i.min||0}</small>
   <div class="act"><div class="stp"><button data-b="-1" data-id="${i.id}">−</button><span>${toBuy(i)}</span><button data-b="1" data-id="${i.id}">+</button></div><button class="cta ok" data-arr="${i.id}">Arrivata</button></div></div>`).join("")}
-  <div class="tot"><span>Spesa prevista<br><small class="hint">${L.length} articoli</small></span><b>${eur(tot)}</b></div>
+  <p class="hint" style="text-align:center;margin-top:12px">${L.length} ${L.length===1?"articolo":"articoli"} da riordinare</p>
   <button class="cta" id="wa">Invia lista su WhatsApp</button><button class="ghost" id="cp">Copia la lista</button>`
   :`<p class="em">Niente da riordinare.<br>Quando un articolo arriva alla quantità minima compare qui.</p>`;
-  if(L.length){const txt=()=>"Lista acquisti — "+new Date().toLocaleDateString("it-IT")+"\n"+L.map(i=>"• "+i.name+" × "+toBuy(i)+" ("+eur(toBuy(i)*(+i.price||0))+")").join("\n")+"\nTotale previsto: "+eur(tot);
+  if(L.length){const txt=()=>"Lista acquisti — "+new Date().toLocaleDateString("it-IT")+"\n"+L.map(i=>"• "+i.name+" × "+toBuy(i)).join("\n");
     $("#wa").onclick=()=>{if(navigator.share)navigator.share({text:txt()}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(txt()),"_blank")};
     $("#cp").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt()):Promise.reject()).then(()=>toast("Lista copiata")).catch(()=>toast("Non riesco a copiare"))}}}
 function sheet(h){$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0}
 function closeSheet(){$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
-function form(id){const n=id==="_new",i=n?{name:"",qty:"",min:"",price:"",note:"",buy:""}:S.items.find(x=>x.id===id);if(!i)return;
+function form(id){const n=id==="_new",i=n?{name:"",qty:"",min:"",price:"",pm:"",pr:"",note:"",buy:""}:S.items.find(x=>x.id===id);if(!i)return;
   sheet(`<h2>${n?"Nuovo articolo":"Modifica articolo"}</h2>
   <label class="f"><span>Nome articolo</span><input id="f-n" value="${esc(i.name)}" placeholder="es. Camera d'aria 26"></label>
   <label class="f"><span>Categoria</span><select id="f-cs"><option value="">— nessuna —</option>${cats().map(c=>`<option value="${esc(c)}"${(i.cat||"").trim()===c?" selected":""}>${esc(c)}</option>`).join("")}<option value="__new">＋ Nuova categoria…</option></select></label><label class="f" id="f-cw" hidden><span>Nome della nuova categoria</span><input id="f-c2" placeholder="es. Freni, Gomme, Catene…" autocomplete="off"></label>
-  <div class="row2"><label class="f"><span>Quantità in magazzino</span><input id="f-q" type="number" inputmode="numeric" min="0" value="${esc(i.qty)}"></label><label class="f"><span>Prezzo € (l'uno)</span><input id="f-p" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(i.price)}"></label></div>
+  <label class="f"><span>Quantità in magazzino</span><input id="f-q" type="number" inputmode="numeric" min="0" value="${esc(i.qty)}"></label>
+  <div class="row2"><label class="f"><span>Prezzo di vendita in mano €</span><input id="f-p" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(i.price)}"></label><label class="f"><span>Prezzo con manodopera €</span><input id="f-pm" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(i.pm)}"></label></div>
+  <label class="f" id="f-prw" ${isTyre(i.cat)?"":"hidden"}><span>Prezzo solo ruota € (montaggio a ruota smontata)</span><input id="f-pr" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(i.pr)}"></label>
   <div class="row2"><label class="f"><span>Quantità minima (sotto, riordina)</span><input id="f-m" type="number" inputmode="numeric" min="0" value="${esc(i.min)}"></label><label class="f"><span>Quanti ne ordini di solito</span><input id="f-b" type="number" inputmode="numeric" min="0" value="${esc(i.buy)}" placeholder="auto"></label></div>
   <label class="f"><span>Note (facoltative)</span><input id="f-t" value="${esc(i.note)}" placeholder="es. fornitore, scaffale"></label>
   <button class="cta" id="f-s">${n?"Aggiungi":"Salva"}</button>${n?"":'<button class="ghost bad" id="f-d">Elimina articolo</button>'}<button class="ghost" id="f-c">Annulla</button>`);
   $("#f-c").onclick=closeSheet;
-  $("#f-cs").onchange=e=>{const nw=e.target.value==="__new";$("#f-cw").hidden=!nw;if(nw)$("#f-c2").focus()};
+  const tyreChk=()=>{const v=$("#f-cs").value==="__new"?$("#f-c2").value:$("#f-cs").value;$("#f-prw").hidden=!isTyre(v)};
+  $("#f-cs").onchange=e=>{const nw=e.target.value==="__new";$("#f-cw").hidden=!nw;if(nw)$("#f-c2").focus();tyreChk()};$("#f-c2").oninput=tyreChk;
   $("#f-s").onclick=()=>{const name=$("#f-n").value.trim();if(!name){toast("Scrivi il nome");return}
-    const o={name,cat:$("#f-cs").value==="__new"?$("#f-c2").value.trim():$("#f-cs").value,qty:Math.max(0,parseInt($("#f-q").value)||0),min:Math.max(0,parseInt($("#f-m").value)||0),price:Math.max(0,parseFloat($("#f-p").value)||0),note:$("#f-t").value.trim(),buy:Math.max(0,parseInt($("#f-b").value)||0)};
+    const o={name,cat:$("#f-cs").value==="__new"?$("#f-c2").value.trim():$("#f-cs").value,qty:Math.max(0,parseInt($("#f-q").value)||0),min:Math.max(0,parseInt($("#f-m").value)||0),price:Math.max(0,parseFloat($("#f-p").value)||0),pm:Math.max(0,parseFloat($("#f-pm").value)||0),pr:Math.max(0,parseFloat(($("#f-pr")||{}).value)||0),note:$("#f-t").value.trim(),buy:Math.max(0,parseInt($("#f-b").value)||0)};
     if(n)S.items.push(Object.assign({id:uid()},o));else Object.assign(i,o);save();closeSheet();render()};
   if(!n)$("#f-d").onclick=()=>{if(confirm("Eliminare questo articolo?")){S.items=S.items.filter(x=>x.id!==id);save();closeSheet();render()}}}
 function menu(){sheet(`<h2>Altro</h2><button class="ghost" id="m-e">Esporta backup</button><button class="ghost" id="m-i">Importa backup</button><input type="file" id="m-f" accept="application/json" hidden><button class="ghost" id="m-c">Chiudi</button>`);
@@ -119,6 +122,8 @@ function menu(){sheet(`<h2>Altro</h2><button class="ghost" id="m-e">Esporta back
   $("#m-i").onclick=()=>$("#m-f").click();
   $("#m-f").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.items)throw 0;if(confirm("Sostituisco tutti i dati con quelli del backup?")){S=j;save();closeSheet();render()}}catch(x){toast("File non valido")}}}
 document.addEventListener("click",e=>{const t=e.target;
+  const o0=t.closest(".ed[data-open]");if(o0){e.stopPropagation();form(o0.dataset.open);return}
+  const pb=t.closest("[data-pr]");if(pb){e.stopPropagation();const k=pb.dataset.pr;shown.has(k)?shown.delete(k):shown.add(k);render();return}
   const st=t.closest("[data-d]");if(st){e.stopPropagation();const i=S.items.find(x=>x.id===st.dataset.id);if(i){i.qty=Math.max(0,(+i.qty||0)+ +st.dataset.d);save();render()}return}
   const bb=t.closest("[data-b]");if(bb){const i=S.items.find(x=>x.id===bb.dataset.id);if(i){i.buy=Math.max(1,toBuy(i)+ +bb.dataset.b);save();render()}return}
   const ar=t.closest("[data-arr]");if(ar){const i=S.items.find(x=>x.id===ar.dataset.arr);if(i){const n=toBuy(i);i.qty=(+i.qty||0)+n;save();render();toast("+"+n+" in magazzino: "+i.name)}return}
@@ -127,7 +132,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const nv=t.closest("nav button");if(nv){tab=nv.dataset.t;render();window.scrollTo(0,0);return}
   if(t.id==="ov")closeSheet()});
 $("#fab").onclick=()=>form("_new");$("#gear").onclick=menu;
-if(location.search.includes("demo")&&!S.items.length){S.items=[["Camera d'aria 26",12,10,4.5,"Scaffale A"],["Pastiglie freno",3,8,6.9,"Cassetto 2"],["Catena 1/2",6,4,12,""],["Copertone 28",2,6,18,"Fornitore Rossi"],["Lucchetto standard",9,5,3.2,""],["Cavo cambio",0,5,1.8,""],["Fanalino posteriore",14,6,5.5,""]].map((a,k)=>({id:uid(),name:a[0],cat:["Gomme","Freni","Trasmissione","Gomme","Sicurezza","Trasmissione","Luci"][k],qty:a[1],min:a[2],price:a[3],note:a[4],buy:0}))}
+if(location.search.includes("demo")&&!S.items.length){S.items=[["Camera d'aria 26",12,10,4.5,"Scaffale A"],["Pastiglie freno",3,8,6.9,"Cassetto 2"],["Catena 1/2",6,4,12,""],["Copertone 28",2,6,18,"Fornitore Rossi"],["Lucchetto standard",9,5,3.2,""],["Cavo cambio",0,5,1.8,""],["Fanalino posteriore",14,6,5.5,""]].map((a,k)=>({id:uid(),name:a[0],cat:["Camere","Freni","Trasmissione","Copertoni","Sicurezza","Trasmissione","Luci"][k],qty:a[1],min:a[2],price:a[3],pm:a[3]>5?Math.round(a[3]*1.8):0,pr:k===3?12:(k===0?6:0),note:a[4],buy:0}))}
 render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script></body></html>
