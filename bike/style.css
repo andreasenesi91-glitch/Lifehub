@@ -86,3 +86,5 @@ html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:10
 .days7{display:flex;gap:6px;overflow-x:auto;margin:10px 0 2px;padding-bottom:4px;scrollbar-width:none}.days7::-webkit-scrollbar{display:none}.days7 button{flex:none;position:relative;background:var(--card);border:1px solid var(--ln);color:var(--ink);border-radius:8px;padding:9px 13px;font:700 13px var(--fs);text-transform:uppercase;letter-spacing:.4px}.days7 button.on{background:var(--ac);color:var(--acink);border-color:var(--ac)}.days7 em{font-style:normal;margin-left:7px;background:var(--card2);color:var(--ac);border-radius:9px;padding:1px 7px;font-size:11px}.days7 .on em{background:var(--acink);color:var(--ac)}
 .tk.mid{border-left-color:#5AA9FF}.tk.mid .tm b{font-size:16px}
 .per{color:var(--ink)!important;font-weight:700}
+
+.lw{margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:rgba(255,200,0,.14);border:1px solid var(--y,#FFC800);font-size:13px}
