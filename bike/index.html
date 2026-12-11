@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17181A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Noleggio">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Gestionale Noleggio Bici</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=5">
 </head><body>
 <header id="top"><div><b id="biz">Noleggio Bici</b><small id="dt"></small></div><button id="gear" aria-label="Impostazioni">⚙︎</button></header>
 <main id="main"></main>
@@ -16,12 +16,12 @@
 <button data-t="home"><i>🏠</i>Oggi</button>
 <button data-t="avail"><i>🔍</i>Cerca</button>
 <button data-t="rentals"><i>🧾</i>Noleggi</button>
-<button data-t="bikes"><i>🚲</i>Bici</button>
-<button data-t="cust"><i>👥</i>Clienti</button>
-<button data-t="money"><i>€</i>Incassi</button>
+<button data-t="req"><i>📥</i>Richieste<em id="rbd" class="bd" hidden></em></button>
+<button data-t="more" id="more"><i>⋮</i>Altro</button>
 </nav>
 <div id="ov" hidden><div id="sh"></div></div>
+<div id="menu" hidden><div id="mn"></div></div>
 <div id="toast" hidden></div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=5"></script>
 <script type="module" src="cloud.js?v=2"></script>
 </body></html>

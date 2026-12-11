@@ -49,9 +49,9 @@ const sumLines=r=>r.lines.map(l=>{const it=item(l.item);return (l.q>1?l.q+"× ":
 // ---- UI base ----
 let tab="home",rf="out",ccf="",mf="mese";
 const main=$("#main");
-function setTab(t){tab=t;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("#fab").hidden=t==="home"||t==="money"||t==="avail";render();window.scrollTo(0,0)}
+function setTab(t){tab=t;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="more"&&["bikes","cust","money"].includes(t))));closeMenu();$("#fab").hidden=t==="home"||t==="money"||t==="avail"||t==="req";render();window.scrollTo(0,0)}
 function render(){$("#biz").textContent=S.biz;const d=new Date();$("#dt").textContent=DOW[d.getDay()]+" "+d.getDate()+" "+["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][d.getMonth()];
-  ({home:rHome,avail:rAvail,rentals:rRent,bikes:rInv,cust:rCust,money:rMoney})[tab]()}
+  ({home:rHome,avail:rAvail,rentals:rRent,req:rReq,bikes:rInv,cust:rCust,money:rMoney})[tab]();const nr=S.rents.filter(r=>r.st==="req"&&firstOf(r)).length,rb=$("#rbd");if(rb){rb.hidden=!nr;rb.textContent=nr}}
 function sheet(html,on){const o=$("#ov");$("#sh").innerHTML='<div class="grab"></div>'+html;o.hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0;on&&on($("#sh"))}
 function closeSheet(){$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet()});
@@ -136,8 +136,12 @@ function rRent(){
   const F={out:r=>["out","late"].includes(stOf(r)),book:r=>stOf(r)==="book",req:r=>r.st==="req"&&firstOf(r),done:r=>["done","canc","rej"].includes(stOf(r))};
   const cnt=k=>S.rents.filter(F[k]).length;
   const L=S.rents.filter(F[rf]).sort((a,b)=>rf==="done"?P(b.start)-P(a.start):P(a.start)-P(b.start));
-  main.innerHTML=`<div class="seg">${[["out","In corso"],["book","Prenotati"],["req","Richieste"],["done","Storico"]].map(([k,n])=>`<button data-a="rf" data-k="${k}" class="${rf===k?"on":""}">${n}${k==="req"&&cnt("req")?` <em class="bd">${cnt("req")}</em>`:""}</button>`).join("")}</div>
+  main.innerHTML=`<div class="seg">${[["out","In corso"],["book","Prenotati"],["done","Storico"]].map(([k,n])=>`<button data-a="rf" data-k="${k}" class="${rf===k?"on":""}">${n}${k==="req"&&cnt("req")?` <em class="bd">${cnt("req")}</em>`:""}</button>`).join("")}</div>
   <div class="lst2">${L.map(rentCard).join("")||'<p class="em">Nessun noleggio qui.</p>'}</div>`}
+function rReq(){const L=S.rents.filter(r=>r.st==="req"&&firstOf(r)).sort((a,b)=>P(a.created||a.start)-P(b.created||b.start));
+  const H=S.rents.filter(r=>["rej"].includes(r.st)&&firstOf2(r)).slice(-5).reverse();
+  main.innerHTML=L.length?`<p class="hint" style="margin:4px 2px 8px">Tocca una richiesta per vedere se hai disponibilità e accettarla o rifiutarla.</p><div class="lst2">${L.map(r=>{const c=cust(r.cust),v=verdict(r);return `<div class="rc req" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag req">Nuova</span></div><div class="rs">${esc(grpSum(r))}</div><div class="${v.ok?"vok":"vno"}">${v.ok?"✓ Hai disponibilità":"✕ Non hai disponibilità"}</div><div class="rp"><b>${eur(v.total)}</b><span class="ac2"><i class="y" data-a="acc" data-r="${r.id}">Accetta</i><i class="n" data-a="rej" data-r="${r.id}">Rifiuta</i></span></div></div>`}).join("")}</div>`:'<p class="em">Nessuna richiesta in attesa.<br><small>Quando un cliente compila il modulo, la richiesta arriva qui.</small></p>'}
+const firstOf2=r=>S.rents.find(x=>x.st===r.st&&gid(x)===gid(r))===r;
 function rentCard(r){const c=cust(r.cust),s=stOf(r),d=due(r);
   return `<div class="rc ${s}" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag ${s}">${STL[s]}</span></div>
   <div class="rs">${esc(r.st==="req"?grpSum(r):sumLines(r))}</div>${r.st==="req"?`<div class="${verdict(r).ok?"vok":"vno"}">${verdict(r).ok?"✓ Hai disponibilità":"✕ Non hai disponibilità"}</div>`:""}<div class="rd">${fdt(r.start)} → ${P(r.start).toDateString()===P(r.end).toDateString()?ft(r.end):fdt(r.end)}</div>
@@ -366,7 +370,12 @@ document.addEventListener("click",e=>{
   if(a==="sdemo"){if(!S.items.length||confirm("Sostituisco i dati attuali con quelli di esempio?")){demo();closeSheet();render()}return}
   if(a==="sreset"){if(confirm("Cancellare TUTTI i dati?")&&confirm("Sicuro? Non si può annullare.")){S={biz:S.biz,items:[],custs:[],rents:[]};save();closeSheet();render()}return}
 });
-$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)});
+function closeMenu(){$("#menu").hidden=true}
+function openMenu(){const M=[["🏷️","Listino prezzi","lb"],["🚲","Bici e accessori","bikes"],["👥","Clienti","cust"],["€","Incassi","money"],["⚙︎","Impostazioni","set"],["☁︎","Account e modulo clienti","cloud"]];
+  $("#mn").innerHTML=M.map(m=>`<button data-m="${m[2]}"><i>${m[0]}</i>${m[1]}</button>`).join("");$("#menu").hidden=false}
+$("#menu").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");closeMenu();if(!b)return;const m=b.dataset.m;
+  if(m==="lb")return lbikeForm();if(m==="set")return settings();if(m==="cloud")return account();setTab(m)});
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t==="more"){$("#menu").hidden?openMenu():closeMenu();return}setTab(b.dataset.t)});
 $("#gear").onclick=settings;
 $("#fab").onclick=()=>{if(tab==="rentals")rentForm(null);else if(tab==="bikes")itemForm("_new");else if(tab==="cust")custForm("_new")};
 if(!localStorage.getItem(KEY)&&!/nodemo/.test(location.search)){/* primo avvio: vuoto */}
