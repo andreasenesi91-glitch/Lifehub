@@ -188,7 +188,7 @@ function openRent(id){const r=S.rents.find(x=>x.id===id);if(!r)return;if(r.st===
   const act=[];
   if(r.st==="req"){act.push(`<button class="cta" data-a="acc" data-r="${id}">Accetta</button><button class="ghost bad" data-a="rej" data-r="${id}">Rifiuta</button>`)}
   else if(r.st==="ok"&&!r.ret){if(!r.del&&r.start.slice(0,10)>=ymd(new Date()))act.push(`<button class="cta" data-a="deliv" data-r="${id}">Segna consegnata</button>`);act.push(`<button class="cta" data-a="ret" data-r="${id}">Segna rientro</button>`)}
-  if(r.st==="ok")act.push(`<button class="ghost" data-a="sum" data-r="${id}">📄 Invia riepilogo al cliente</button>`,`<button class="ghost" data-a="sumdl" data-r="${id}">⬇ Scarica il PDF</button>`);
+  if(r.st==="ok")act.push(`<button class="ghost" data-a="sum" data-r="${id}">📄 Invia riepilogo al cliente</button>`);
   if(r.st==="ok"&&r.ret)act.push(`<button class="cta alt" data-a="reopen" data-r="${id}">↩ Riapri: non è ancora rientrata</button>`);
   if(r.st==="ok"&&r.del&&!r.ret)act.push(`<button class="ghost" data-a="undel" data-r="${id}">Annulla la consegna</button>`);
   if(r.st==="ok"&&d>0)act.push(`<button class="cta alt" data-a="pay" data-r="${id}">Incassa ${eur(d)}</button>`);
@@ -294,7 +294,7 @@ async function sendSum(id,dl){const d=sumData(id);if(!d){toast("Noleggio non tro
   const ph=d.c&&d.c.phone?d.c.phone.replace(/[^0-9]/g,""):"";setTimeout(()=>{window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(text),"_blank")},600);toast("PDF scaricato: allegalo nella chat WhatsApp")}
 function accept(id){const r=S.rents.find(x=>x.id===id),v=verdict(r);
   if(!v.ok&&!confirm("Attenzione: non hai abbastanza "+[...new Set(v.rows.filter(x=>!x.ok).map(x=>x.name))].join(", ")+" nelle date richieste. Accetto lo stesso?"))return;
-  grpOf(r).forEach(x=>{x.st="ok";if(!+x.price)x.price=calc(x.lines,x.start,x.end)});save();render();sheet(`<h2>Richiesta accettata ✓</h2><p class="hint">Vuoi mandare subito al cliente il riepilogo della prenotazione in PDF su WhatsApp?</p><button class="cta" data-a="sum" data-r="${id}">📄 Invia riepilogo su WhatsApp</button><button class="ghost" data-a="sumdl" data-r="${id}">⬇ Scarica il PDF</button><button class="ghost" data-a="close">Più tardi</button>`)}
+  grpOf(r).forEach(x=>{x.st="ok";if(!+x.price)x.price=calc(x.lines,x.start,x.end)});save();render();sheet(`<h2>Richiesta accettata ✓</h2><p class="hint">Vuoi mandare subito al cliente il riepilogo della prenotazione in PDF su WhatsApp?</p><button class="cta" data-a="sum" data-r="${id}">📄 Invia riepilogo su WhatsApp</button><button class="ghost" data-a="close">Più tardi</button>`)}
 function payRent(id){const r=S.rents.find(x=>x.id===id),d=due(r);const v=prompt("Quanto incassi? (€)",String(d));if(v===null)return;const a=parseFloat(String(v).replace(",","."));if(!(a>0))return;
   r.pays=(r.pays||[]).concat([{d:nowS(),a,m:"contanti"}]);save();toast("Incasso registrato");openRent(id);render()}
 function retRent(id){const r=S.rents.find(x=>x.id===id);r.ret=nowS();
