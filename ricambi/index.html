@@ -86,7 +86,7 @@ function rMag(L,val){
   if(flt==="urg"){list.sort(byUrg);body=list.map(row).join("")}
   else{const g={};list.forEach(i=>{const c=(i.cat||"").trim()||"Senza categoria";(g[c]=g[c]||[]).push(i)});
     const names=Object.keys(g).sort((a,b)=>a==="Senza categoria"?1:b==="Senza categoria"?-1:a.localeCompare(b));
-    body=names.map(c=>{const n=g[c].filter(low).length;return `<h3 class="hr">${esc(c)} <span class="cn">${g[c].length}${n?` · <em>${n} da riordinare</em>`:""}</span></h3>`+g[c].sort(byUrg).map(row).join("")}).join("")}
+    body=names.map(c=>{const n=g[c].filter(low).length;return `<h3 class="hr">${esc(c)} <span class="cn">${g[c].length}${n?` · <em>${n} da riordinare</em>`:""}</span></h3>`+g[c].sort((a,b)=>a.name.localeCompare(b.name,"it",{numeric:true})).map(row).join("")}).join("")}
   $("#main").innerHTML=`<section class="sum"><div class="k"><b>${S.items.length}</b><small>Articoli</small></div><div class="k"><b>${eur(val)}</b><small>Valore</small></div><div class="k ${L.length?"warn":""}"><b>${L.length}</b><small>Da riordinare</small></div></section>
   <input class="srch" id="q" placeholder="Cerca un articolo…" value="${esc(q)}" autocomplete="off">
   <div class="chips"><button data-f="cat" class="${flt==="cat"?"on":""}">Per categoria</button><button data-f="urg" class="${flt==="urg"?"on":""}">Stanno per finire</button></div>
