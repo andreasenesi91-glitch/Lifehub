@@ -49,9 +49,9 @@ const sumLines=r=>r.lines.map(l=>{const it=item(l.item);return (l.q>1?l.q+"× ":
 // ---- UI base ----
 let tab="home",rf="out",ccf="",mf="mese";
 const main=$("#main");
-function setTab(t){tab=t;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="more"&&["bikes","cust","money"].includes(t))));closeMenu();$("#fab").hidden=t==="home"||t==="money"||t==="avail"||t==="req";render();window.scrollTo(0,0)}
+function setTab(t){tab=t;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="more"&&["bikes","lis","cust","money"].includes(t))));closeMenu();$("#fab").hidden=t==="home"||t==="money"||t==="avail"||t==="req"||t==="lis";render();window.scrollTo(0,0)}
 function render(){$("#biz").textContent=S.biz;const d=new Date();$("#dt").textContent=DOW[d.getDay()]+" "+d.getDate()+" "+["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][d.getMonth()];
-  ({home:rHome,avail:rAvail,rentals:rRent,req:rReq,bikes:rInv,cust:rCust,money:rMoney})[tab]();const nr=S.rents.filter(r=>r.st==="req"&&firstOf(r)).length,rb=$("#rbd");if(rb){rb.hidden=!nr;rb.textContent=nr}}
+  ({home:rHome,avail:rAvail,rentals:rRent,req:rReq,lis:rLis,bikes:rInv,cust:rCust,money:rMoney})[tab]();const nr=S.rents.filter(r=>r.st==="req"&&firstOf(r)).length,rb=$("#rbd");if(rb){rb.hidden=!nr;rb.textContent=nr}}
 function sheet(html,on){const o=$("#ov");$("#sh").innerHTML='<div class="grab"></div>'+html;o.hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0;on&&on($("#sh"))}
 function closeSheet(){$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet()});
@@ -211,12 +211,19 @@ function retRent(id){const r=S.rents.find(x=>x.id===id);r.ret=nowS();
 const CATS={bike:"Bici",acc:"Accessori"};
 function rInv(){
   const grp=k=>S.items.filter(i=>k==="bike"?i.kind==="bike":i.kind!=="bike");
-  const card=i=>{const f=free(i,nowS(),nowS());return `<div class="ic" data-a="iedit" data-i="${i.id}"><div><b>${esc(i.name)}</b><small>${esc(i.cat||"")} ${dayP(i,1)?"· "+eur(dayP(i,1))+"/giorno":""}</small></div><div class="qty"><b>${f}</b><small>ora libere su ${i.qty}</small></div></div>`};
-  const acs=S.items.filter(i=>i.kind!=="bike"&&dayP(i,1));
-  const hasB=S.items.some(i=>i.kind==="bike"),row=(n,i,act)=>`<div class="lr" ${act}><span>${n}</span><b>${eur(dayP(i,1))}</b><b>${eur(dayP(i,3))}</b><b>${eur(dayP(i,7))}</b><b>${eur(dayP(i,14))}</b><b>${eur(dayP(i,30))}</b></div>`;
-  const bk=S.items.find(i=>i.kind==="bike");
-  const lis=S.items.length?`<section class="card"><div class="rh"><b>Listino</b><small class="mut">totale per N giorni</small></div><div class="ltab"><div class="lh"><span></span><b>1g</b><b>3g</b><b>7g</b><b>14g</b><b>30g</b></div>${hasB?row("Tutte le bici",bk,'data-a="lbike"'):""}${acs.map(i=>row(esc(i.name),i,`data-a="iedit" data-i="${i.id}"`)).join("")}</div><button class="ghost" data-a="lbike">Modifica listino bici</button></section>`:"";
-  main.innerHTML=`${lis}${["bike","acc"].map(k=>`<h3>${CATS[k]}</h3><div class="lst2">${grp(k).map(card).join("")||'<p class="em">Nulla ancora.</p>'}</div>`).join("")}`}
+  const card=i=>{const f=free(i,nowS(),nowS());return `<div class="ic" data-a="iedit" data-i="${i.id}"><div><b>${esc(i.name)}</b><small>${esc(i.cat||"")}${+i.shop?" · "+i.shop+" in officina":""}</small></div><div class="qty"><b>${f}</b><small>ora libere su ${i.qty}</small></div></div>`};
+  main.innerHTML=`${["bike","acc"].map(k=>`<h3>${CATS[k]}</h3><div class="lst2">${grp(k).map(card).join("")||'<p class="em">Nulla ancora.</p>'}</div>`).join("")}`}
+function rLis(){const hasB=S.items.some(i=>i.kind==="bike"),acs=S.items.filter(i=>i.kind!=="bike");const bk=S.items.find(i=>i.kind==="bike")||{kind:"bike",id:"_b",rates:{}};
+  const row=(n,i,act)=>`<div class="lr" ${act}><span>${n}</span><b>${eur(dayP(i,1))}</b><b>${eur(dayP(i,3))}</b><b>${eur(dayP(i,7))}</b><b>${eur(dayP(i,14))}</b><b>${eur(dayP(i,30))}</b></div>`;
+  const head='<div class="lh"><span></span><b>1g</b><b>3g</b><b>7g</b><b>14g</b><b>30g</b></div>';
+  main.innerHTML=`<p class="hint" style="margin:4px 2px 8px">Prezzo del noleggio completo per N giorni. Tocca una riga per modificare i prezzi; i giorni che non scrivi li calcolo io.</p>
+  <h3>Bici</h3><section class="card"><div class="ltab">${head}${row("Tutte le bici",bk,'data-a="lbike"')}</div><button class="ghost" data-a="lbike">Modifica listino bici</button></section>
+  <h3>Accessori</h3>${acs.length?`<section class="card"><div class="ltab">${head}${acs.map(i=>row(esc(i.name),i,`data-a="ltacc" data-i="${i.id}"`)).join("")}</div></section>`:'<p class="em">Nessun accessorio: aggiungili in Inventario.</p>'}`}
+function accTarForm(id){const i=item(id);if(!i)return;const R=norm(i).rates;
+  sheet(`<h2>Listino · ${esc(i.name)}</h2><p class="hint">Prezzo del noleggio completo. I giorni che non scrivi li calcolo io.</p>
+  <div class="tar">${TIERS.map(n=>`<label class="f"><span>${n===14?"2 settimane (14 giorni)":n===30?"1 mese (30 giorni)":n===1?"1 giorno":n===7?"7 giorni (1 settimana)":n+" giorni"}</span><input id="i-t${n}" type="number" inputmode="decimal" step="0.5" value="${R.tar[n]||""}"></label>`).join("")}</div>
+  <button class="ghost" data-a="ifill">Riempi 2–7 giorni dal prezzo di 1 giorno</button>
+  <div class="acts"><button class="cta" data-a="ltsave" data-i="${id}">Salva listino</button></div><button class="ghost" data-a="close">Annulla</button>`)}
 function lbikeForm(){const T=S.tarBike||(tarOf({kind:"bike"}),S.tarBike)||{};
   sheet(`<h2>Listino bici</h2><p class="hint">Vale per tutte le bici, qualunque tipo. Scrivi quanto costa il noleggio completo. I giorni che non scrivi (es. 10 giorni) li calcolo io combinando i prezzi.</p>
   <div class="tar">${TIERS.map(n=>`<label class="f"><span>${n===14?"2 settimane (14 giorni)":n===30?"1 mese (30 giorni)":n===1?"1 giorno":n===7?"7 giorni (1 settimana)":n+" giorni"}</span><input id="lb-${n}" type="number" inputmode="decimal" step="0.5" value="${T[n]||""}"></label>`).join("")}</div>
@@ -227,10 +234,6 @@ function itemForm(id){const i=item(id)||{id:uid(),kind:"bike",name:"",cat:"",qty
   <div class="seg2"><button data-a="ik" data-k="bike" class="${i.kind==="bike"?"on":""}">🚲 Bici</button><button data-a="ik" data-k="acc" class="${i.kind!=="bike"?"on":""}">🪖 Accessorio</button></div>
   <label class="f"><span>Nome</span><input id="i-n" value="${esc(i.name)}" placeholder="es. City adulto"></label>
   <div class="row2"><label class="f"><span>Quantità</span><input id="i-q" type="number" inputmode="numeric" value="${i.qty}"></label><label class="f"><span>In officina</span><input id="i-s" type="number" inputmode="numeric" value="${i.shop||0}"></label></div>
-  <p class="hint" id="i-bn" ${i.kind==="bike"?"":"hidden"}>Le bici usano tutte lo stesso listino (sezione Bici → Listino).</p>
-  <div id="i-lis" ${i.kind==="bike"?"hidden":""}><p class="hint">Listino di questo accessorio: prezzo del noleggio completo. I giorni che non scrivi li calcolo io.</p>
-  <div class="tar">${TIERS.map(n=>`<label class="f"><span>${n===14?"2 settimane (14 giorni)":n===30?"1 mese (30 giorni)":n===1?"1 giorno":n===7?"7 giorni (1 settimana)":n+" giorni"}</span><input id="i-t${n}" type="number" inputmode="decimal" step="0.5" value="${R.tar[n]||""}"></label>`).join("")}</div>
-  <button class="ghost" data-a="ifill">Riempi 2–7 giorni dal prezzo di 1 giorno</button></div>
   <label class="f"><span>Note</span><input id="i-t" value="${esc(i.notes||"")}"></label>
   <div class="acts"><button class="cta" data-a="isave" data-i="${i.id}" data-k="${i.kind}">Salva</button></div>
   ${isNew?"":`<button class="ghost bad" data-a="idel" data-i="${i.id}">Elimina</button>`}<button class="ghost" data-a="close">Annulla</button>`)}
@@ -347,11 +350,13 @@ document.addEventListener("click",e=>{
   if(a==="rdel"){if(confirm("Eliminare definitivamente?")){S.rents=S.rents.filter(x=>x.id!==d.r);save();closeSheet();render()}return}
   if(a==="iedit")return itemForm(d.i);
   if(a==="lbike")return lbikeForm();
+  if(a==="ltacc")return accTarForm(d.i);
+  if(a==="ltsave"){const it=item(d.i),tar={};TIERS.forEach(n=>tar[n]=+$("#i-t"+n).value||"");it.rates={tar};save();closeSheet();toast("Listino salvato");return render()}
   if(a==="lbfill"){const p=+$("#lb-1").value;if(!p)return toast("Scrivi prima il prezzo di 1 giorno");for(let n=2;n<=7;n++)$("#lb-"+n).value=p*n;return}
   if(a==="lbsave"){const tar={};TIERS.forEach(n=>tar[n]=+$("#lb-"+n).value||"");S.tarBike=tar;save();closeSheet();toast("Listino salvato");return render()}
   if(a==="ifill"){const p=+$("#i-t1").value;if(!p)return toast("Scrivi prima il prezzo di 1 giorno");for(let n=2;n<=7;n++)$("#i-t"+n).value=p*n;return}
-  if(a==="ik"){$$("[data-a=ik]").forEach(b=>b.classList.toggle("on",b===t));$("#i-lis").hidden=d.k==="bike";$("#i-bn").hidden=d.k!=="bike";$("[data-a=isave]").dataset.k=d.k;return}
-  if(a==="isave"){const n=$("#i-n").value.trim();if(!n)return toast("Scrivi un nome");const o={id:d.i,kind:d.k,name:n,cat:d.k==="bike"?"Bici":"Accessori",qty:Math.max(0,parseInt($("#i-q").value)||0),shop:Math.max(0,parseInt($("#i-s").value)||0),rates:d.k==="bike"?(item(d.i)||{rates:{}}).rates||{}:(()=>{const tar={};TIERS.forEach(n=>tar[n]=+$("#i-t"+n).value||"");return{tar}})(),notes:$("#i-t").value};
+  if(a==="ik"){$$("[data-a=ik]").forEach(b=>b.classList.toggle("on",b===t));$("[data-a=isave]").dataset.k=d.k;return}
+  if(a==="isave"){const n=$("#i-n").value.trim();if(!n)return toast("Scrivi un nome");const o={id:d.i,kind:d.k,name:n,cat:d.k==="bike"?"Bici":"Accessori",qty:Math.max(0,parseInt($("#i-q").value)||0),shop:Math.max(0,parseInt($("#i-s").value)||0),rates:(item(d.i)||{rates:{}}).rates||{},notes:$("#i-t").value};
     const k=S.items.findIndex(x=>x.id===o.id);k>=0?S.items[k]=o:S.items.push(o);save();closeSheet();return render()}
   if(a==="idel"){if(S.rents.some(r=>r.lines.some(l=>l.item===d.i))&&!confirm("È usato in alcuni noleggi. Eliminare lo stesso?"))return;if(confirm("Eliminare?")){S.items=S.items.filter(x=>x.id!==d.i);save();closeSheet();render()}return}
   if(a==="cedit")return custForm(d.c);
@@ -371,10 +376,10 @@ document.addEventListener("click",e=>{
   if(a==="sreset"){if(confirm("Cancellare TUTTI i dati?")&&confirm("Sicuro? Non si può annullare.")){S={biz:S.biz,items:[],custs:[],rents:[]};save();closeSheet();render()}return}
 });
 function closeMenu(){$("#menu").hidden=true}
-function openMenu(){const M=[["🏷️","Listino prezzi","lb"],["🚲","Bici e accessori","bikes"],["👥","Clienti","cust"],["€","Incassi","money"],["⚙︎","Impostazioni","set"],["☁︎","Account e modulo clienti","cloud"]];
+function openMenu(){const M=[["🏷️","Listino bici e accessori","lis"],["🚲","Inventario bici e accessori","bikes"],["👥","Clienti","cust"],["€","Incassi","money"],["⚙︎","Impostazioni","set"],["☁︎","Account e modulo clienti","cloud"]];
   $("#mn").innerHTML=M.map(m=>`<button data-m="${m[2]}"><i>${m[0]}</i>${m[1]}</button>`).join("");$("#menu").hidden=false}
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");closeMenu();if(!b)return;const m=b.dataset.m;
-  if(m==="lb")return lbikeForm();if(m==="set")return settings();if(m==="cloud")return account();setTab(m)});
+  if(m==="set")return settings();if(m==="cloud")return account();setTab(m)});
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t==="more"){$("#menu").hidden?openMenu():closeMenu();return}setTab(b.dataset.t)});
 $("#gear").onclick=settings;
 $("#fab").onclick=()=>{if(tab==="rentals")rentForm(null);else if(tab==="bikes")itemForm("_new");else if(tab==="cust")custForm("_new")};
