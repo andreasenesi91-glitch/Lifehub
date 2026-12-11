@@ -113,12 +113,17 @@ function form(id){const n=id==="_new",i=n?{name:"",code:"",qty:"",min:"",price:"
   <div class="row2"><label class="f"><span>Quantità minima (sotto, riordina)</span><input id="f-m" type="number" inputmode="numeric" min="0" value="${esc(i.min)}"></label><label class="f"><span>Quanti ne ordini di solito</span><input id="f-b" type="number" inputmode="numeric" min="0" value="${esc(i.buy)}" placeholder="auto"></label></div>
   <label class="f"><span>Note (facoltative)</span><input id="f-t" value="${esc(i.note)}" placeholder="es. fornitore, scaffale"></label>
   <button class="cta" id="f-s">${n?"Aggiungi":"Salva"}</button>${n?"":'<button class="ghost bad" id="f-d">Elimina articolo</button>'}<button class="ghost" id="f-c">Annulla</button>`);
-  $("#f-c").onclick=closeSheet;
+  const DK="rc_draft",IDS=["f-n","f-cd","f-cs","f-c2","f-q","f-p","f-pm","f-pr","f-m","f-b","f-t"];
+  const clrD=()=>{try{localStorage.removeItem(DK)}catch(e){}};
+  $("#f-c").onclick=()=>{if(n)clrD();closeSheet()};
   const tyreChk=()=>{const v=$("#f-cs").value==="__new"?$("#f-c2").value:$("#f-cs").value;$("#f-prw").hidden=!isTyre(v)};
   $("#f-cs").onchange=e=>{const nw=e.target.value==="__new";$("#f-cw").hidden=!nw;if(nw)$("#f-c2").focus();tyreChk()};$("#f-c2").oninput=tyreChk;
+  if(n){try{const d=JSON.parse(localStorage.getItem(DK)||"null");if(d){IDS.forEach(k=>{const el=$("#"+k);if(el&&d[k]!=null){if(k==="f-cs"&&![...el.options].some(o=>o.value===d[k]))return;el.value=d[k]}});$("#f-cw").hidden=$("#f-cs").value!=="__new";tyreChk()}}catch(e){}
+    const sv=()=>{try{const d={};IDS.forEach(k=>d[k]=$("#"+k).value);localStorage.setItem(DK,JSON.stringify(d))}catch(e){}};
+    $("#sh").oninput=sv;$("#sh").onchange=sv}else{$("#sh").oninput=null;$("#sh").onchange=null}
   $("#f-s").onclick=()=>{const name=$("#f-n").value.trim();if(!name){toast("Scrivi il nome");return}
     const o={name,code:$("#f-cd").value.trim(),cat:$("#f-cs").value==="__new"?$("#f-c2").value.trim():$("#f-cs").value,qty:Math.max(0,parseInt($("#f-q").value)||0),min:Math.max(0,parseInt($("#f-m").value)||0),price:Math.max(0,parseFloat($("#f-p").value)||0),pm:Math.max(0,parseFloat($("#f-pm").value)||0),pr:Math.max(0,parseFloat(($("#f-pr")||{}).value)||0),note:$("#f-t").value.trim(),buy:Math.max(0,parseInt($("#f-b").value)||0)};
-    if(n)S.items.push(Object.assign({id:uid()},o));else Object.assign(i,o);save();closeSheet();render()};
+    if(n){clrD();S.items.push(Object.assign({id:uid()},o))}else Object.assign(i,o);save();closeSheet();render()};
   if(!n)$("#f-d").onclick=()=>{if(confirm("Eliminare questo articolo?")){S.items=S.items.filter(x=>x.id!==id);save();closeSheet();render()}}}
 function menu(){const C=window.__cloud,u=C&&C.user();
   sheet(`<h2>Altro</h2>
