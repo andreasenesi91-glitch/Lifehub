@@ -40,10 +40,14 @@ function listen(){const uid=U.uid;
     if(!s.exists()){queue();return}const d=s.data();if(d.u===lastU){pubSync();return}stat("sincronizzato");
     if(d.u>getLU()||!B().hasData())applyMain(d);else if(d.u<getLU())queue();pubSync()},e=>stat("errore: "+(e.code||""))));
   unsubs.push(onSnapshot(query(collection(fs,"requests"),where("o","==",uid)),async s=>{
-    const add=[];s.docChanges().forEach(c=>{if(c.type==="added"&&!done.has(c.doc.id)){done.add(c.doc.id);add.push(c.doc)}});
-    if(!add.length)return;let n=0;for(const d of add){if(B().addReq(Object.assign({id:d.id},d.data())))n++}
+    const add=[],del=[];s.docChanges().forEach(c=>{if(c.type==="removed")return;const id=c.doc.id;
+      if(!done.has(id)){done.add(id);add.push(c.doc)}
+      if(c.doc.data().notified===true)del.push(c.doc)});
+    let n=0;for(const d of add){if(B().addReq(Object.assign({id:d.id},d.data())))n++}
     if(n){B().persist();B().refresh()}
-    try{await (busy=busy.then(push));for(const d of add)await deleteDoc(d.ref)}catch(e){console.warn(e)}},e=>console.warn(e)))}
+    try{if(add.length)await (busy=busy.then(push));
+      for(const d of del)await deleteDoc(d.ref).catch(()=>{});
+      for(const d of add)if(d.data().notified!==true)setTimeout(()=>deleteDoc(d.ref).catch(()=>{}),18e4)}catch(e){console.warn(e)}},e=>console.warn(e)))}
 onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];U=u;done.clear();sent={};sentPub="";
   if(u){stat("in collegamento…");listen();navigator.serviceWorker&&Notification&&(pushOn=Notification.permission==="granted"&&!!localStorage.getItem("bk_push"))}else stat("non collegato");
   if(B())B().refresh()});
