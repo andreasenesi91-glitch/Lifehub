@@ -55,9 +55,9 @@ const sumLines=r=>r.lines.map(l=>{const it=item(l.item);return (l.q>1?l.q+"× ":
 // ---- UI base ----
 let tab="home",rf="out",ccf="",mf="mese";
 const main=$("#main");
-function setTab(t){tab=t;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="more"&&["bikes","lis","cust","money"].includes(t))));closeMenu();$("#fab").hidden=t==="home"||t==="money"||t==="avail"||t==="req"||t==="lis";render();window.scrollTo(0,0)}
+function setTab(t){tab=t;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="more"&&["bikes","lis","cust","money","cal"].includes(t))));closeMenu();$("#fab").hidden=t==="home"||t==="money"||t==="avail"||t==="req"||t==="lis"||t==="cal";render();window.scrollTo(0,0)}
 function render(){$("#biz").textContent=S.biz;const d=new Date();$("#dt").textContent=DOW[d.getDay()]+" "+d.getDate()+" "+["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][d.getMonth()];
-  ({home:rHome,avail:rAvail,rentals:rRent,req:rReq,lis:rLis,bikes:rInv,cust:rCust,money:rMoney})[tab]();const nr=S.rents.filter(r=>r.st==="req"&&firstOf(r)).length,rb=$("#rbd");if(rb){rb.hidden=!nr;rb.textContent=nr}}
+  ({cal:rCal,home:rHome,avail:rAvail,rentals:rRent,req:rReq,lis:rLis,bikes:rInv,cust:rCust,money:rMoney})[tab]();const nr=S.rents.filter(r=>r.st==="req"&&firstOf(r)).length,rb=$("#rbd");if(rb){rb.hidden=!nr;rb.textContent=nr}}
 function sheet(html,on){rentForm.active=false;const o=$("#ov");$("#sh").innerHTML='<div class="grab"></div>'+html;o.hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0;on&&on($("#sh"))}
 let draft=null;try{draft=JSON.parse(localStorage.getItem("bk_draft")||"null")}catch(e){}
 function setDraft(d){draft=d;try{d?localStorage.setItem("bk_draft",JSON.stringify(d)):localStorage.removeItem("bk_draft")}catch(e){}}
@@ -114,6 +114,31 @@ const rowMid=r=>{const c=cust(r.cust),d=due(r);
   return `<div class="tk mid" data-a="open" data-r="${r.id}"><div class="tm"><b>${fd(r.end).split(" ").slice(0,2).join(" ")}</b><small>fino alle ${ft(r.end)}</small></div>
   <div class="tb"><b>${esc(c?c.name:"Cliente")}</b><span>${esc(sumLines(r))}</span><small>${fd(r.start)} → ${fd(r.end)}</small>${c&&c.phone?`<small>${esc(c.phone)}</small>`:""}</div></div>`};
 let hd=0;
+// ---- CALENDARIO ----
+let calM=0;
+const MESI=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+function bikeTot(){return S.items.filter(i=>i.kind==="bike").reduce((a,i)=>a+Math.max(0,(+i.qty||0)-(+i.shop||0)),0)}
+function bikesOn(dk){return S.rents.filter(r=>r.st==="ok"&&r.start.slice(0,10)<=dk&&endOf(r).slice(0,10)>=dk).reduce((a,r)=>a+r.lines.reduce((x,l)=>{const it=item(l.item);return x+(it&&it.kind==="bike"?+l.q||0:0)},0),0)}
+function rCal(){const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+calM);const y=base.getFullYear(),m=base.getMonth(),first=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7,tot=bikeTot(),today=ymd(new Date());
+  const reqDays=new Set();S.rents.filter(r=>r.st==="req").forEach(r=>{reqDays.add(r.start.slice(0,10))});
+  let cells="";for(let i=0;i<off;i++)cells+='<i class="cd e"></i>';
+  for(let d=1;d<=n;d++){const dk=y+"-"+pad(m+1)+"-"+pad(d),u=bikesOn(dk),p=tot?u/tot:0,cl=!u?"":p>=1?"full":p>=.5?"mid":"low",mv=S.rents.filter(r=>r.st==="ok"&&(r.start.slice(0,10)===dk||endOf(r).slice(0,10)===dk)).length;
+    cells+=`<button class="cd ${cl} ${dk===today?"today":""}" data-a="cday" data-d="${dk}"><b>${d}</b>${u?`<span>${u}<small>/${tot}</small></span>`:"<span></span>"}${reqDays.has(dk)?'<u></u>':""}<s style="width:${Math.min(100,Math.round(p*100))}%"></s></button>`}
+  main.innerHTML=`<div class="calh"><button class="ghost" data-a="cprev">‹</button><b>${MESI[m]} ${y}</b><button class="ghost" data-a="cnext">›</button></div>
+  <div class="calw"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div><div class="calg">${cells}</div>
+  <div class="calk"><span><i class="low"></i>Libero</span><span><i class="mid"></i>Metà occupato</span><span><i class="full"></i>Tutto occupato</span><span><i class="rq"></i>Richiesta</span></div>
+  <p class="hint" style="text-align:center">Il numero è quante bici sono fuori quel giorno (su ${tot}). Tocca un giorno per vedere i dettagli.</p>`}
+function calDay(dk){const ok=S.rents.filter(r=>r.st==="ok");const both=ok.filter(r=>r.start.slice(0,10)===dk&&endOf(r).slice(0,10)===dk);
+  const cons=ok.filter(r=>r.start.slice(0,10)===dk&&!both.includes(r)).sort((a,b)=>P(a.start)-P(b.start)),rien=ok.filter(r=>endOf(r).slice(0,10)===dk&&!both.includes(r)).sort((a,b)=>P(a.end)-P(b.end)),mid=ok.filter(r=>r.start.slice(0,10)<dk&&endOf(r).slice(0,10)>dk);
+  const rq=S.rents.filter(r=>r.st==="req"&&r.start.slice(0,10)===dk&&firstOf(r)),tot=bikeTot(),u=bikesOn(dk);
+  sheet(`<h2>${fd(dk+"T12:00")}</h2><p class="hint">Bici fuori: <b>${u}</b> su ${tot} · libere: <b>${Math.max(0,tot-u)}</b></p>
+  ${rq.length?`<h3 class="hr">Richieste da approvare</h3><div class="lst2">${rq.map(reqRow).join("")}</div>`:""}
+  ${cons.length?`<h3 class="hr">Consegne</h3><div class="lst2">${cons.map(r=>rowT(r,"del")).join("")}</div>`:""}
+  ${both.length?`<h3 class="hr">Consegna e rientro</h3><div class="lst2">${both.map(rowBoth).join("")}</div>`:""}
+  ${mid.length?`<h3 class="hr">In corso</h3><div class="lst2">${mid.map(rowMid).join("")}</div>`:""}
+  ${rien.length?`<h3 class="hr">Rientri</h3><div class="lst2">${rien.map(r=>rowT(r,"ret")).join("")}</div>`:""}
+  ${cons.length+both.length+mid.length+rien.length+rq.length?"":'<p class="em">Nessun noleggio in questo giorno.</p>'}
+  <button class="cta" data-a="cnew" data-d="${dk}">＋ Nuovo noleggio</button><button class="ghost" data-a="close">Chiudi</button>`)}
 function rHome(){
   const t0=ymd(new Date()),t1=ymd(new Date(Date.now()+864e5)),nw=new Date();
   const dayK=n=>ymd(new Date(Date.now()+n*864e5)),dayL=n=>n===0?"Oggi":n===1?"Domani":fd(dayK(n)+"T12:00").replace(/ (\w+)$/,"");
@@ -471,6 +496,10 @@ document.addEventListener("click",e=>{
   if(a==="csave"){custKeep();const c=custForm.cur;if(c.doc)c.hasDoc=true;if(!c.name.trim())return toast("Scrivi il nome");const k=S.custs.findIndex(x=>x.id===c.id);k>=0?S.custs[k]=c:S.custs.push(c);save();closeSheet();return render()}
   if(a==="cdel"){if(confirm("Eliminare il cliente e la foto del documento?")){S.custs=S.custs.filter(x=>x.id!==d.c);save();closeSheet();render()}return}
   if(a==="hday"){hd=+d.d;return render()}
+  if(a==="cprev"){calM--;return render()}
+  if(a==="cnext"){calM++;return render()}
+  if(a==="cday"){return calDay(d.d)}
+  if(a==="cnew"){closeSheet();av.s=d.d+"T"+pickup();const e=setT(P(av.s),retBy());e.setDate(e.getDate()+1);av.e=dtl(e);return rentForm(null)}
   if(a==="cloud")return account();
   if(a==="alog"||a==="areg"){const c=window.__cloud,e=$("#a-e").value.trim(),p=$("#a-p").value;if(!e||!p)return toast("Scrivi email e password");toast("Un attimo…");(a==="alog"?c.login(e,p):c.signup(e,p)).then(()=>{closeSheet();toast("Fatto!");render()}).catch(x=>toast(x.message||"Errore"));return}
   if(a==="arst"){const e=$("#a-e").value.trim();if(!e)return toast("Scrivi la tua email");window.__cloud.reset(e).then(()=>toast("Ti ho mandato una email per cambiare password")).catch(x=>toast(x.message));return}
@@ -485,7 +514,7 @@ document.addEventListener("click",e=>{
   if(a==="sreset"){if(confirm("Cancellare TUTTI i dati?")&&confirm("Sicuro? Non si può annullare.")){S={biz:S.biz,items:[],custs:[],rents:[]};save();closeSheet();render()}return}
 });
 function closeMenu(){$("#menu").hidden=true}
-function openMenu(){const M=[["🏷️","Listino bici e accessori","lis"],["🚲","Inventario bici e accessori","bikes"],["👥","Clienti","cust"],["€","Incassi","money"],["⚙︎","Impostazioni","set"],["☁︎","Account e modulo clienti","cloud"]];
+function openMenu(){const M=[["📅","Calendario","cal"],["🏷️","Listino bici e accessori","lis"],["🚲","Inventario bici e accessori","bikes"],["👥","Clienti","cust"],["€","Incassi","money"],["⚙︎","Impostazioni","set"],["☁︎","Account e modulo clienti","cloud"]];
   $("#mn").innerHTML=M.map(m=>`<button data-m="${m[2]}"><i>${m[0]}</i>${m[1]}</button>`).join("");$("#menu").hidden=false}
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");closeMenu();if(!b)return;const m=b.dataset.m;
   if(m==="set")return settings();if(m==="cloud")return account();setTab(m)});
