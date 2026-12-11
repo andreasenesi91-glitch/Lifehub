@@ -41,6 +41,7 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;f
 .buy small{color:var(--mut);display:block;margin:2px 0 8px;font-size:12.5px}
 .buy .act{display:flex;gap:8px;align-items:center}.buy .act .stp{flex:1}.buy .ok{flex:1;margin:0;padding:10px}
 .ed{margin-top:6px;background:none;border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:5px 12px;font:700 12px var(--fs);text-transform:uppercase;letter-spacing:1px}.pz{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.pz span{background:var(--card2);border-radius:8px;padding:4px 9px;font-size:12.5px;color:var(--mut)}.pz b{display:inline;color:var(--ink);font-size:13px;white-space:nowrap}.cn{font-weight:400;color:var(--mut);letter-spacing:0;text-transform:none;margin-left:6px;font-size:12px}.cn em{color:var(--or);font-style:normal}
+.cb{background:var(--card2);border-radius:12px;padding:14px;margin-bottom:12px}.cb b{display:block;font-size:19px;margin:2px 0}.cb small{display:block;color:var(--mut);font-size:12.5px}.dr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:14px}.dr em{font-style:normal;font-weight:700}.dr em.neg{color:var(--bad)}.dr em.pos{color:var(--ok)}
 .tot{background:var(--card2);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin:10px 0}.tot b{font:700 22px var(--fs)}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;border:1px solid var(--ac);border-radius:10px;padding:10px 16px;z-index:50}#toast[hidden]{display:none}
 </style></head><body>
@@ -54,7 +55,8 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;f
 const $=s=>document.querySelector(s),KEY="rc_data";
 let S={items:[]},tab="mag",flt="cat",q="";const shown=new Set();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=j}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Memoria piena: esporta un backup")}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem("rc_lu",String(Date.now()))}catch(e){toast("Memoria piena: esporta un backup")}if(window.__cloudSave)window.__cloudSave()};
+let menuOpen=false;
 const uid=()=>Math.random().toString(36).slice(2,9);
 const eur=n=>(Math.round(n*100)/100).toLocaleString("it-IT",{minimumFractionDigits:Number.isInteger(Math.round(n*100)/100)?0:2,maximumFractionDigits:2})+" €";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -97,8 +99,8 @@ function rBuy(L){
   if(L.length){const txt=()=>"Lista acquisti — "+new Date().toLocaleDateString("it-IT")+"\n"+L.map(i=>"• "+i.name+" × "+toBuy(i)).join("\n");
     $("#wa").onclick=()=>{if(navigator.share)navigator.share({text:txt()}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(txt()),"_blank")};
     $("#cp").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt()):Promise.reject()).then(()=>toast("Lista copiata")).catch(()=>toast("Non riesco a copiare"))}}}
-function sheet(h){$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0}
-function closeSheet(){$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
+function sheet(h){menuOpen=false;$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0}
+function closeSheet(){menuOpen=false;$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
 function form(id){const n=id==="_new",i=n?{name:"",qty:"",min:"",price:"",pm:"",pr:"",note:"",buy:""}:S.items.find(x=>x.id===id);if(!i)return;
   sheet(`<h2>${n?"Nuovo articolo":"Modifica articolo"}</h2>
   <label class="f"><span>Nome articolo</span><input id="f-n" value="${esc(i.name)}" placeholder="es. Camera d'aria 26"></label>
@@ -116,11 +118,42 @@ function form(id){const n=id==="_new",i=n?{name:"",qty:"",min:"",price:"",pm:"",
     const o={name,cat:$("#f-cs").value==="__new"?$("#f-c2").value.trim():$("#f-cs").value,qty:Math.max(0,parseInt($("#f-q").value)||0),min:Math.max(0,parseInt($("#f-m").value)||0),price:Math.max(0,parseFloat($("#f-p").value)||0),pm:Math.max(0,parseFloat($("#f-pm").value)||0),pr:Math.max(0,parseFloat(($("#f-pr")||{}).value)||0),note:$("#f-t").value.trim(),buy:Math.max(0,parseInt($("#f-b").value)||0)};
     if(n)S.items.push(Object.assign({id:uid()},o));else Object.assign(i,o);save();closeSheet();render()};
   if(!n)$("#f-d").onclick=()=>{if(confirm("Eliminare questo articolo?")){S.items=S.items.filter(x=>x.id!==id);save();closeSheet();render()}}}
-function menu(){sheet(`<h2>Altro</h2><button class="ghost" id="m-e">Esporta backup</button><button class="ghost" id="m-i">Importa backup</button><input type="file" id="m-f" accept="application/json" hidden><button class="ghost" id="m-c">Chiudi</button>`);
-  $("#m-c").onclick=closeSheet;
+function menu(){const C=window.__cloud,u=C&&C.user();
+  sheet(`<h2>Altro</h2>
+  <div class="cb"><small>Backup online</small><b>${u?"Collegato · "+esc(C.status()):"Non collegato"}</b><small>${u?esc(u.email):"I dati sono solo su questo telefono."}</small></div>
+  ${u?'<button class="ghost" id="m-lo">Esci dall\'account</button>':'<button class="cta" id="m-li">Accedi o crea account</button>'}
+  <button class="cta" id="m-ct" style="margin-top:14px">Conta il magazzino</button>
+  <button class="ghost" id="m-e">Esporta backup (file)</button><button class="ghost" id="m-i">Importa backup (file)</button><input type="file" id="m-f" accept="application/json" hidden><button class="ghost" id="m-c">Chiudi</button>`);menuOpen=true;
+  $("#m-c").onclick=closeSheet;$("#m-ct").onclick=countStart;
+  if(u)$("#m-lo").onclick=()=>{if(confirm("Uscire dall'account? I dati restano su questo telefono e online."))C.logout().then(()=>{closeSheet();toast("Disconnesso")})};
+  else $("#m-li").onclick=()=>{if(!C){toast("Collegamento non disponibile: controlla la connessione");return}loginSheet()};
   $("#m-e").onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="magazzino-ricambi.json";document.body.appendChild(a);a.click();a.remove()};
   $("#m-i").onclick=()=>$("#m-f").click();
   $("#m-f").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.items)throw 0;if(confirm("Sostituisco tutti i dati con quelli del backup?")){S=j;save();closeSheet();render()}}catch(x){toast("File non valido")}}}
+function loginSheet(){sheet(`<h2>Account</h2><p class="hint">Usa lo stesso account dell'app noleggi, oppure creane uno nuovo. Serve solo per il backup online.</p>
+  <label class="f"><span>Email</span><input id="l-e" type="email" autocomplete="username" inputmode="email"></label>
+  <label class="f"><span>Password</span><input id="l-p" type="password" autocomplete="current-password"></label>
+  <p class="hint" id="l-m" style="color:var(--bad)"></p>
+  <button class="cta" id="l-in">Accedi</button><button class="ghost" id="l-up">Crea account</button><button class="ghost" id="l-rs">Password dimenticata</button><button class="ghost" id="l-c">Annulla</button>`);
+  const C=window.__cloud,em=()=>$("#l-e").value.trim(),pw=()=>$("#l-p").value,msg=t=>$("#l-m").textContent=t;
+  const go=f=>async()=>{if(!em()||!pw()){msg("Scrivi email e password.");return}msg("");try{await f(em(),pw());closeSheet();toast("Collegato: backup online attivo")}catch(e){msg(e.message)}};
+  $("#l-in").onclick=go(C.login);$("#l-up").onclick=go(C.signup);$("#l-c").onclick=closeSheet;
+  $("#l-rs").onclick=async()=>{if(!em()){msg("Scrivi la tua email.");return}try{await C.reset(em());msg("");toast("Ti ho mandato l'email per la nuova password")}catch(e){msg(e.message)}}}
+let cnt=null;
+function countStart(){const L=S.items.slice().sort((a,b)=>((a.cat||"~")+"|"+a.name).localeCompare((b.cat||"~")+"|"+b.name));if(!L.length){toast("Il magazzino è vuoto");return}cnt={L,k:0,v:{}};countStep()}
+function countStep(){const {L,k,v}=cnt;if(k>=L.length)return countEnd();const i=L[k];
+  sheet(`<h2>Conta il magazzino</h2><p class="hint">${k+1} di ${L.length}${i.cat?" · "+esc(i.cat):""}</p><div class="cb"><b>${esc(i.name)}</b><small>Nel sistema: <b>${+i.qty||0}</b></small></div>
+  <label class="f"><span>Quanti ne hai davvero? (lascia vuoto se torna)</span><input id="cv" type="number" inputmode="numeric" min="0" value="${v[i.id]!=null?v[i.id]:""}" placeholder="${+i.qty||0}"></label>
+  <button class="cta" id="cn">${k+1===L.length?"Fine":"Avanti"}</button><div class="row2"><button class="ghost" id="cb2">Indietro</button><button class="ghost" id="cs2">Salta</button></div><button class="ghost" id="cx">Esci senza salvare</button>`);
+  const inp=$("#cv");inp.focus();
+  const next=rec=>{if(rec){const t=inp.value.trim();if(t==="")delete v[i.id];else v[i.id]=Math.max(0,parseInt(t)||0)}cnt.k++;countStep()};
+  $("#cn").onclick=()=>next(true);$("#cs2").onclick=()=>next(false);$("#cb2").onclick=()=>{if(cnt.k>0){cnt.k--;countStep()}};$("#cx").onclick=()=>{cnt=null;closeSheet()};inp.onkeydown=e=>{if(e.key==="Enter")next(true)}}
+function countEnd(){const {L,v}=cnt,d=L.filter(i=>v[i.id]!=null&&v[i.id]!==(+i.qty||0));
+  if(!d.length){sheet(`<h2>Tutto torna ✓</h2><p class="hint">Le quantità contate coincidono con quelle del sistema.</p><button class="cta" id="ce">Chiudi</button>`);$("#ce").onclick=()=>{cnt=null;closeSheet()};return}
+  sheet(`<h2>Differenze trovate</h2><p class="hint">${d.length} ${d.length===1?"articolo":"articoli"} da correggere.</p>${d.map(i=>{const df=v[i.id]-(+i.qty||0);return `<div class="dr"><span>${esc(i.name)}</span><span>${+i.qty||0} → <b>${v[i.id]}</b> <em class="${df<0?"neg":"pos"}">${df>0?"+":""}${df}</em></span></div>`}).join("")}
+  <button class="cta" id="ca">Applica le correzioni</button><button class="ghost" id="cc">Annulla</button>`);
+  $("#cc").onclick=()=>{cnt=null;closeSheet()};$("#ca").onclick=()=>{d.forEach(i=>{i.qty=v[i.id]});save();cnt=null;closeSheet();render();toast("Quantità aggiornate")}}
+window.__rc={get:()=>S,apply:(o,u)=>{if(o&&o.items){S=o;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem("rc_lu",String(u))}catch(e){}render()}},ui:()=>{if(menuOpen)menu()}};
 document.addEventListener("click",e=>{const t=e.target;
   const o0=t.closest(".ed[data-open]");if(o0){e.stopPropagation();form(o0.dataset.open);return}
   const qn=t.closest("[data-qn]");if(qn){e.stopPropagation();const i=S.items.find(x=>x.id===qn.dataset.qn);if(i){sheet(`<h2>${esc(i.name)}</h2><label class="f"><span>Quantità in magazzino</span><input id="qv" type="number" inputmode="numeric" min="0" value="${+i.qty||0}"></label><button class="cta" id="qs">Salva</button><button class="ghost" id="qc">Annulla</button>`);const inp=$("#qv");inp.focus();inp.select();$("#qc").onclick=closeSheet;const go=()=>{i.qty=Math.max(0,parseInt(inp.value)||0);save();closeSheet();render()};$("#qs").onclick=go;inp.onkeydown=ev=>{if(ev.key==="Enter")go()}}return}
@@ -136,4 +169,5 @@ $("#fab").onclick=()=>form("_new");$("#gear").onclick=menu;
 if(location.search.includes("demo")&&!S.items.length){S.items=[["Camera d'aria 26",12,10,4.5,"Scaffale A"],["Pastiglie freno",3,8,6.9,"Cassetto 2"],["Catena 1/2",6,4,12,""],["Copertone 28",2,6,18,"Fornitore Rossi"],["Lucchetto standard",9,5,3.2,""],["Cavo cambio",0,5,1.8,""],["Fanalino posteriore",14,6,5.5,""]].map((a,k)=>({id:uid(),name:a[0],cat:["Camere","Freni","Trasmissione","Copertoni","Sicurezza","Trasmissione","Luci"][k],qty:a[1],min:a[2],price:a[3],pm:a[3]>5?Math.round(a[3]*1.8):0,pr:k===3?12:(k===0?6:0),note:a[4],buy:0}))}
 render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
-</script></body></html>
+</script>
+<script type="module" src="cloud.js?v=1"></script></body></html>
