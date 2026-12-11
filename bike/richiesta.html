@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17181A"><meta name="robots" content="noindex">
+<title>Richiesta di noleggio</title>
+<style>
+:root{--bg:#17181A;--card:#222427;--card2:#2E3135;--ink:#ECECEC;--mut:#9A9DA2;--ac:#FFC800;--bad:#FF5A4A;--ok:#5FD08A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+.w{max-width:520px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0 6px}
+h1{font:800 26px/1.05 "Arial Narrow","Helvetica Neue",Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0}h1 b{color:var(--ac)}
+.lg{display:flex;background:var(--card);border-radius:20px;overflow:hidden}.lg button{background:none;border:0;color:var(--mut);font:700 12px inherit;padding:7px 12px}.lg button.on{background:var(--ac);color:#111}
+h2{font:800 14px "Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--ac);margin:22px 0 8px}
+.card{background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px}
+label.f{display:block;background:var(--card2);border-radius:8px;padding:9px 12px;margin-bottom:8px}label.f span{display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
+input,textarea{width:100%;background:transparent;border:0;color:var(--ink);font:600 16px -apple-system,sans-serif;outline:none;padding:2px 0;color-scheme:dark;min-height:26px;height:28px;font-family:inherit}
+textarea{resize:none;min-height:60px;height:64px}input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0}
+.d2{display:grid;grid-template-columns:1fr;gap:0}
+.days{background:var(--card);border-left:3px solid var(--ac);border-radius:6px;padding:9px 12px;font-weight:700;margin-bottom:6px}.days small{display:block;color:var(--mut);font-weight:400}
+.it{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.it b{display:block}.it small{color:var(--mut)}.pr{color:var(--ac);font-weight:800}
+.st{display:flex;align-items:center;gap:10px}.st button{width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);font:800 22px/1 inherit}.st button:active{background:var(--ac);color:#111}.st output{min-width:20px;text-align:center;font-weight:800;font-size:17px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);margin:12px 0}.ck input{width:22px;height:22px;flex:none;min-height:0;accent-color:var(--ac)}.ck a{color:var(--ac)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#101112;border-top:1px solid #34373B;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.bar small{display:block;color:var(--mut);font-size:11px}.bar b{font:800 22px "Arial Narrow",Arial,sans-serif;color:var(--ac)}
+.go{background:var(--ac);color:#111;border:0;border-radius:10px;padding:13px 20px;font:800 15px inherit;text-transform:uppercase;letter-spacing:.5px}.go:disabled{opacity:.5}
+.wl{background:var(--card);border-radius:10px;padding:12px 14px;margin:6px 0}.wl p{margin:0 0 6px}.nb{background:#2b2616;border-left:3px solid var(--ac);border-radius:6px;padding:9px 11px;font-size:13px}
+.rw{background:var(--card);border-radius:10px;padding:10px;margin-bottom:8px}.rh2{display:flex;gap:8px;align-items:center;margin-bottom:8px}.rh2 select{flex:1;background:var(--card2);color:var(--ink);border:0;border-radius:8px;padding:10px;font:700 16px inherit;color-scheme:dark}.x{background:none;border:0;color:var(--mut);font-size:18px;padding:8px}.st2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--mut);font-size:13px}.rf{font-weight:700;padding:2px 4px}.er2{color:var(--bad)}.add{width:100%;background:none;border:1px dashed var(--mut);color:var(--ac);border-radius:10px;padding:12px;font:800 14px inherit;margin-top:2px}
+.note{font-size:12px;color:var(--mut);margin:10px 0}.err{background:#3a1f1c;color:#ffb3aa;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px}
+.ok{text-align:center;padding:60px 10px}.ok i{font-size:56px;font-style:normal}.ok h1{margin:14px 0 8px}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;overflow:hidden}
+.ld{text-align:center;color:var(--mut);padding:60px 0}
+</style></head><body><div class="w" id="app"><div class="ld">…</div></div>
+<script type="module">
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const q=new URLSearchParams(location.search),OWNER=(q.get("o")||"").slice(0,64),DEMO=q.has("demo");
+let lang=(localStorage.getItem("bk_lang")||(/^it/i.test(navigator.language)?"it":"en"));
+const T={it:{t:"Richiesta di noleggio",welc:"Grazie per aver scelto <b>{b}</b>!",sub:"Compila questo modulo di richiesta di prenotazione.",nb:"<b>NB:</b> questa richiesta <b>non comporta una prenotazione diretta</b>: il titolare dovrà accettarla e ti risponderà per confermare.",multi:"Aggiungi una riga per ogni tipo di bici: ognuna ha la sua quantità e le sue date (es. una City per 2 giorni e un'altra per 3).",addb:"Aggiungi un'altra bici",adda:"Aggiungi accessorio",qty:"Quantità",rm:"Rimuovi",when:"Quando",pick:"Ritiro",ret:"Riconsegna",day:"giorno",days:"giorni",cnt:"Conteggio fino alle {c} del giorno dopo",bikes:"Bici",acc:"Accessori",each:"a testa",you:"I tuoi dati",name:"Nome e cognome",phone:"Telefono / WhatsApp",note:"Note (facoltative)",noteph:"Es. altezza, seggiolino per bambino…",priv:"Ho letto l'<a href='privacy.html?o={o}' target='_blank'>informativa privacy</a> e acconsento al trattamento dei miei dati per questa richiesta.",est:"Totale stimato",send:"Invia richiesta",only:"È solo una richiesta: non è ancora una prenotazione. Il prezzo è indicativo e il noleggio è confermato quando ti rispondiamo.",
+ e1:"Scegli almeno una bici.",e2:"La riconsegna deve essere dopo il ritiro.",e3:"Scrivi nome e telefono.",e4:"Devi accettare l'informativa privacy.",e5:"Scegli date valide.",e6:"Non è stato possibile inviare. Riprova tra poco.",thanks:"Richiesta inviata!",thanks2:"Grazie {n}! Ti rispondiamo il prima possibile su WhatsApp.",again:"Nuova richiesta",bad:"Link non valido",bad2:"Chiedi di nuovo il link al noleggio.",none:"Nessuna bici disponibile al momento."},
+ en:{t:"Rental request",welc:"Thank you for choosing <b>{b}</b>!",sub:"Please fill in this booking request form.",nb:"<b>NB:</b> this request is <b>not a direct booking</b>: the owner must accept it and will reply to confirm.",multi:"Add one row for each type of bike: each has its own quantity and dates (e.g. one City bike for 2 days and another for 3).",addb:"Add another bike",adda:"Add accessory",qty:"Quantity",rm:"Remove",when:"When",pick:"Pick-up",ret:"Return",day:"day",days:"days",cnt:"Counted until {c} the next day",bikes:"Bikes",acc:"Accessories",each:"each",you:"Your details",name:"Full name",phone:"Phone / WhatsApp",note:"Notes (optional)",noteph:"E.g. height, child seat…",priv:"I have read the <a href='privacy.html?o={o}' target='_blank'>privacy notice</a> and consent to the use of my data for this request.",est:"Estimated total",send:"Send request",only:"This is only a request, not a booking yet. The price is an estimate and the rental is confirmed when we reply.",
+ e1:"Choose at least one bike.",e2:"Return must be after pick-up.",e3:"Please enter name and phone.",e4:"You must accept the privacy notice.",e5:"Please choose valid dates.",e6:"Could not send. Please try again shortly.",thanks:"Request sent!",thanks2:"Thank you {n}! We'll reply on WhatsApp as soon as possible.",again:"New request",bad:"Invalid link",bad2:"Please ask the rental shop for the link again.",none:"No bikes available right now."}};
+const t=k=>T[lang][k];
+const pad=n=>String(n).padStart(2,"0"),dtl=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+const eur=n=>(Math.round(n*100)/100).toLocaleString(lang==="it"?"it-IT":"en-GB",{minimumFractionDigits:Number.isInteger(Math.round(n*100)/100)?0:2,maximumFractionDigits:2})+" €";
+const TIERS=[1,2,3,4,5,6,7,14,30];let PUB=null,ST={rows:[],n:"",p:"",note:"",ok:false},fs=null,sdk=null;
+// --- stesso calcolo dell'app: listino a scaglioni, combinazione più conveniente, conteggio fino all'ora limite ---
+function daysOf(s,e){const a=new Date(s),b=new Date(e);const da=new Date(a.getFullYear(),a.getMonth(),a.getDate()),db=new Date(b.getFullYear(),b.getMonth(),b.getDate());
+  const diff=Math.round((db-da)/864e5);const [ch,cm]=(PUB.cutoff||"09:00").split(":").map(Number);const early=b.getHours()*60+b.getMinutes()<=ch*60+cm;return Math.max(1,early&&diff>0?diff:diff+1)}
+const cache=new Map();
+function table(it){let c=cache.get(it.id);if(c)return c;const T=it.tar||{},N=400,v=new Array(N+1).fill(Infinity);v[0]=0;const base={};TIERS.forEach(n=>{if(+T[n]>0)base[n]=+T[n]});
+  for(let n=1;n<=N;n++){let m=base[n]!==undefined?base[n]:Infinity;for(let a=1;a<=n/2;a++){const x=v[a]+v[n-a];if(x<m)m=x}v[n]=m}
+  for(let n=N-1;n>=1;n--)if(v[n+1]<v[n])v[n]=v[n+1];cache.set(it.id,v);return v}
+const dayP=(it,n)=>{const v=table(it);const x=n<=400?v[n]:v[400]*n/400;return isFinite(x)?x:0};
+const rowOk=r=>r.item&&r.q>0&&r.s&&r.e&&new Date(r.e)>new Date(r.s);
+const itemOf=id=>PUB.items.find(i=>i.id===id);
+const rowP=r=>{const it=itemOf(r.item);return it&&rowOk(r)?dayP(it,daysOf(r.s,r.e))*r.q:0};
+const total=()=>ST.rows.reduce((a,r)=>a+rowP(r),0);
+const sumTxt=()=>ST.rows.filter(r=>r.item).map(r=>r.q+"× "+itemOf(r.item).name).join(", ");
+const fmtd=s=>{const d=new Date(s);return pad(d.getDate())+"/"+pad(d.getMonth()+1)};
+function newRow(k){const last=ST.rows[ST.rows.length-1];let s,e;if(last){s=last.s;e=last.e}else{const a=new Date();a.setDate(a.getDate()+1);a.setHours(9,0,0,0);const b=new Date(a);b.setHours(18,0,0,0);s=dtl(a);e=dtl(b)}
+  const first=PUB.items.find(i=>(i.kind==="bike")===(k==="bike"));return{k,item:first?first.id:"",q:1,s,e}}
+function rowHtml(r,i){const opts=PUB.items.filter(x=>(x.kind==="bike")===(r.k==="bike")),n=rowOk(r)?daysOf(r.s,r.e):0,p=rowP(r);
+  return `<div class="rw"><div class="rh2"><select data-f="item" data-i="${i}">${opts.map(o=>`<option value="${o.id}"${o.id===r.item?" selected":""}>${esc(o.name)}</option>`).join("")}</select><button class="x" data-del="${i}" aria-label="${t("rm")}">✕</button></div>
+  <div class="st2"><span>${t("qty")}</span><div class="st"><button data-qm="${i}">−</button><output>${r.q}</output><button data-qp="${i}">+</button></div></div>
+  <div class="d2"><label class="f"><span>${t("pick")}</span><input data-f="s" data-i="${i}" type="datetime-local" value="${r.s}"></label><label class="f"><span>${t("ret")}</span><input data-f="e" data-i="${i}" type="datetime-local" value="${r.e}"></label></div>
+  <div class="rf">${n?`${n} ${n===1?t("day"):t("days")} · <span class="pr">${eur(p)}</span>`:`<span class="er2">${t("e2")}</span>`}</div></div>`}
+function draw(keep){const a=$("#app");const was=document.activeElement&&document.activeElement.id;
+  if(ST.ok){a.innerHTML=`<div class="ok"><i>✅</i><h1>${t("thanks")}</h1><p>${t("thanks2").replace("{n}",esc(ST.n.split(" ")[0]))}</p><button class="go" id="again">${t("again")}</button></div>`;$("#again").onclick=()=>{ST.ok=false;ST.rows=[newRow("bike")];ST.note="";draw()};return}
+  const hasAcc=PUB.items.some(i=>i.kind!=="bike"),hasBike=PUB.items.some(i=>i.kind==="bike");
+  const bi=[],ai=[];ST.rows.forEach((r,i)=>(r.k==="bike"?bi:ai).push(rowHtml(r,i)));
+  a.innerHTML=`<header><h1>${esc(PUB.biz)}</h1><div class="lg"><button data-l="it" class="${lang==="it"?"on":""}">IT</button><button data-l="en" class="${lang==="en"?"on":""}">EN</button></div></header>
+  <div class="wl"><p>${t("welc").replace("{b}",esc(PUB.biz))}</p><p>${t("sub")}</p><div class="nb">${t("nb")}</div></div>
+  <h2>${t("bikes")}</h2><p class="note" style="margin-top:-2px">${t("multi")}</p>${bi.join("")||`<p class="note">${t("none")}</p>`}
+  ${hasBike?`<button class="add" data-add="bike">＋ ${t("addb")}</button>`:""}
+  ${hasAcc?`<h2>${t("acc")}</h2>${ai.join("")}<button class="add" data-add="acc">＋ ${t("adda")}</button>`:""}
+  <h2>${t("you")}</h2><label class="f"><span>${t("name")}</span><input id="nm" autocomplete="name" value="${esc(ST.n)}" maxlength="100"></label><label class="f"><span>${t("phone")}</span><input id="ph" type="tel" autocomplete="tel" value="${esc(ST.p)}" maxlength="40"></label>
+  <label class="f"><span>${t("note")}</span><textarea id="nt" maxlength="600" placeholder="${esc(t("noteph"))}">${esc(ST.note)}</textarea></label>
+  <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="ck"><input type="checkbox" id="pv"${ST.pv?" checked":""}><span>${t("priv").replace("{o}",encodeURIComponent(OWNER))}</span></label>
+  <p class="note">${t("only")}</p><div id="er"></div>
+  <div class="bar"><div class="in"><div><small>${t("est")}</small><b>${eur(total())}</b></div><button class="go" id="go">${t("send")}</button></div></div>`;
+  if(was&&keep){const x=document.getElementById(was);if(x){x.focus();try{const l=x.value.length;x.setSelectionRange(l,l)}catch(e){}}}}
+function read(){const g=id=>$("#"+id);if(!g("nm"))return;ST.n=g("nm").value;ST.p=g("ph").value;ST.note=g("nt").value;ST.pv=g("pv").checked}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.l){read();lang=b.dataset.l;try{localStorage.setItem("bk_lang",lang)}catch(x){}document.documentElement.lang=lang;document.title=t("t");draw();return}
+  if(b.dataset.add){read();ST.rows.push(newRow(b.dataset.add));draw();return}
+  if(b.dataset.del){read();ST.rows.splice(+b.dataset.del,1);if(!ST.rows.length)ST.rows.push(newRow("bike"));draw();return}
+  if(b.dataset.qp||b.dataset.qm){read();const r=ST.rows[+(b.dataset.qp||b.dataset.qm)];r.q=Math.max(1,Math.min(20,r.q+(b.dataset.qp?1:-1)));draw(true);return}
+  if(b.id==="go")send()});
+document.addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f)return;read();ST.rows[+e.target.dataset.i][f]=e.target.value;draw(true)});
+document.addEventListener("input",e=>{if(["nm","ph","nt"].includes(e.target.id))read()});
+function er(m){$("#er").innerHTML=m?`<div class="err">${m}</div>`:"";if(m)$("#er").scrollIntoView({block:"center"})}
+async function send(){read();
+  const rows=ST.rows.filter(r=>r.item);
+  if(!rows.some(r=>itemOf(r.item)&&itemOf(r.item).kind==="bike"))return er(t("e1"));
+  if(rows.some(r=>!r.s||!r.e))return er(t("e5"));if(rows.some(r=>!rowOk(r)))return er(t("e2"));
+  if(!ST.n.trim()||ST.p.replace(/\D/g,"").length<6)return er(t("e3"));if(!ST.pv)return er(t("e4"));
+  if($("#hp").value){ST.ok=true;return draw()}
+  const lines=rows.map(r=>({item:r.item,q:r.q,s:r.s,e:r.e})),all=rows.flatMap(r=>[r.s,r.e]).sort();$("#go").disabled=true;
+  try{if(!DEMO){await sdk.addDoc(sdk.collection(fs,"requests"),{o:OWNER,n:ST.n.trim().slice(0,100),p:ST.p.trim().slice(0,40),s:all[0],e:all[all.length-1],lines,sum:rows.map(r=>r.q+"× "+itemOf(r.item).name+" ("+fmtd(r.s)+(fmtd(r.s)!==fmtd(r.e)?"–"+fmtd(r.e):"")+")").join(", ").slice(0,300),note:ST.note.trim().slice(0,600),lang,price:Math.round(total()*100)/100,ts:sdk.serverTimestamp(),notified:false})}
+    ST.ok=true;draw()}catch(x){console.warn(x);$("#go").disabled=false;er(t("e6"))}}
+async function init(){document.documentElement.lang=lang;document.title=t("t");
+  const dm={biz:"Bike & Scooter Lab",cutoff:"09:00",items:[{id:"a",name:"City adulto",kind:"bike",tar:{1:18,2:36,3:54,4:68,5:80,6:86,7:90,14:160,30:300}},{id:"b",name:"E-bike",kind:"bike",tar:{1:35,2:70,3:100,7:180,14:320,30:600}},{id:"c",name:"Casco",kind:"acc",tar:{1:2,2:4,3:5,7:10,14:18,30:30}}]};
+  try{if(DEMO)PUB=dm;else{if(!OWNER)throw 0;const f=await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),fsm=await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+    const app=f.initializeApp({apiKey:"AIzaSyC0F6T80165m9uP5wRaVFmFJ1yUMzm1iyg",authDomain:"lifehub-d2bbe.firebaseapp.com",projectId:"lifehub-d2bbe",appId:"1:817475657151:web:5abaaf38828a6e5a87950a"},"form");
+    fs=fsm.getFirestore(app,"bike");sdk=fsm;const s=await fsm.getDoc(fsm.doc(fs,"public/"+OWNER));if(!s.exists())throw 0;PUB=s.data()}
+    if(!PUB||!Array.isArray(PUB.items))throw 0}catch(e){$("#app").innerHTML=`<div class="ok"><i>🚲</i><h1>${t("bad")}</h1><p>${t("bad2")}</p></div>`;return}
+  ST.rows=[newRow("bike")];draw()}
+init();
+</script></body></html>

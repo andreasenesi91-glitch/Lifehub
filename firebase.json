@@ -1,1 +1,1 @@
-{"functions":[{"source":"functions","codebase":"default","runtime":"nodejs22"}]}
+{"functions":[{"source":"functions","codebase":"default","runtime":"nodejs22"}],"firestore":[{"database":"bike","rules":"bike.rules"}]}
