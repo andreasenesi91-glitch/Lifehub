@@ -1,0 +1,23 @@
+name: Diagnosi notifiche bici
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix functions
+      - name: Diagnosi
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          cp push/diag-bike.mjs functions/diag.mjs
+          (cd functions && node diag.mjs)
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS" --quiet
+          gcloud functions logs read richieste --gen2 --region europe-west1 --project lifehub-d2bbe --limit 15 2>&1 | cut -c1-200 | tail -20
+          rm -f "$RUNNER_TEMP/sa.json" functions/diag.mjs
