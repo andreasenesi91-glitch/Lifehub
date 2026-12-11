@@ -23,7 +23,7 @@ button{font:inherit;cursor:pointer}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 6px;margin:3px 0 0 0;vertical-align:1px;text-transform:uppercase;background:var(--or);color:#111}.tag.z{background:var(--bad);color:#fff}
 .stp{display:flex;align-items:center;gap:6px}.stp button{width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--card2);color:var(--ink);font-size:20px}.stp span{min-width:34px;text-align:center;font:700 20px var(--fs)}
 .em{text-align:center;color:var(--mut);padding:30px 10px}
-h3.hr{font:700 12px var(--fs);letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin:14px 0 8px}
+h3.hr{cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none;-webkit-user-select:none;font:700 12px var(--fs);letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin:14px 0 8px}
 #fab{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:16px;border:0;background:var(--ac);color:#111;font-size:32px;box-shadow:0 6px 18px #0008;z-index:5}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:3px solid var(--ac);padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;font:700 11px var(--fs);text-transform:uppercase;letter-spacing:.8px;position:relative}nav button i{display:block;font-style:normal;font-size:22px}nav button.on{color:var(--ac)}
@@ -54,7 +54,8 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;f
 <script>
 (()=>{
 const $=s=>document.querySelector(s),KEY="rc_data";
-let S={items:[]},tab="mag",flt="cat",q="";const shown=new Set();
+let S={items:[]},tab="mag",flt="cat",q="";const shown=new Set();let col=new Set();try{col=new Set(JSON.parse(localStorage.getItem("rc_col")||"[]"))}catch(e){}
+
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=j}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem("rc_lu",String(Date.now()))}catch(e){toast("Memoria piena: esporta un backup")}if(window.__cloudSave)window.__cloudSave()};
 let menuOpen=false;
@@ -87,7 +88,7 @@ function rMag(L,val){
   if(flt==="urg"){list.sort(byUrg);body=list.map(row).join("")}
   else{const g={};list.forEach(i=>{const c=(i.cat||"").trim()||"Senza categoria";(g[c]=g[c]||[]).push(i)});
     const names=Object.keys(g).sort((a,b)=>a==="Senza categoria"?1:b==="Senza categoria"?-1:a.localeCompare(b));
-    body=names.map(c=>{const n=g[c].filter(low).length;return `<h3 class="hr">${esc(c)} <span class="cn">${g[c].length}${n?` · <em>${n} da riordinare</em>`:""}</span></h3>`+g[c].sort((a,b)=>a.name.localeCompare(b.name,"it",{numeric:true})).map(row).join("")}).join("")}
+    body=names.map(c=>{const n=g[c].filter(low).length;return `<h3 class="hr" data-cat="${esc(c)}"><span class="ar">${col.has(c)?"▸":"▾"}</span>${esc(c)} <span class="cn">${g[c].length}${n?` · <em>${n} da riordinare</em>`:""}</span></h3>`+(col.has(c)&&!q?"":g[c].sort((a,b)=>a.name.localeCompare(b.name,"it",{numeric:true})).map(row).join(""))}).join("")}
   $("#main").innerHTML=`<section class="sum"><div class="k"><b>${S.items.length}</b><small>Articoli</small></div><div class="k"><b>${eur(val)}</b><small>Valore</small></div><div class="k ${L.length?"warn":""}"><b>${L.length}</b><small>Da riordinare</small></div></section>
   <input class="srch" id="q" placeholder="Cerca un articolo…" value="${esc(q)}" autocomplete="off">
   <div class="chips"><button data-f="cat" class="${flt==="cat"?"on":""}">Per categoria</button><button data-f="urg" class="${flt==="urg"?"on":""}">Stanno per finire</button></div>
@@ -174,6 +175,7 @@ document.addEventListener("click",e=>{if(window.__blk&&Date.now()<window.__blk){
   const end=()=>{sh.style.transition="transform .2s";if(on)window.__blk=Date.now()+600;if(on&&dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();sh.style.transition="";sh.style.transform=""},180)}else{sh.style.transform="";setTimeout(()=>sh.style.transition="",220)}on=false;dy=0};
   sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
 document.addEventListener("click",e=>{const t=e.target;
+  const hc=t.closest("h3.hr[data-cat]");if(hc){const c=hc.dataset.cat;col.has(c)?col.delete(c):col.add(c);try{localStorage.setItem("rc_col",JSON.stringify([...col]))}catch(e){}render();return}
   const o0=t.closest(".ed[data-open]");if(o0){e.stopPropagation();form(o0.dataset.open);return}
   const qn=t.closest("[data-qn]");if(qn){e.stopPropagation();const i=S.items.find(x=>x.id===qn.dataset.qn);if(i){sheet(`<h2>${esc(i.name)}</h2><label class="f"><span>Quantità in magazzino</span><input id="qv" type="number" inputmode="numeric" min="0" value="${+i.qty||0}"></label><button class="cta" id="qs">Salva</button><button class="ghost" id="qc">Annulla</button>`);const inp=$("#qv");inp.focus();inp.select();$("#qc").onclick=closeSheet;const go=()=>{i.qty=Math.max(0,parseInt(inp.value)||0);save();closeSheet();render()};$("#qs").onclick=go;inp.onkeydown=ev=>{if(ev.key==="Enter")go()}}return}
   const pb=t.closest(".stp")?null:t.closest("[data-pr]");if(pb){e.stopPropagation();const k=pb.dataset.pr;shown.has(k)?shown.delete(k):shown.add(k);render();return}
