@@ -113,6 +113,12 @@ function menu(){const C=window.__cloud,u=C&&C.user();
   $("#m-e").onclick=()=>dl("incassi-spese.json",JSON.stringify(S),"application/json");$("#m-i").onclick=()=>$("#m-f").click();
   $("#m-f").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.mov)throw 0;if(confirm("Sostituisco tutti i dati con quelli del backup?")){S=j;save();closeSheet();render()}}catch(x){toast("File non valido")}}}
 window.__rc={get:()=>S,apply:(o,u)=>{if(o&&o.mov){S=o;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(LU,String(u))}catch(e){}render()}},ui:()=>{if(menuOpen)menu()}};
+
+(()=>{const sh=document.getElementById("sh");let y0=0,dy=0,on=false;
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;on=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{const d=e.touches[0].clientY-y0;if(!on){if(d>8&&sh.scrollTop<=0)on=true;else return}dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";if(e.cancelable)e.preventDefault()},{passive:false});
+  const end=()=>{sh.style.transition="transform .2s";if(on&&dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();sh.style.transition="";sh.style.transform=""},180)}else{sh.style.transform="";setTimeout(()=>sh.style.transition="",220)}on=false;dy=0};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
 document.addEventListener("click",e=>{const t=e.target;
   const mm=t.closest("[data-m]");if(mm){M.setMonth(M.getMonth()+ +mm.dataset.m);render();return}
   const f=t.closest("[data-f]");if(f){flt=f.dataset.f;render();return}

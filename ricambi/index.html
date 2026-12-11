@@ -154,6 +154,12 @@ function countEnd(){const {L,v}=cnt,d=L.filter(i=>v[i.id]!=null&&v[i.id]!==(+i.q
   <button class="cta" id="ca">Applica le correzioni</button><button class="ghost" id="cc">Annulla</button>`);
   $("#cc").onclick=()=>{cnt=null;closeSheet()};$("#ca").onclick=()=>{d.forEach(i=>{i.qty=v[i.id]});save();cnt=null;closeSheet();render();toast("Quantità aggiornate")}}
 window.__rc={get:()=>S,apply:(o,u)=>{if(o&&o.items){S=o;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem("rc_lu",String(u))}catch(e){}render()}},ui:()=>{if(menuOpen)menu()}};
+
+(()=>{const sh=document.getElementById("sh");let y0=0,dy=0,on=false;
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;on=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{const d=e.touches[0].clientY-y0;if(!on){if(d>8&&sh.scrollTop<=0)on=true;else return}dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";if(e.cancelable)e.preventDefault()},{passive:false});
+  const end=()=>{sh.style.transition="transform .2s";if(on&&dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();sh.style.transition="";sh.style.transform=""},180)}else{sh.style.transform="";setTimeout(()=>sh.style.transition="",220)}on=false;dy=0};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
 document.addEventListener("click",e=>{const t=e.target;
   const o0=t.closest(".ed[data-open]");if(o0){e.stopPropagation();form(o0.dataset.open);return}
   const qn=t.closest("[data-qn]");if(qn){e.stopPropagation();const i=S.items.find(x=>x.id===qn.dataset.qn);if(i){sheet(`<h2>${esc(i.name)}</h2><label class="f"><span>Quantità in magazzino</span><input id="qv" type="number" inputmode="numeric" min="0" value="${+i.qty||0}"></label><button class="cta" id="qs">Salva</button><button class="ghost" id="qc">Annulla</button>`);const inp=$("#qv");inp.focus();inp.select();$("#qc").onclick=closeSheet;const go=()=>{i.qty=Math.max(0,parseInt(inp.value)||0);save();closeSheet();render()};$("#qs").onclick=go;inp.onkeydown=ev=>{if(ev.key==="Enter")go()}}return}
