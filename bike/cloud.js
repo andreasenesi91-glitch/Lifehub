@@ -58,8 +58,12 @@ window.__cloud={user:()=>U,status:()=>st,pushOn:()=>pushOn,
   async enablePush(){if(!U)throw new Error("Accedi prima");
     if(!("Notification" in window)||!("serviceWorker" in navigator))throw new Error("Questo telefono non supporta le notifiche. Su iPhone: aggiungi l'app alla Home.");
     const perm=await Notification.requestPermission();if(perm!=="granted")throw new Error("Notifiche non consentite");
-    const {getMessaging,getToken}=await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js");
-    const reg=await navigator.serviceWorker.ready;const t=await getToken(getMessaging(app),{vapidKey:VAPID,serviceWorkerRegistration:reg});
+    const {getMessaging,getToken,deleteToken}=await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js");
+    const reg=await navigator.serviceWorker.ready,m=getMessaging(app);
+    // ripartiamo da zero: elimina vecchio token e vecchia iscrizione (iOS le invalida se le notifiche non vengono mostrate)
+    try{await deleteToken(m)}catch(e){}
+    try{const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+    const t=await getToken(m,{vapidKey:VAPID,serviceWorkerRegistration:reg});
     if(!t)throw new Error("Non riesco ad attivarle");
     await setDoc(doc(fs,P()+"/meta/push"),{tokens:arrayUnion(t),ts:Date.now()},{merge:true});localStorage.setItem("bk_push","1");pushOn=true;return t}};
 if(B())B().refresh();else window.addEventListener("bk-ready",()=>B().refresh());
