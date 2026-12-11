@@ -81,3 +81,4 @@ nav button{font-size:9px;letter-spacing:.3px}nav i{font-size:18px}
 nav .bd{position:absolute;top:0;margin-left:16px;font-style:normal;min-width:16px;text-align:center;padding:1px 4px;border-radius:9px;font-size:10px}nav button{position:relative}.ac2{display:flex;gap:6px}.ac2 i{font-style:normal;font:800 11px var(--fs);text-transform:uppercase;padding:7px 11px;border-radius:5px;background:var(--card2)}.ac2 i.y{background:var(--ac);color:var(--acink)}.rc.req{border-left-color:var(--ok)}
 html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:manipulation}body{max-width:100vw}input,select,textarea{font-size:16px!important}button,[data-a]{touch-action:manipulation}
 .sh{font:800 12px var(--fs);text-transform:uppercase;letter-spacing:1.2px;color:var(--ac);margin:14px 2px 2px}
+#sh{overscroll-behavior:contain;will-change:transform}

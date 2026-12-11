@@ -54,6 +54,14 @@ function render(){$("#biz").textContent=S.biz;const d=new Date();$("#dt").textCo
   ({home:rHome,avail:rAvail,rentals:rRent,req:rReq,lis:rLis,bikes:rInv,cust:rCust,money:rMoney})[tab]();const nr=S.rents.filter(r=>r.st==="req"&&firstOf(r)).length,rb=$("#rbd");if(rb){rb.hidden=!nr;rb.textContent=nr}}
 function sheet(html,on){const o=$("#ov");$("#sh").innerHTML='<div class="grab"></div>'+html;o.hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0;on&&on($("#sh"))}
 function closeSheet(){$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
+// trascina verso il basso per chiudere la scheda
+(()=>{const sh=$("#sh");let y0=0,dy=0,on=false;
+  sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;on=false;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{const d=e.touches[0].clientY-y0;
+    if(!on){if(d>8&&sh.scrollTop<=0)on=true;else return}
+    dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";if(e.cancelable)e.preventDefault()},{passive:false});
+  const end=()=>{sh.style.transition="transform .2s";if(on&&dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();sh.style.transition="";sh.style.transform=""},180)}else{sh.style.transform="";setTimeout(()=>sh.style.transition="",220)}on=false;dy=0};
+  sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet()});
 // ---- HOME: disponibilità ----
 let av={s:null,e:null,sel:{}};
