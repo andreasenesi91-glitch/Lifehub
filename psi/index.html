@@ -78,8 +78,12 @@ const nameOf=a=>{const p=pzOf(a.pid);return p?p.n:(a.pn||"Paziente")};
 const live=a=>!a.x;
 const today=()=>ymd(new Date());
 const isPast=a=>a.d<today()||(a.d===today()&&mins(endT(a))<=new Date().getHours()*60+new Date().getMinutes());
+const nowL=()=>{const d=new Date();return ymd(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
+const notice=a=>{if(!a.xt)return"";const h=(new Date(a.d+"T"+a.h)-new Date(a.xt))/36e5;if(h<0)return"dopo l'orario";if(h<1)return"meno di 1 ora prima";if(h<24)return Math.round(h)+(Math.round(h)===1?" ora prima":" ore prima");const g=Math.floor(h/24);return g+(g===1?" giorno prima":" giorni prima")};
+const late=a=>a.xt&&(new Date(a.d+"T"+a.h)-new Date(a.xt))/36e5<24;
+const xinfo=a=>[a.xb==="t"?"Annullata dallo studio":"Disdetta dal paziente",notice(a)?"avvisato "+notice(a):"",a.xr?"Motivo: "+a.xr:"",a.xc?"Seduta da pagare":""].filter(Boolean);
 const sortAp=(a,b)=>(a.d+a.h).localeCompare(b.d+b.h);
-const due=a=>live(a)&&!a.paid&&(+a.p||0)>0&&(a.d<today()||a.d===today()&&isPast(a));
+const due=a=>(live(a)||a.xc)&&!a.paid&&(+a.p||0)>0&&(a.d<today()||a.d===today()&&isPast(a));
 const phone=t=>{let n=String(t||"").replace(/[^\d+]/g,"");if(n.startsWith("+"))n=n.slice(1);else if(n.startsWith("00"))n=n.slice(2);else if(n.length===10&&n[0]==="3")n="39"+n;return n};
 const first=n=>String(n||"").trim().split(/\s+/)[0]||"";
 const DEFLOGO="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><path d="M4 40c14-20 26 10 38-6s14-6 24-6" fill="none" stroke="#9aa5a0" stroke-width="1.5"/><circle cx="52" cy="26" r="17" fill="#F6C9D6"/><circle cx="70" cy="26" r="17" fill="#BFE3D0" opacity=".9"/><path d="M66 26h50" stroke="#9aa5a0" stroke-width="1.5" fill="none"/></svg>');
@@ -132,8 +136,8 @@ function noteSheet(id){const n=id?S.nt.find(x=>x.id===id):null;
   if(n)$("#n-d").onclick=()=>{if(confirm("Eliminare questa nota?")){S.nt=S.nt.filter(x=>x.id!==n.id);save();closeSheet();render()}}}
 function rPz(){const t=q.trim().toLowerCase(),L=S.pz.filter(p=>!t||p.n.toLowerCase().includes(t)).sort((a,b)=>a.n.localeCompare(b.n,"it"));
   $("#main").innerHTML=`<input class="sr" id="sr" placeholder="Cerca un paziente…" value="${esc(q)}" autocomplete="off"><button class="ghost" id="np" style="margin:0 0 12px">＋ Nuovo paziente</button>`+(L.length?L.map(p=>{
-    const A=S.ap.filter(a=>a.pid===p.id&&live(a)),nx=A.filter(a=>a.d+a.h>=today()+hh(new Date().getHours()*60+new Date().getMinutes())).sort(sortAp)[0],dv=A.filter(due).reduce((s,a)=>s+(+a.p||0),0);
-    return `<div class="pz" data-pz="${p.id}"><div class="in">${esc(init(p.n))}</div><div class="tx"><b>${esc(p.n)}</b><small>${nx?"Prossima: "+esc(fds(nx.d))+" alle "+esc(nx.h):"Nessun appuntamento in programma"}</small></div>${dv?`<span class="dv">${eur(dv)}</span>`:""}</div>`}).join(""):`<p class="em">${S.pz.length?"Nessun risultato.":"Ancora nessun paziente.<br>Li aggiungi quando crei il primo appuntamento."}</p>`);
+    const A=S.ap.filter(a=>a.pid===p.id&&live(a)),nx=A.filter(a=>a.d+a.h>=today()+hh(new Date().getHours()*60+new Date().getMinutes())).sort(sortAp)[0],dv=S.ap.filter(a=>a.pid===p.id&&due(a)).reduce((s,a)=>s+(+a.p||0),0),nd=S.ap.filter(a=>a.pid===p.id&&a.x).length;
+    return `<div class="pz" data-pz="${p.id}"><div class="in">${esc(init(p.n))}</div><div class="tx"><b>${esc(p.n)}</b><small>${nx?"Prossima: "+esc(fds(nx.d))+" alle "+esc(nx.h):"Nessun appuntamento in programma"}${nd?" · "+nd+(nd===1?" disdetta":" disdette"):""}</small></div>${dv?`<span class="dv">${eur(dv)}</span>`:""}</div>`}).join(""):`<p class="em">${S.pz.length?"Nessun risultato.":"Ancora nessun paziente.<br>Li aggiungi quando crei il primo appuntamento."}</p>`);
   $("#np").onclick=()=>pzForm();const s=$("#sr");if(s)s.oninput=()=>{q=s.value;const pos=s.selectionStart;rPz();const n=$("#sr");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 function rPg(){const D=S.ap.filter(due).sort(sortAp),tot=D.reduce((s,a)=>s+(+a.p||0),0),m=today().slice(0,7);
   const inc=S.ap.filter(a=>live(a)&&a.paid&&a.d.slice(0,7)===m).reduce((s,a)=>s+(+a.p||0),0);
@@ -142,18 +146,33 @@ function rPg(){const D=S.ap.filter(due).sort(sortAp),tot=D.reduce((s,a)=>s+(+a.p
   (D.length?Object.keys(by).map(k=>{const A=by[k],n=nameOf(A[0]),t=A.reduce((s,a)=>s+(+a.p||0),0);
     return `<div class="pr"><div class="t"><b>${esc(n)}</b><span>${eur(t)}</span></div>${A.map(a=>`<div class="s"><span>${esc(fds(a.d))} · ${esc(a.h)} · ${eur(a.p)}</span><button data-paid="${a.id}">Pagata ✓</button></div>`).join("")}${A.length>1?`<button class="all" data-pall="${esc(k)}">Segna tutte come pagate</button>`:""}</div>`}).join(""):'<p class="em">Tutto in regola: nessun pagamento in sospeso.</p>')}
 function detail(id){const a=S.ap.find(x=>x.id===id);if(!a)return;const p=pzOf(a.pid);
-  sheet(`<h2>${esc(nameOf(a))}</h2><p class="sb">${esc(fd(a.d))} · ${esc(a.h)}–${esc(endT(a))} · ${a.p>0?eur(a.p):"senza importo"}${a.x?" · <b>disdetta</b>":a.paid?" · <b>pagata</b>":""}</p>${a.note?`<div class="cb"><small>Nota</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(a.note)}</b></div>`:""}
+  sheet(`<h2>${esc(nameOf(a))}</h2><p class="sb">${esc(fd(a.d))} · ${esc(a.h)}–${esc(endT(a))} · ${a.p>0?eur(a.p):"senza importo"}${a.x?" · <b>disdetta</b>":a.paid?" · <b>pagata</b>":""}</p>${a.x?`<div class="cb"><small>Disdetta</small><b style="font-size:15px;font-weight:500">${xinfo(a).map(esc).join("<br>")}</b></div>`:""}
+  ${a.note?`<div class="cb"><small>Nota</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(a.note)}</b></div>`:""}
   ${p&&p.t?`<a class="cta wa" href="${remind(a)}" target="_blank" rel="noopener">Invia promemoria su WhatsApp</a>`:""}
   ${!a.x&&a.p>0?`<button class="cta pay" id="d-p">${a.paid?"Segna come non pagata":"Segna come pagata"}</button>`:""}
-  <button class="ghost" id="d-e">Modifica</button><button class="ghost" id="d-x">${a.x?"Ripristina appuntamento":"Segna come disdetta"}</button><button class="ghost bad" id="d-d">Elimina questa seduta</button><button class="ghost" id="d-c">Chiudi</button>`);
+  <button class="ghost" id="d-e">Modifica</button>${a.x?`<button class="ghost" id="d-xe">Modifica i dati della disdetta</button><button class="ghost" id="d-x">Ripristina appuntamento</button>`:`<button class="ghost" id="d-x">Segna come disdetta</button>`}<button class="ghost bad" id="d-d">Elimina questa seduta</button><button class="ghost" id="d-c">Chiudi</button>`);
   $("#d-c").onclick=closeSheet;$("#d-e").onclick=()=>form(a.id);
   const P=$("#d-p");if(P)P.onclick=()=>{a.paid=!a.paid;save();closeSheet();render();toast(a.paid?"Segnata come pagata":"Segnata come non pagata")};
-  $("#d-x").onclick=()=>{a.x=!a.x;save();closeSheet();render();toast(a.x?"Segnata come disdetta":"Ripristinata")};
+  $("#d-x").onclick=()=>{if(!a.x){cancelSheet(a);return}a.x=false;["xb","xt","xr","xc"].forEach(k=>delete a[k]);save();closeSheet();render();toast("Ripristinata")};
+  const XE=$("#d-xe");if(XE)XE.onclick=()=>cancelSheet(a);
   $("#d-d").onclick=()=>{if(confirm("Eliminare questa seduta?")){S.ap=S.ap.filter(x=>x.id!==a.id);save();closeSheet();render()}}}
+function cancelSheet(a){
+  sheet(`<h2>Disdetta</h2><p class="sb">${esc(nameOf(a))} · ${esc(fd(a.d))} · ${esc(a.h)}</p>
+  <label class="f"><span>Da parte di</span><select id="x-b"><option value="p"${a.xb!=="t"?" selected":""}>Paziente</option><option value="t"${a.xb==="t"?" selected":""}>Studio (terapeuta)</option></select></label>
+  <label class="f"><span>Quando è stata comunicata</span><input id="x-t" type="datetime-local" value="${esc(a.xt||nowL())}"></label>
+  <p class="hint" id="x-n"></p>
+  <label class="f"><span>Motivo</span><textarea id="x-r" rows="3" placeholder="es. malattia, impegno di lavoro">${esc(a.xr||"")}</textarea></label>
+  <label class="f"><span>Seduta da pagare comunque?</span><select id="x-c"><option value="">No</option><option value="1"${a.xc?" selected":""}>Sì (disdetta tardiva)</option></select></label>
+  <button class="cta" id="x-s">Salva disdetta</button><button class="ghost" id="x-k">Annulla</button>`);
+  const upd=()=>{const t={d:a.d,h:a.h,xt:$("#x-t").value};$("#x-n").textContent=t.xt?"Preavviso: "+(notice(t)||"—"):""};upd();$("#x-t").onchange=upd;$("#x-t").oninput=upd;
+  $("#x-k").onclick=closeSheet;
+  $("#x-s").onclick=()=>{a.x=true;a.xb=$("#x-b").value;a.xt=$("#x-t").value||nowL();a.xr=$("#x-r").value.trim();if($("#x-c").value)a.xc=1;else delete a.xc;save();closeSheet();render();toast("Disdetta registrata")}}
 function pzSheet(id){const p=pzOf(id);if(!p)return;const A=S.ap.filter(a=>a.pid===id).sort(sortAp),V=A.filter(live),dv=V.filter(due).reduce((s,a)=>s+(+a.p||0),0),nx=V.filter(a=>a.d>=today()).slice(0,3);
   sheet(`<h2>${esc(p.n)}</h2><p class="sb">${p.t?esc(p.t):"Nessun telefono"}${p.r?" · "+eur(p.r)+" a seduta":""}</p>
   <div class="cb"><small>Sedute totali</small><b>${V.length}</b><small>${dv?"Da incassare: "+eur(dv):"Nessun pagamento in sospeso"}</small></div>
   ${nx.length?`<p class="hint">Prossime: ${nx.map(a=>esc(fds(a.d))+" "+esc(a.h)).join(" · ")}</p>`:""}
+  ${(()=>{const X=A.filter(a=>a.x).sort((a,b)=>b.d.localeCompare(a.d));if(!X.length)return"";const dp=X.filter(a=>a.xb!=="t").length,ds=X.length-dp,lt=X.filter(a=>a.xb!=="t"&&late(a)).length;
+    return `<div class="cb"><small>🚫 Disdette</small><b>${X.length}</b><small>Dal paziente: ${dp} · Dallo studio: ${ds}${lt?" · Tardive (meno di 24 ore): "+lt:""}</small>${X.slice(0,5).map(a=>`<small style="margin-top:6px;color:var(--ink)">${esc(fds(a.d))} · ${a.xb==="t"?"studio":"paziente"}${notice(a)?" · "+esc(notice(a)):""}${a.xr?" · "+esc(a.xr):""}</small>`).join("")}</div>`})()}
   ${p.farm?`<div class="cb"><small>💊 Farmaci</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.farm)}</b></div>`:""}
   ${p.fam?`<div class="cb"><small>👪 Storia familiare</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.fam)}</b></div>`:""}
   ${p.note?`<div class="cb"><small>Note</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.note)}</b></div>`:""}
@@ -221,7 +240,7 @@ function menu(){const C=window.__cloud,u=C&&C.user();
   const lx=$("#m-lx");if(lx)lx.onclick=()=>{delete S.set.logo;save();brand();menu()};
   $("#m-sg").onchange=e=>{S.set.sig=e.target.value.trim();save()};$("#m-du").onchange=e=>{S.set.dur=+e.target.value;save()};
   if(u)$("#m-lo").onclick=()=>{if(confirm("Uscire dall'account? I dati restano su questo telefono e online."))C.logout().then(()=>{closeSheet();toast("Disconnesso")})};else $("#m-li").onclick=()=>{if(!C){toast("Collegamento non disponibile: controlla la connessione");return}loginSheet()};
-  $("#m-csv").onclick=()=>{const qq=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',rows=S.ap.slice().sort(sortAp);dl("sedute.csv","﻿Data;Ora;Durata;Paziente;Importo;Stato\n"+rows.map(a=>[a.d,a.h,a.u,qq(nameOf(a)),String(a.p||0).replace(".",","),a.x?"Disdetta":a.paid?"Pagata":"Da pagare"].join(";")).join("\n"),"text/csv")};
+  $("#m-csv").onclick=()=>{const qq=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',rows=S.ap.slice().sort(sortAp);dl("sedute.csv","﻿Data;Ora;Durata;Paziente;Importo;Stato\n"+rows.map(a=>[a.d,a.h,a.u,qq(nameOf(a)),String(a.p||0).replace(".",","),a.x?(a.xb==="t"?"Annullata dallo studio":"Disdetta paziente"):a.paid?"Pagata":"Da pagare"].join(";")).join("\n"),"text/csv")};
   $("#m-e").onclick=()=>dl("agenda-backup.json",JSON.stringify(S),"application/json");$("#m-i").onclick=()=>$("#m-f").click();
   $("#m-f").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.ap||!j.pz)throw 0;if(confirm("Sostituisco tutti i dati con quelli del backup?")){S=Object.assign({td:[],nt:[],set:{sig:"",dur:50}},j);save();closeSheet();render()}}catch(x){toast("File non valido")}}}
 window.__rc={get:()=>S,apply:(o,u)=>{if(o&&o.ap&&o.pz){S=Object.assign({td:[],nt:[],set:{sig:"",dur:50}},o);try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(LU,String(u))}catch(e){}render()}},ui:()=>{if(menuOpen)menu()}};
