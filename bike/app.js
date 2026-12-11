@@ -103,16 +103,20 @@ const rowBoth=r=>{const c=cust(r.cust),d=due(r);
   return `<div class="tk ${r.del?"dn":""}" data-a="open" data-r="${r.id}"><div class="tm"><b>${ft(r.start)}</b><small>→ ${ft(r.end)}</small></div>
   <div class="tb"><b>${esc(c?c.name:"Cliente")}</b><span>${esc(sumLines(r))}</span>${d>0?`<small class="due">da incassare ${eur(d)}</small>`:""}${c&&c.phone?`<small>${esc(c.phone)}</small>`:""}</div>
   ${r.del?`<button class="qa" data-a="ret" data-r="${r.id}">Rientrata</button>`:`<button class="qa" data-a="deliv" data-r="${r.id}">Consegnata</button>`}</div>`};
+const rowMid=r=>{const c=cust(r.cust),d=due(r);
+  return `<div class="tk mid" data-a="open" data-r="${r.id}"><div class="tm"><b>${fd(r.end).split(" ").slice(0,2).join(" ")}</b><small>fino alle ${ft(r.end)}</small></div>
+  <div class="tb"><b>${esc(c?c.name:"Cliente")}</b><span>${esc(sumLines(r))}</span><small>${fd(r.start)} → ${fd(r.end)}</small>${c&&c.phone?`<small>${esc(c.phone)}</small>`:""}</div></div>`};
 let hd=0;
 function rHome(){
   const t0=ymd(new Date()),t1=ymd(new Date(Date.now()+864e5)),nw=new Date();
   const dayK=n=>ymd(new Date(Date.now()+n*864e5)),dayL=n=>n===0?"Oggi":n===1?"Domani":fd(dayK(n)+"T12:00").replace(/ (\w+)$/,"");
   const okAll=S.rents.filter(r=>r.st==="ok"&&!r.ret);
-  const cnt=n=>okAll.filter(r=>r.start.slice(0,10)===dayK(n)||r.end.slice(0,10)===dayK(n)).length;
+  const cnt=n=>okAll.filter(r=>r.start.slice(0,10)<=dayK(n)&&r.end.slice(0,10)>=dayK(n)).length;
   const dk=dayK(hd),lab=hd===0?"oggi":hd===1?"domani":fd(dk+"T12:00");
   const ok=S.rents.filter(r=>r.st==="ok"&&!r.ret);
   const cons0=ok.filter(r=>r.start.slice(0,10)===t0),rien0=ok.filter(r=>r.end.slice(0,10)===t0);
   const both=ok.filter(r=>r.start.slice(0,10)===dk&&r.end.slice(0,10)===dk).sort((a,b)=>P(a.start)-P(b.start));
+  const mid=ok.filter(r=>r.start.slice(0,10)<dk&&r.end.slice(0,10)>dk).sort((a,b)=>P(a.end)-P(b.end));
   const cons=ok.filter(r=>r.start.slice(0,10)===dk&&!both.includes(r)).sort((a,b)=>P(a.start)-P(b.start));
   const rien=ok.filter(r=>r.end.slice(0,10)===dk&&!both.includes(r)).sort((a,b)=>P(a.end)-P(b.end));
   const late=ok.filter(r=>P(r.end)<nw&&r.end.slice(0,10)<t0).sort((a,b)=>P(a.end)-P(b.end));
@@ -126,8 +130,9 @@ function rHome(){
   ${late.length?`<h3 class="hr">⚠ In ritardo</h3><div class="lst2">${late.map(r=>rowT(r,"late")).join("")}</div>`:""}
   ${cons.length?`<h3 class="hr">Da consegnare ${lab}</h3><div class="lst2">${cons.map(r=>rowT(r,"del")).join("")}</div>`:""}
   ${both.length?`<h3 class="hr">Consegna e rientro ${lab}</h3><div class="lst2">${both.map(rowBoth).join("")}</div>`:""}
+  ${mid.length?`<h3 class="hr">In corso ${lab} <span class="bd">${mid.length}</span></h3><div class="lst2">${mid.map(rowMid).join("")}</div>`:""}
   ${rien.length?`<h3 class="hr">Rientri ${lab}</h3><div class="lst2">${rien.map(r=>rowT(r,"ret")).join("")}</div>`:""}
-  ${cons.length+both.length+rien.length?"":`<p class="em">Nessuna consegna o rientro ${lab}.</p>`}`}
+  ${cons.length+both.length+rien.length+mid.length?"":`<p class="em">Nessun movimento ${lab}.</p>`}`}
 
 const gid=r=>r.grp||r.id;
 const grpOf=r=>S.rents.filter(x=>x.st==="req"&&gid(x)===gid(r));
