@@ -25,7 +25,7 @@ const endOf=r=>r.ret||r.end;
 const stOf=r=>{if(r.st==="req"||r.st==="rej"||r.st==="canc")return r.st;if(r.ret)return"done";if(P(r.start)>new Date())return"book";return P(r.end)<new Date()?"late":"out"};
 const paid=r=>(r.pays||[]).reduce((a,p)=>a+(+p.a||0),0);
 const due=r=>Math.max(0,(+r.price||0)-paid(r));
-function used(itemId,s,e,skip){let n=0;for(const r of S.rents){if(r.st!=="ok"||r.id===skip)continue;if(P(r.start)<P(e)&&P(endOf(r))>P(s))for(const l of r.lines)if(l.item===itemId)n+=l.q}return n}
+function used(itemId,s,e,skip){let n=0;for(const r of S.rents){if(r.st!=="ok"||r.id===skip)continue;const en=r.ret?r.ret:(P(r.end)<new Date()?nowS():r.end);if(P(r.start)<P(e)&&P(en)>P(s))for(const l of r.lines)if(l.item===itemId)n+=l.q}return n}
 const free=(it,s,e,skip)=>Math.max(0,it.qty-(+it.shop||0)-used(it.id,s,e,skip));
 const TIERS=[1,2,3,4,5,6,7,14,30];
 function norm(it){const R=it.rates=it.rates||{};if(!R.tar){R.tar={};const d=+R.d||0,w=+R.w||0;for(let n=1;n<=7;n++)R.tar[n]=d?(n===7&&w?w:d*n):"";R.tar[14]=+R.f||"";R.tar[30]=+R.m||""}return it}
