@@ -114,16 +114,17 @@ function menu(){const C=window.__cloud,u=C&&C.user();
   $("#m-f").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.mov)throw 0;if(confirm("Sostituisco tutti i dati con quelli del backup?")){S=j;save();closeSheet();render()}}catch(x){toast("File non valido")}}}
 window.__rc={get:()=>S,apply:(o,u)=>{if(o&&o.mov){S=o;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(LU,String(u))}catch(e){}render()}},ui:()=>{if(menuOpen)menu()}};
 
+document.addEventListener("click",e=>{if(window.__blk&&Date.now()<window.__blk){e.stopPropagation();e.preventDefault()}},true);
 (()=>{const sh=document.getElementById("sh");let y0=0,dy=0,on=false;
   sh.addEventListener("touchstart",e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;dy=0;on=false;sh.style.transition="none"},{passive:true});
   sh.addEventListener("touchmove",e=>{const d=e.touches[0].clientY-y0;if(!on){if(d>8&&sh.scrollTop<=0)on=true;else return}dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";if(e.cancelable)e.preventDefault()},{passive:false});
-  const end=()=>{sh.style.transition="transform .2s";if(on&&dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();sh.style.transition="";sh.style.transform=""},180)}else{sh.style.transform="";setTimeout(()=>sh.style.transition="",220)}on=false;dy=0};
+  const end=()=>{sh.style.transition="transform .2s";if(on)window.__blk=Date.now()+600;if(on&&dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();sh.style.transition="";sh.style.transform=""},180)}else{sh.style.transform="";setTimeout(()=>sh.style.transition="",220)}on=false;dy=0};
   sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
 document.addEventListener("click",e=>{const t=e.target;
   const mm=t.closest("[data-m]");if(mm){M.setMonth(M.getMonth()+ +mm.dataset.m);render();return}
   const f=t.closest("[data-f]");if(f){flt=f.dataset.f;render();return}
   const ed=t.closest("[data-e]");if(ed){form(ed.dataset.e);return}
-  const nv=t.closest("nav button");if(nv){tab=nv.dataset.t;render();window.scrollTo(0,0);return}
+  const nv=t.closest("nav button[data-t]");if(nv){tab=nv.dataset.t;render();window.scrollTo(0,0);return}
   if(t.id==="ov")closeSheet()});
 $("#fab").onclick=()=>form(null);$("#gear").onclick=menu;
 if(location.search.includes("demo")&&!S.mov.length){const T=new Date(),mk=(dd,t,a,c,n)=>{const d=new Date(T.getFullYear(),T.getMonth(),dd);return{id:uid(),t,a,c,n,d:ymd(d)}};const pm=(mo,dd,t,a,c)=>({id:uid(),t,a,c,n:"",d:ymd(new Date(T.getFullYear(),mo,dd))});S.mov=[...[[0,520,310],[1,610,330],[2,780,360],[3,1150,420],[4,1480,480],[5,1720,520],[6,2100,610],[7,2250,590],[8,1380,450],[9,720,380],[10,540,340]].filter(x=>x[0]<T.getMonth()).flatMap(x=>[pm(x[0],10,"in",x[1],"Noleggi"),pm(x[0],12,"out",x[2],"Ricambi"),pm(x[0],20,"out",120,"Bollette")]),mk(1,"out",650,"Affitto","Dicembre"),mk(2,"in",180,"Noleggi","3 city bike"),mk(3,"out",84.5,"Ricambi","Camere e catene"),mk(5,"in",95,"Riparazioni",""),mk(8,"in",240,"Noleggi","Gruppo 4 e-bike"),mk(9,"out",120,"Assicurazione",""),mk(10,"in",60,"Vendite","Casco"),mk(11,"in",150,"Noleggi",""),mk(11,"out",58,"Bollette","Luce")]}
