@@ -66,7 +66,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeou
 const trk=i=>i.min!==""&&i.min!=null;
 const low=i=>trk(i)&&(+i.qty||0)<=Math.max(+i.min||0,1);
 const isTyre=c=>/coperton|camer|pneumatic|gomm/i.test(String(c||""));
-const urg=i=>(+i.min||0)>0?(+i.qty||0)/(+i.min):Infinity;
+const urg=i=>(low(i)?0:(+i.qty||0)<=0?1e6:2e6)+(+i.qty||0)/Math.max(+i.min||0,1);
 const byUrg=(a,b)=>urg(a)-urg(b)||a.name.localeCompare(b.name);
 const cats=()=>[...new Set(S.items.map(i=>(i.cat||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 const toBuy=i=>i.buy>0?+i.buy:Math.max(1,2*(+i.min||0)-(+i.qty||0));
