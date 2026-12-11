@@ -95,9 +95,10 @@ function rAvail(){
 `;
   $("#av-s").onchange=e=>{av.s=e.target.value;if(av.e<=av.s){const d=P(av.s);d.setHours(d.getHours()+9);av.e=dtl(d)}av.sel={};rAvail()};
   $("#av-e").onchange=e=>{av.e=e.target.value;av.sel={};rAvail()}}
+const fs=x=>{const d=P(x);return DOW[d.getDay()]+" "+d.getDate()+" "+ft(x)};
 const rowT=(r,kind)=>{const c=cust(r.cust),d=due(r),isDel=kind==="del",t=isDel?r.start:r.end,over=kind==="late";
   return `<div class="tk ${over?"late":""} ${isDel&&r.del?"dn":""}" data-a="open" data-r="${r.id}"><div class="tm"><b>${ft(t)}</b>${over?`<small>${fd(t)}</small>`:""}</div>
-  <div class="tb"><b>${esc(c?c.name:"Cliente")}</b><span>${esc(sumLines(r))}</span>${d>0?`<small class="due">da incassare ${eur(d)}</small>`:""}${c&&c.phone?`<small>${esc(c.phone)}</small>`:""}</div>
+  <div class="tb"><b>${esc(c?c.name:"Cliente")}</b><span>${esc(sumLines(r))}</span><small class="per">${fs(r.start)} → ${fs(r.end)}</small>${d>0?`<small class="due">da incassare ${eur(d)}</small>`:""}${c&&c.phone?`<small>${esc(c.phone)}</small>`:""}</div>
   ${isDel?(r.del?'<span class="ok">✓</span>':`<button class="qa" data-a="deliv" data-r="${r.id}">Consegnata</button>`):`<button class="qa" data-a="ret" data-r="${r.id}">Rientrata</button>`}</div>`};
 const rowBoth=r=>{const c=cust(r.cust),d=due(r);
   return `<div class="tk ${r.del?"dn":""}" data-a="open" data-r="${r.id}"><div class="tm"><b>${ft(r.start)}</b><small>→ ${ft(r.end)}</small></div>
