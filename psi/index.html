@@ -133,20 +133,22 @@ function pzSheet(id){const p=pzOf(id);if(!p)return;const A=S.ap.filter(a=>a.pid=
   <div class="cb"><small>Sedute totali</small><b>${V.length}</b><small>${dv?"Da incassare: "+eur(dv):"Nessun pagamento in sospeso"}</small></div>
   ${nx.length?`<p class="hint">Prossime: ${nx.map(a=>esc(fds(a.d))+" "+esc(a.h)).join(" · ")}</p>`:""}
   ${p.farm?`<div class="cb"><small>💊 Farmaci</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.farm)}</b></div>`:""}
+  ${p.fam?`<div class="cb"><small>👪 Storia familiare</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.fam)}</b></div>`:""}
   ${p.note?`<div class="cb"><small>Note</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.note)}</b></div>`:""}
   ${p.t?`<a class="cta wa" href="${waLink(p,"Buongiorno "+first(p.n)+","+sig())}" target="_blank" rel="noopener">Scrivi su WhatsApp</a>`:""}
   <button class="cta" id="p-n">Nuovo appuntamento</button><button class="ghost" id="p-e">Modifica paziente</button><button class="ghost" id="p-c">Chiudi</button>`);
   $("#p-c").onclick=closeSheet;$("#p-n").onclick=()=>form("_new",id);$("#p-e").onclick=()=>pzForm(id)}
-function pzForm(id){const n=!id,p=n?{n:"",t:"",r:"",note:"",farm:""}:pzOf(id);
+function pzForm(id){const n=!id,p=n?{n:"",t:"",r:"",note:"",farm:"",fam:""}:pzOf(id);
   sheet(`<h2>${n?"Nuovo paziente":"Modifica paziente"}</h2>
   <label class="f"><span>Nome e cognome</span><input id="z-n" value="${esc(p.n)}" autocomplete="off"></label>
   <label class="f"><span>Telefono (per WhatsApp)</span><input id="z-t" type="tel" inputmode="tel" value="${esc(p.t)}" placeholder="es. 333 1234567"></label>
   <label class="f"><span>Tariffa a seduta € (facoltativa)</span><input id="z-r" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(p.r)}"></label>
   <label class="f"><span>Farmaci (facoltativo)</span><textarea id="z-f" rows="4" placeholder="es. nome, dose, da quando">${esc(p.farm)}</textarea></label>
+  <label class="f"><span>Storia familiare (facoltativa)</span><textarea id="z-h" rows="6">${esc(p.fam)}</textarea></label>
   <label class="f"><span>Note (facoltative)</span><textarea id="z-o" rows="8">${esc(p.note)}</textarea></label>
   <button class="cta" id="z-s">${n?"Aggiungi":"Salva"}</button>${n?"":'<button class="ghost bad" id="z-d">Elimina paziente</button>'}<button class="ghost" id="z-c">Annulla</button>`);
   $("#z-c").onclick=closeSheet;if(n)setTimeout(()=>$("#z-n").focus(),50);
-  $("#z-s").onclick=()=>{const nm=$("#z-n").value.trim();if(!nm){toast("Scrivi il nome");return}const o={n:nm,t:$("#z-t").value.trim(),r:Math.max(0,parseFloat($("#z-r").value)||0)||"",note:$("#z-o").value.trim(),farm:$("#z-f").value.trim()};
+  $("#z-s").onclick=()=>{const nm=$("#z-n").value.trim();if(!nm){toast("Scrivi il nome");return}const o={n:nm,t:$("#z-t").value.trim(),r:Math.max(0,parseFloat($("#z-r").value)||0)||"",note:$("#z-o").value.trim(),farm:$("#z-f").value.trim(),fam:$("#z-h").value.trim()};
     if(n)S.pz.push(Object.assign({id:uid()},o));else{Object.assign(p,o);S.ap.forEach(a=>{if(a.pid===id)a.pn=nm})}save();closeSheet();render();toast(n?"Paziente aggiunto":"Salvato")};
   if(!n)$("#z-d").onclick=()=>{if(confirm("Eliminare "+p.n+"? Le sedute future vengono cancellate, quelle passate restano con il nome.")){S.ap=S.ap.filter(a=>!(a.pid===id&&a.d>=today()));S.ap.forEach(a=>{if(a.pid===id){a.pn=p.n;a.pid=null}});S.pz=S.pz.filter(x=>x.id!==id);save();closeSheet();render()}}}
 function form(id,pid){const n=id==="_new",a=n?{pid:pid||"",d:ymd(sel),h:"",u:S.set.dur||50,p:"",note:""}:S.ap.find(x=>x.id===id);if(!a)return;
