@@ -63,7 +63,7 @@ const eur=n=>(Math.round(n*100)/100).toLocaleString("it-IT",{minimumFractionDigi
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2400)}
 // un articolo va riordinato quando la quantità è uguale o sotto il minimo
-const low=i=>(+i.min||0)>0&&(+i.qty||0)<=(+i.min||0);
+const low=i=>(+i.qty||0)<=Math.max(+i.min||0,1);
 const isTyre=c=>/coperton|camer|pneumatic|gomm/i.test(String(c||""));
 const urg=i=>(+i.min||0)>0?(+i.qty||0)/(+i.min):Infinity;
 const byUrg=(a,b)=>urg(a)-urg(b)||a.name.localeCompare(b.name);
