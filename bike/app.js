@@ -188,6 +188,7 @@ function openRent(id){const r=S.rents.find(x=>x.id===id);if(!r)return;if(r.st===
   const act=[];
   if(r.st==="req"){act.push(`<button class="cta" data-a="acc" data-r="${id}">Accetta</button><button class="ghost bad" data-a="rej" data-r="${id}">Rifiuta</button>`)}
   else if(r.st==="ok"&&!r.ret){if(!r.del&&r.start.slice(0,10)>=ymd(new Date()))act.push(`<button class="cta" data-a="deliv" data-r="${id}">Segna consegnata</button>`);act.push(`<button class="cta" data-a="ret" data-r="${id}">Segna rientro</button>`)}
+  if(r.st==="ok")act.push(`<button class="ghost" data-a="sum" data-r="${id}">📄 Invia riepilogo al cliente</button>`);
   if(r.st==="ok"&&r.ret)act.push(`<button class="cta alt" data-a="reopen" data-r="${id}">↩ Riapri: non è ancora rientrata</button>`);
   if(r.st==="ok"&&r.del&&!r.ret)act.push(`<button class="ghost" data-a="undel" data-r="${id}">Annulla la consegna</button>`);
   if(r.st==="ok"&&d>0)act.push(`<button class="cta alt" data-a="pay" data-r="${id}">Incassa ${eur(d)}</button>`);
@@ -240,9 +241,58 @@ function saveRent(){const r=rentForm.cur;r._keep&&r._keep();
   if(pay>0)o.pays=o.pays.concat([{d:nowS(),a:pay,m:"contanti"}]);
   const i=S.rents.findIndex(x=>x.id===o.id);if(i>=0)S.rents[i]=o;else S.rents.push(o);rentForm.active=false;if(rentForm.isNew)setDraft(null);
   save();closeSheet();toast("Noleggio salvato");av.sel={};render()}
+// ---- RIEPILOGO PDF PER IL CLIENTE (nessuna libreria: PDF scritto a mano) ----
+const addr=()=>S.addr||"Via Fabio Filzi 113/r, 55049 Viareggio (LU)",tel=()=>S.tel||"331 728 7588";
+const MSG0="Ciao {nome}! Grazie per aver scelto {biz} 🚲 Ti mando il riepilogo della tua prenotazione. Ricorda: ritiro dalle {ritiro}, riconsegna entro le {rientro} ({tol} minuti di ritardo consentiti, poi si applica un giorno in più). Ti preghiamo di rispettare la puntualità. A presto!";
+const msgOf=c=>(S.msg||MSG0).replace(/\{nome\}/g,c?c.name.split(" ")[0]:"").replace(/\{biz\}/g,S.biz).replace(/\{ritiro\}/g,pickup()).replace(/\{rientro\}/g,retBy()).replace(/\{tol\}/g,tol());
+function mkPdf(o){
+  const cv=document.createElement("canvas").getContext("2d"),W=(s,z,b)=>{cv.font=(b?"bold ":"")+z+"px Helvetica, Arial, sans-serif";return cv.measureText(s).width};
+  const enc=s=>String(s).replace(/€/g,"\x80").replace(/→/g,"->").replace(/•/g,"\x95").replace(/[^\x00-\xff]/g,"?").replace(/[\\()]/g,m=>"\\"+m);
+  const col=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(" ");
+  const c=[],Y=y=>(842-y).toFixed(1);
+  const rect=(x,y,w,h,k)=>c.push(col(k)+" rg "+x+" "+Y(y+h)+" "+w+" "+h+" re f");
+  const line=(x1,y1,x2,y2,k,w)=>c.push((w||.5)+" w "+col(k)+" RG "+x1+" "+Y(y1)+" m "+x2+" "+Y(y2)+" l S");
+  const txt=(s,x,y,z,b,k,al)=>{const w=W(s,z,b);const xx=al==="r"?x-w:al==="c"?x-w/2:x;c.push("BT /"+(b?"F2":"F1")+" "+z+" Tf "+col(k||"#17181A")+" rg "+xx.toFixed(1)+" "+Y(y)+" Td ("+enc(s)+") Tj ET")};
+  const wrap=(s,z,w,b)=>{const out=[];let cur="";s.split(" ").forEach(t=>{const n=cur?cur+" "+t:t;if(W(n,z,b)>w&&cur){out.push(cur);cur=t}else cur=n});if(cur)out.push(cur);return out};
+  const D="#17181A",Yw="#FFC800",G="#777777";
+  rect(0,0,595,120,D);rect(0,120,595,6,Yw);
+  txt(o.biz.toUpperCase(),45,46,10,1,Yw);txt("RIEPILOGO PRENOTAZIONE",45,80,26,1,"#FFFFFF");txt("Grazie per aver scelto noi! Ecco i dettagli del tuo noleggio.",45,102,11,0,"#BBBBBB");
+  const bw=(505-28)/3;[["CLIENTE",o.name],["PRENOTAZIONE N°",o.ref],["EMESSA IL",o.date]].forEach((m,i)=>{const x=45+i*(bw+14);rect(x,148,bw,52,"#F4F4F2");txt(m[0],x+12,167,8,0,G);let v=m[1],z=13;while(W(v,z,1)>bw-24&&z>8)z--;txt(v,x+12,187,z,1)});
+  rect(45,226,4,14,Yw);txt("IL TUO NOLEGGIO",57,237,10,1);
+  const cx=[45,262,300,550];txt("ARTICOLO",cx[0],262,8,0,G);txt("Q.TÀ",cx[1],262,8,0,G);txt("PERIODO",cx[2],262,8,0,G);txt("IMPORTO",cx[3],262,8,0,G,"r");line(45,268,550,268,D,1);
+  let y=268;o.rows.forEach(r=>{const h=42;txt(r.name,cx[0],y+20,12,1);txt(r.days+(r.days===1?" giorno":" giorni"),cx[0],y+34,9,0,G);txt(String(r.q),cx[1],y+20,12,0);
+    txt("Ritiro "+r.ps,cx[2],y+18,10,0);txt("Rientro "+r.pe,cx[2],y+31,10,0);txt(r.price,cx[3],y+20,12,1,D,"r");y+=h;line(45,y,550,y,"#DDDDDD",.5)});
+  y+=14;const tb=[];if(o.paid>0){tb.push(["Totale noleggio",o.totalS],["Già versato","- "+o.paidS])}
+  tb.forEach(t=>{txt(t[0],370,y+10,11,0);txt(t[1],550,y+10,11,0,D,"r");y+=18});
+  line(370,y+2,550,y+2,D,1);txt("Da pagare al ritiro",370,y+22,11,1);txt(o.dueS,550,y+24,17,1,D,"r");y+=48;
+  const items=["Ritiro a partire dalle "+o.pk+".","Riconsegna entro le "+o.rb+" dell'ultimo giorno di noleggio.","Ti preghiamo di rispettare l'orario di riconsegna: sono consentiti "+o.tol+" minuti di ritardo (fino alle "+o.co+"), dopodiché verrà applicato un giorno in più di noleggio."];
+  const ls=items.map(s=>wrap(s,11,455));const bh=20+22+ls.reduce((a,l)=>a+l.length*15+4,0);
+  rect(45,y,505,bh,"#FFF8D6");rect(45,y,5,bh,Yw);txt("ORARI DA RICORDARE",64,y+22,10,1);let yy=y+42;
+  ls.forEach(l=>{l.forEach((s,i)=>{if(!i)txt("•",64,yy,11,1,"#B38F00");txt(s,78,yy,11,0);yy+=15});yy+=4});y+=bh+12;
+  const lk=wrap("In caso di smarrimento del lucchetto o della chiave il cliente è tenuto a risarcirne il costo: lucchetto robusto 15 €, lucchetto standard 5 €.",11,455),lh=18+22+lk.length*15;
+  rect(45,y,505,lh,"#F4F4F2");rect(45,y,5,lh,D);txt("LUCCHETTI",64,y+22,10,1);lk.forEach((s,i)=>txt(s,64,y+42+i*15,11,0));y+=lh+16;
+  txt("Ti preghiamo di rispettare la puntualità.",45,y+4,11,1);wrap("Se hai un imprevisto, scrivici su WhatsApp: troveremo insieme una soluzione.",11,505).forEach((s,i)=>txt(s,45,y+20+i*15,11,0));y+=46;
+  wrap("Porta con te un documento d'identità. Il pagamento avviene al momento del ritiro.",9.5,505).forEach((s,i)=>txt(s,45,y+i*13,9.5,0,"#555555"));
+  rect(0,762,595,80,D);rect(0,762,595,4,Yw);txt(o.biz,45,794,12,1,Yw);wrap(o.addr,10,300).forEach((s,i)=>txt(s,45,811+i*13,10,0,"#DDDDDD"));
+  txt("WhatsApp",550,794,10,0,"#DDDDDD","r");txt(o.tel,550,811,12,1,Yw,"r");
+  const cs=c.join("\n"),objs=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>>>","<</Length "+cs.length+">>\nstream\n"+cs+"\nendstream","<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>"];
+  let out="%PDF-1.4\n",off=[];objs.forEach((s,i)=>{off.push(out.length);out+=(i+1)+" 0 obj\n"+s+"\nendobj\n"});const xr=out.length;
+  out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+off.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+(objs.length+1)+"/Root 1 0 R>>\nstartxref\n"+xr+"\n%%EOF";
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
+const fdd=s=>{const d=P(s);return DOW[d.getDay()]+" "+pad(d.getDate())+"/"+pad(d.getMonth()+1)+" · "+ft(s)};
+function sumData(id){const r0=S.rents.find(x=>x.id===id);if(!r0)return null;const rs=S.rents.filter(x=>gid(x)===gid(r0)&&x.st==="ok");const L=rs.length?rs:[r0];const c=cust(r0.cust);
+  const rows=[];L.forEach(x=>x.lines.forEach(l=>{const it=item(l.item);if(!it)return;rows.push({name:it.name,q:l.q,ps:fdd(x.start),pe:fdd(x.end),days:daysOf(x.start,x.end),price:eur(priceOf(it,x.start,x.end)*l.q)})}));
+  const total=L.reduce((a,x)=>a+(+x.price||calc(x.lines,x.start,x.end)),0),pd=L.reduce((a,x)=>a+paid(x),0);
+  return {c,o:{biz:S.biz,addr:addr(),tel:tel(),name:c?c.name:"Cliente",ref:"BSL-"+String(gid(r0)).replace(/[^a-z0-9]/gi,"").slice(-5).toUpperCase(),date:pad(new Date().getDate())+"/"+pad(new Date().getMonth()+1)+"/"+new Date().getFullYear(),rows,paid:pd,totalS:eur(total),paidS:eur(pd),dueS:eur(Math.max(0,total-pd)),pk:pickup(),rb:retBy(),co:cutoff(),tol:tol()}}}
+async function sendSum(id){const d=sumData(id);if(!d){toast("Noleggio non trovato");return}
+  let u8;try{u8=mkPdf(d.o)}catch(e){console.warn(e);toast("Non riesco a creare il PDF");return}
+  const name="Riepilogo prenotazione"+(d.c?" "+d.c.name.replace(/[^A-Za-zÀ-ÿ ]/g,"").trim():"")+".pdf",file=new File([u8],name,{type:"application/pdf"}),text=msgOf(d.c);
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:"Riepilogo prenotazione"});return}}catch(e){if(e&&e.name==="AbortError")return;console.warn(e)}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  const ph=d.c&&d.c.phone?d.c.phone.replace(/[^0-9]/g,""):"";setTimeout(()=>{window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(text),"_blank")},600);toast("PDF scaricato: allegalo nella chat WhatsApp")}
 function accept(id){const r=S.rents.find(x=>x.id===id),v=verdict(r);
   if(!v.ok&&!confirm("Attenzione: non hai abbastanza "+[...new Set(v.rows.filter(x=>!x.ok).map(x=>x.name))].join(", ")+" nelle date richieste. Accetto lo stesso?"))return;
-  grpOf(r).forEach(x=>{x.st="ok";if(!+x.price)x.price=calc(x.lines,x.start,x.end)});save();closeSheet();toast("Richiesta accettata");render()}
+  grpOf(r).forEach(x=>{x.st="ok";if(!+x.price)x.price=calc(x.lines,x.start,x.end)});save();render();sheet(`<h2>Richiesta accettata ✓</h2><p class="hint">Vuoi mandare subito al cliente il riepilogo della prenotazione in PDF su WhatsApp?</p><button class="cta" data-a="sum" data-r="${id}">📄 Invia riepilogo su WhatsApp</button><button class="ghost" data-a="close">Più tardi</button>`)}
 function payRent(id){const r=S.rents.find(x=>x.id===id),d=due(r);const v=prompt("Quanto incassi? (€)",String(d));if(v===null)return;const a=parseFloat(String(v).replace(",","."));if(!(a>0))return;
   r.pays=(r.pays||[]).concat([{d:nowS(),a,m:"contanti"}]);save();toast("Incasso registrato");openRent(id);render()}
 function retRent(id){const r=S.rents.find(x=>x.id===id);r.ret=nowS();
@@ -322,6 +372,9 @@ function rMoney(){
   <section class="card"><div class="rh"><b>Cosa rende di più</b></div>${top.map(([n,v])=>`<div class="hb"><span>${esc(n)}</span><div><i style="width:${100*v/topMax}%"></i></div><b>${eur(v)}</b></div>`).join("")||'<p class="em">Nessun dato nel periodo.</p>'}</section>`}
 // ---- IMPOSTAZIONI ----
 function settings(){sheet(`<h2>Impostazioni</h2><label class="f"><span>Nome del noleggio</span><input id="s-b" value="${esc(S.biz)}"></label>
+  <label class="f"><span>Indirizzo (nel riepilogo PDF)</span><input id="s-ad" value="${esc(addr())}"></label>
+  <label class="f"><span>Telefono WhatsApp (nel riepilogo PDF)</span><input id="s-tel" type="tel" value="${esc(tel())}"></label>
+  <label class="f"><span>Messaggio che accompagna il PDF · usa {nome} {ritiro} {rientro} {tol}</span><textarea id="s-ms" rows="5">${esc(S.msg||MSG0)}</textarea></label>
   <label class="f"><span>Ritiro dalle (non prima)</span><input id="s-pk" type="time" value="${pickup()}"></label>
   <label class="f"><span>Riconsegna entro le (del giorno dopo)</span><input id="s-co" type="time" value="${retBy()}"></label>
   <label class="f"><span>Ritardo consentito (minuti) · oltre conta un giorno in più</span><input id="s-tl" type="number" inputmode="numeric" min="0" max="180" step="5" value="${tol()}"></label>
@@ -377,6 +430,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,d=t.dataset;
   if(a==="open"){if(e.target.closest("[data-a=acc],[data-a=rej],[data-a=ret],[data-a=deliv]"))return;openRent(d.r);return}
   if(a==="acc"){e.stopPropagation();accept(d.r);return}
+  if(a==="sum"){sendSum(d.r);return}
   if(a==="rej"){e.stopPropagation();if(confirm("Rifiutare la richiesta?")){grpOf(S.rents.find(x=>x.id===d.r)).forEach(x=>x.st="rej");save();closeSheet();toast("Richiesta rifiutata");render()}return}
   if(a==="q")return quick(d.v);
   if(a==="avp"){const it=item(d.i),f=free(it,av.s,av.e);av.sel[d.i]=Math.min(f,(av.sel[d.i]||0)+1);return rAvail()}
@@ -422,7 +476,7 @@ document.addEventListener("click",e=>{
   if(a==="aping"){toast("Invio la prova… attendi fino a 1 minuto");window.__cloud.testPush().then(r=>toast(r.ok?"Inviata! Controlla il telefono":"Non consegnata: "+(r.code||"errore")+". Premi Rigenera notifiche.")).catch(x=>toast(x.message));return}
   if(a==="acopy"){const l=window.__cloud.link();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast("Link copiato")).catch(()=>{$("#a-l").select();toast("Tieni premuto e copia")});return}
   if(a==="awa"){const l=window.__cloud.link();window.open("https://wa.me/?text="+encodeURIComponent("Ciao! Per richiedere il noleggio compila questo modulo: "+l),"_blank");return}
-  if(a==="sbiz"){S.biz=$("#s-b").value.trim()||"Noleggio Bici";S.retBy=$("#s-co").value||"08:30";S.tol=Math.max(0,Math.min(180,parseInt($("#s-tl").value)||0));S.pickup=$("#s-pk").value||"09:00";save();closeSheet();return render()}
+  if(a==="sbiz"){S.biz=$("#s-b").value.trim()||"Noleggio Bici";S.addr=$("#s-ad").value.trim();S.tel=$("#s-tel").value.trim();S.msg=$("#s-ms").value.trim()===MSG0?"":$("#s-ms").value.trim();S.retBy=$("#s-co").value||"08:30";S.tol=Math.max(0,Math.min(180,parseInt($("#s-tl").value)||0));S.pickup=$("#s-pk").value||"09:00";save();closeSheet();return render()}
   if(a==="sexp"){const b=new Blob([JSON.stringify(S)],{type:"application/json"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="backup-noleggio-"+ymd(new Date())+".json";l.click();return}
   if(a==="sdemo"){if(!S.items.length||confirm("Sostituisco i dati attuali con quelli di esempio?")){demo();closeSheet();render()}return}
   if(a==="sreset"){if(confirm("Cancellare TUTTI i dati?")&&confirm("Sicuro? Non si può annullare.")){S={biz:S.biz,items:[],custs:[],rents:[]};save();closeSheet();render()}return}
