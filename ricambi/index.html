@@ -37,7 +37,7 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;f
 .cta,.ghost{display:block;width:100%;border-radius:10px;padding:13px;font:700 14px var(--fs);text-transform:uppercase;letter-spacing:1px;margin-top:8px}.cta{background:var(--ac);color:#111;border:0}.ghost{background:none;color:var(--ink);border:1px solid var(--ln)}.ghost.bad{color:var(--bad);border-color:var(--bad)}
 .hint{color:var(--mut);font-size:13px;margin-bottom:8px}
 .buy{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;border-left:4px solid var(--or)}.buy.z{border-left-color:var(--bad)}
-.buy .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.buy b{font-size:16px}.buy .pr{font:700 16px var(--fs);white-space:nowrap}
+.buy .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.buy .sg{display:block;font-size:11px;color:var(--mut);margin-top:2px;opacity:.85}.buy b{font-size:16px}.buy .pr{font:700 16px var(--fs);white-space:nowrap}
 .buy small{color:var(--mut);display:block;margin:2px 0 8px;font-size:12.5px}
 .buy .act{display:flex;gap:8px;align-items:center}.buy .act .stp{flex:1}.buy .ok{margin:0;padding:10px;width:100%}
 .ed{margin-top:6px;background:none;border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:5px 12px;font:700 12px var(--fs);text-transform:uppercase;letter-spacing:1px}.pz{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.pz span{background:var(--card2);border-radius:8px;padding:4px 9px;font-size:12.5px;color:var(--mut)}.pz b{display:inline;color:var(--ink);font-size:13px;white-space:nowrap}.cn{font-weight:400;color:var(--mut);letter-spacing:0;text-transform:none;margin-left:6px;font-size:12px}.cn em{color:var(--or);font-style:normal}
@@ -70,6 +70,7 @@ const isTyre=c=>/coperton|camer|pneumatic|gomm/i.test(String(c||""));
 const urg=i=>(low(i)?0:(+i.qty||0)<=0?1e6:2e6)+(+i.qty||0)/Math.max(+i.min||0,1);
 const byUrg=(a,b)=>urg(a)-urg(b)||a.name.localeCompare(b.name);
 const cats=()=>[...new Set(S.items.map(i=>(i.cat||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+const sug=i=>{const h=(i.h||[]).filter(x=>x&&x.t&&x.q>0);if(h.length<3)return"";const q=Math.max(1,Math.round(h.reduce((a,x)=>a+x.q,0)/h.length)),d=(h[h.length-1].t-h[0].t)/864e5/(h.length-1);let f;if(d<10)f="ogni ~"+Math.max(1,Math.round(d))+" giorni";else if(d<60){const w=Math.round(d/7);f="ogni ~"+w+(w===1?" settimana":" settimane")}else{const m=Math.round(d/30);f="ogni ~"+m+" mesi"}return`Consigliati: ${q} · ordini ${f}`};
 const toBuy=i=>i.buy>0?+i.buy:Math.max(1,2*(+i.min||0)-(+i.qty||0));
 const lows=()=>S.items.filter(low).sort((a,b)=>(a.qty-a.min)-(b.qty-b.min)||a.name.localeCompare(b.name));
 function render(){
@@ -94,7 +95,7 @@ function rMag(L,val){
   const qi=$("#q");qi.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;rMag(L,val);const n=$("#q");n.focus();n.setSelectionRange(p,p)}}
 function rBuy(L){
     $("#main").innerHTML=L.length?`<p class="hint">Qui finiscono da soli gli articoli arrivati alla quantità minima. Quando la merce arriva, tocca “Arrivata”.</p>
-  ${L.map(i=>`<div class="buy ${(+i.qty||0)<=0?"z":""}"><div class="top"><b>${esc(i.name)}</b>${i.code?`<span class="cd">Cod. ${esc(i.code)}</span>`:""}</div><small>In magazzino ${+i.qty||0} · minimo ${+i.min||0}</small>
+  ${L.map(i=>`<div class="buy ${(+i.qty||0)<=0?"z":""}"><div class="top"><b>${esc(i.name)}</b>${i.code?`<span class="cd">Cod. ${esc(i.code)}</span>`:""}</div><small>In magazzino ${+i.qty||0} · minimo ${+i.min||0}</small>${sug(i)?`<small class="sg">${sug(i)}</small>`:""}
   <div class="act"><div class="stp"><button data-b="-1" data-id="${i.id}">−</button><span>${toBuy(i)}</span><button data-b="1" data-id="${i.id}">+</button></div><div class="ab"><button class="cta ok" data-arr="${i.id}">Arrivata</button></div></div></div>`).join("")}
   <p class="hint" style="text-align:center;margin-top:12px">${L.length} ${L.length===1?"articolo":"articoli"} da riordinare</p>
   <button class="cta" id="wa">Invia lista su WhatsApp</button><button class="ghost" id="cp">Copia la lista</button>`
@@ -178,7 +179,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const pb=t.closest(".stp")?null:t.closest("[data-pr]");if(pb){e.stopPropagation();const k=pb.dataset.pr;shown.has(k)?shown.delete(k):shown.add(k);render();return}
   const st=t.closest("[data-d]");if(st){e.stopPropagation();const i=S.items.find(x=>x.id===st.dataset.id);if(i){i.qty=Math.max(0,(+i.qty||0)+ +st.dataset.d);save();render()}return}
   const bb=t.closest("[data-b]");if(bb){const i=S.items.find(x=>x.id===bb.dataset.id);if(i){i.buy=Math.max(1,toBuy(i)+ +bb.dataset.b);save();render()}return}
-  const ar=t.closest("[data-arr]");if(ar){const i=S.items.find(x=>x.id===ar.dataset.arr);if(i){const n=toBuy(i);i.qty=(+i.qty||0)+n;save();render();toast("+"+n+" in magazzino: "+i.name)}return}
+  const ar=t.closest("[data-arr]");if(ar){const i=S.items.find(x=>x.id===ar.dataset.arr);if(i){const n=toBuy(i);i.qty=(+i.qty||0)+n;(i.h=i.h||[]).push({t:Date.now(),q:n});if(i.h.length>30)i.h=i.h.slice(-30);save();render();toast("+"+n+" in magazzino: "+i.name)}return}
   const f=t.closest("[data-f]");if(f){flt=f.dataset.f;render();return}
   const o=t.closest("[data-open]");if(o){form(o.dataset.open);return}
   const nv=t.closest("nav button");if(nv){tab=nv.dataset.t;render();window.scrollTo(0,0);return}
