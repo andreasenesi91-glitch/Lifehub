@@ -74,7 +74,7 @@ function rAvail(){
   <div class="quick"><button data-a="q" data-v="oggi">Oggi</button><button data-a="q" data-v="dom">Domani</button><button data-a="q" data-v="we">Weekend</button><button data-a="q" data-v="d1">+1 giorno</button></div>
   ${bad?'<p class="err">La data di fine deve essere dopo l\'inizio.</p>':`<div class="res"><div class="big"><b>${tf}</b><span>bici libere<br>su ${tt}</span></div><div class="nd"><b>${daysOf(av.s,av.e)}</b><span>giorn${daysOf(av.s,av.e)===1?"o":"i"} di<br>noleggio</span></div></div>`}
   </section>
-  ${bad?"":`<section class="card"><div class="lst">${bikes.map(row).join("")||'<p class="em">Nessuna bici in inventario. Vai su Inventario per aggiungerle.</p>'}</div>
+  ${bad?"":`<section class="card">${[["bike","Bici"],["acc","Accessori"]].map(([k,n])=>{const g=bikes.filter(i=>(k==="bike")===(i.kind==="bike"));return g.length?`<h3 class="sh">${n}</h3><div class="lst">${g.map(row).join("")}</div>`:""}).join("")||'<p class="em">Nessuna bici in inventario. Vai su Inventario per aggiungerle.</p>'}
   ${accs.length?`<h3>Accessori</h3><div class="lst">${accs.map(row).join("")}</div>`:""}
   ${S.rents.some(r=>r.st==="req")?`<p class="note">${reqs.length} richiest${reqs.length===1?"a":"e"} in attesa non conteggiate.</p>`:""}
   ${nsel?`<p class="tot">Totale stimato: <b>${eur(calc(Object.entries(av.sel).filter(x=>x[1]).map(([k,q])=>({item:k,q})),av.s,av.e))}</b></p>`:""}
@@ -169,11 +169,13 @@ function rentForm(r0){
   const draw=()=>{
     const bikes=S.items;const q=id=>(r.lines.find(l=>l.item===id)||{q:0}).q;
     const auto=calc(r.lines,r.start,r.end);
+    const rw=i=>{const f=free(i,r.start,r.end,r.id),n=q(i.id);return `<div class="av ${f?"":"zero"}"><div class="an"><b>${esc(i.name)}</b><small>${f} libere${priceOf(i,r.start,r.end)?" · "+eur(priceOf(i,r.start,r.end))+" cad.":""}</small></div><div class="step"><button data-a="rm" data-i="${i.id}" ${n?"":"disabled"}>−</button><span>${n}</span><button data-a="rp" data-i="${i.id}">＋</button></div></div>`};
+    const secs=(L,f)=>[["bike","Bici"],["acc","Accessori"]].map(([k,n])=>{const g=L.filter(i=>(k==="bike")===(i.kind==="bike"));return g.length?`<h3 class="sh">${n}</h3><div class="lst">${g.map(f).join("")}</div>`:""}).join("")||'<p class="em">Aggiungi prima qualcosa in Inventario.</p>';
     const html=`<h2>${isNew?"Nuovo noleggio":"Modifica noleggio"}</h2>
     <label class="f"><span>Cliente</span><select id="r-c"><option value="">— scegli —</option>${S.custs.sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${c.id===r.cust?"selected":""}>${esc(c.name)}</option>`).join("")}<option value="_new" ${r.cust==="_new"?"selected":""}>＋ Nuovo cliente…</option></select></label>
     <div id="r-nc" ${r.cust==="_new"?"":"hidden"}><label class="f"><span>Nome</span><input id="r-nn" value="${esc(r.nn||"")}"></label><label class="f"><span>Telefono</span><input id="r-np" type="tel" value="${esc(r.np||"")}"></label></div>
     <div class="dates"><label><span>Dal</span><input type="datetime-local" id="r-s" value="${r.start}"></label><label><span>Al</span><input type="datetime-local" id="r-e" value="${r.end}"></label></div>
-    <div class="lst">${bikes.map(i=>{const f=free(i,r.start,r.end,r.id),n=q(i.id);return `<div class="av ${f?"":"zero"}"><div class="an"><b>${esc(i.name)}</b><small>${f} libere${priceOf(i,r.start,r.end)?" · "+eur(priceOf(i,r.start,r.end))+" cad.":""}</small></div><div class="step"><button data-a="rm" data-i="${i.id}" ${n?"":"disabled"}>−</button><span>${n}</span><button data-a="rp" data-i="${i.id}">＋</button></div></div>`}).join("")||'<p class="em">Aggiungi prima qualcosa in Inventario.</p>'}</div>
+    ${secs(bikes,rw)}
     <label class="f"><span>Prezzo totale € <small>(calcolato: ${eur(auto)} · ${daysOf(r.start,r.end)} giorn${daysOf(r.start,r.end)===1?"o":"i"})</small></span><input id="r-p" type="number" inputmode="decimal" step="0.5" value="${r._auto||r.price===""?auto:r.price}"></label>
     <div class="row2"><label class="f"><span>Incassato ora €</span><input id="r-pa" type="number" inputmode="decimal" step="0.5" value=""></label><label class="f"><span>Cauzione €</span><input id="r-d" type="number" inputmode="decimal" step="0.5" value="${r.dep}"></label></div>
     <label class="f"><span>Note</span><input id="r-n" value="${esc(r.notes)}" placeholder="es. consegna in hotel"></label>
