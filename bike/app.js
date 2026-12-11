@@ -334,7 +334,7 @@ function account(){const c=window.__cloud;
    <div class="card2"><b>Modulo per i clienti</b><p class="hint">Invia questo link ai clienti su WhatsApp: compilano date e bici, vedono il prezzo e la richiesta arriva qui.</p>
    <input id="a-l" readonly value="${esc(l)}"><div class="row2"><button class="ghost" data-a="acopy">Copia link</button><button class="cta" data-a="awa">Invia su WhatsApp</button></div>
    <a class="ghost" href="${esc(l)}" target="_blank" rel="noopener">Apri il modulo</a></div>
-   <div class="card2"><b>Notifiche</b><p class="hint">${pu?"Attive su questo telefono.":"Attivale per sapere subito quando arriva una richiesta."}</p><button class="${pu?"ghost":"cta"}" data-a="apush">${pu?"Riattiva notifiche":"Attiva notifiche"}</button><button class="ghost" data-a="aping">Invia notifica di prova</button></div>
+   <div class="card2"><b>Notifiche</b><p class="hint">${pu?"Attive su questo telefono.":"Attivale per sapere subito quando arriva una richiesta."}</p>${pu?`<button class="cta" data-a="aping">Invia notifica di prova</button><button class="ghost" data-a="apush" style="font-size:12px;padding:8px;opacity:.7;margin-top:6px">Rigenera notifiche (solo se non arrivano)</button>`:`<button class="cta" data-a="apush">Attiva notifiche</button>`}</div>
    <button class="ghost bad" data-a="aout">Esci</button><button class="ghost" data-a="close">Chiudi</button>`)}
 // richieste dei clienti (dal modulo online) -> noleggio in attesa
 function addReq(q){if(S.rents.some(r=>r.rid===q.id))return false;
@@ -410,7 +410,7 @@ document.addEventListener("click",e=>{
   if(a==="arst"){const e=$("#a-e").value.trim();if(!e)return toast("Scrivi la tua email");window.__cloud.reset(e).then(()=>toast("Ti ho mandato una email per cambiare password")).catch(x=>toast(x.message));return}
   if(a==="aout"){if(confirm("Esci dall'account? I dati restano sul telefono.")){window.__cloud.logout().then(()=>{closeSheet();render()})}return}
   if(a==="apush"){window.__cloud.enablePush().then(()=>{toast("Notifiche attivate");account()}).catch(x=>toast(x.message||"Non riuscito"));return}
-  if(a==="aping"){toast("Invio la prova… attendi fino a 1 minuto");window.__cloud.testPush().then(r=>toast(r.ok?"Inviata! Controlla il telefono":"Non consegnata: "+(r.code||"errore")+". Premi Riattiva notifiche.")).catch(x=>toast(x.message));return}
+  if(a==="aping"){toast("Invio la prova… attendi fino a 1 minuto");window.__cloud.testPush().then(r=>toast(r.ok?"Inviata! Controlla il telefono":"Non consegnata: "+(r.code||"errore")+". Premi Rigenera notifiche.")).catch(x=>toast(x.message));return}
   if(a==="acopy"){const l=window.__cloud.link();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast("Link copiato")).catch(()=>{$("#a-l").select();toast("Tieni premuto e copia")});return}
   if(a==="awa"){const l=window.__cloud.link();window.open("https://wa.me/?text="+encodeURIComponent("Ciao! Per richiedere il noleggio compila questo modulo: "+l),"_blank");return}
   if(a==="sbiz"){S.biz=$("#s-b").value.trim()||"Noleggio Bici";S.cutoff=$("#s-co").value||"09:00";save();closeSheet();return render()}
