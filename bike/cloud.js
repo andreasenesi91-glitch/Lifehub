@@ -21,6 +21,7 @@ let U=null,unsubs=[],lastU=0,timer=null,st="non collegato",ph0=[],sentPub="",sen
 const B=()=>window.__bk;
 const P=()=>"owners/"+U.uid;
 const stat=s=>{st=s};
+async function pubSync(){if(!U||!B())return;try{const pj=JSON.stringify(B().pub());if(pj!==sentPub){await setDoc(doc(fs,"public/"+U.uid),JSON.parse(pj));sentPub=pj}}catch(e){console.warn(e)}}
 async function push(){if(!U||!B())return;const S=B().get(),u=Date.now(),ph=[];
   const cs=S.custs.map(c=>{const o=Object.assign({},c);const has=!!(c.doc||c.hasDoc);if(has)ph.push(c.id);o.hasDoc=has;delete o.doc;return o});
   for(const c of S.custs){if(c.doc){const sig=c.doc.length+":"+c.doc.slice(-40);if(sent[c.id]!==sig){await setDoc(doc(fs,P()+"/docs/"+c.id),{d:c.doc,u});sent[c.id]=sig}}}
@@ -36,8 +37,8 @@ function applyMain(d){try{const o=JSON.parse(d.j);const loc=B().get();const keep
 const done=new Set();
 function listen(){const uid=U.uid;
   unsubs.push(onSnapshot(doc(fs,P()+"/data/main"),s=>{if(s.metadata.hasPendingWrites)return;
-    if(!s.exists()){queue();return}const d=s.data();if(d.u===lastU)return;stat("sincronizzato");
-    if(d.u>getLU()||!B().hasData())applyMain(d);else if(d.u<getLU())queue()},e=>stat("errore: "+(e.code||""))));
+    if(!s.exists()){queue();return}const d=s.data();if(d.u===lastU){pubSync();return}stat("sincronizzato");
+    if(d.u>getLU()||!B().hasData())applyMain(d);else if(d.u<getLU())queue();pubSync()},e=>stat("errore: "+(e.code||""))));
   unsubs.push(onSnapshot(query(collection(fs,"requests"),where("o","==",uid)),async s=>{
     const add=[];s.docChanges().forEach(c=>{if(c.type==="added"&&!done.has(c.doc.id)){done.add(c.doc.id);add.push(c.doc)}});
     if(!add.length)return;let n=0;for(const d of add){if(B().addReq(Object.assign({id:d.id},d.data())))n++}
