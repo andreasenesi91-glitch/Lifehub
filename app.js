@@ -37,7 +37,7 @@ function days(d){const t=new Date();t.setHours(0,0,0,0);return Math.round((new D
 function shift(d,r){const x=new Date(d+"T12:00:00"),dd=x.getDate();if(r==="m"||r==="3m"||r==="6m"){x.setDate(1);x.setMonth(x.getMonth()+(r==="m"?1:r==="3m"?3:6));x.setDate(Math.min(dd,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()))}else if(r==="d")x.setDate(x.getDate()+1);else if(r==="w")x.setDate(x.getDate()+7);else if(r==="2w")x.setDate(x.getDate()+14);else x.setFullYear(x.getFullYear()+1);return x.toISOString().slice(0,10)}
 function nextOcc(d,r){let n=shift(d,r);const t=iso(new Date());for(let i=0;i<800&&n<t;i++)n=shift(n,r);return n}
 const postedNow=new Set();
-function hasCost(x){return x&&x.type==="scad"&&x.amt>0&&x.by&&x.vis!=="me"}
+function hasCost(x){return x&&x.type==="scad"&&x.amt>0&&x.by&&x.vis!=="me"&&x.xn!==true}
 function postExp(x){const k=x.id+"_"+x.date;if(postedNow.has(k))return;postedNow.add(k);
   save("ex",{id:"auto_"+x.id+"_"+x.date,text:x.title,amt:x.amt,by:x.by,mode:x.xm==="full"?"full":"eq",who:x.xm==="full"?x.xw:"",list:x.xl||"main",ts:new Date(x.date+"T12:00:00").getTime(),auto:true})}
 function cleanPost(x){if(hasCost(x)&&x.posted!==x.date){postExp(x);return{...x,posted:x.date}}return x}
@@ -87,12 +87,19 @@ function meta(x){
   if(x.amt>0)p.push("💶 "+eur(x.amt)+(x.by?" · paga "+x.by:""));
   if(x.place)p.push(x.place);
   if(x.note)p.push("con note");
-  if(x.type==="ric")p.push("ogni anno");else if(x.rep)p.push(RL[x.rep]||"si ripete");
+  if(x.type==="ric")p.push("ogni anno");else if(x.rep){p.push(RL[x.rep]||"si ripete");if(x.n>1)p.push("rata "+(x.n-(x.left==null?x.n:x.left)+1)+" di "+x.n)}
   return p.join(" · ")}
 function badge(x){const n=dnum(x);if(n===null)return null;
   const late=x.type==="att"||x.type==="alt"?"In ritardo":x.type==="app"?"Passato":"Scaduta da "+(-n)+" g";
   return h("span","bad"+(n<0?" late":n<=7?" soon":""),n<0?late:n===0?"Oggi":n===1?"Domani":"Tra "+n+" g")}
+function renderRt(){const c=$("#rt");if(!c)return;const R=mem.dl.filter(x=>x.type==="scad"&&x.rep&&x.n>1&&!x.done).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  c.hidden=!R.length;const b=$("#rt-b");b.textContent="";
+  R.forEach(x=>{const left=x.left==null?x.n:x.left,paid=x.n-left,r=h("div","row go"),m=h("div","m");r.onclick=()=>openForm("scad",x);
+    m.append(h("div","t",x.title),h("div","sub","Rata "+(paid+1)+" di "+x.n+" · prossima "+fmtD(x.date)+(x.amt>0?" · "+eur(x.amt)+" a rata · restano "+eur(x.amt*left):"")));
+    const bar=h("div");bar.style.cssText="height:8px;border-radius:6px;background:rgba(128,128,128,.25);margin-top:8px;overflow:hidden";const u=h("div");u.style.cssText="height:100%;border-radius:6px;background:#7cc4a4;width:"+Math.round(paid/x.n*100)+"%";bar.append(u);m.append(bar);
+    r.append(h("span","em","🧾"),m);b.append(r)})}
 function renderDl(){
+  try{renderRt()}catch(e){}
   const box=$("#dl");box.textContent="";
   $("#dl-h").textContent=selDay?"Del "+fmtD(selDay):"Tutto in programma";$("#dl-all").hidden=!selDay;
   const src=selDay?mem.dl.filter(x=>ed(x)===selDay):mem.dl;
@@ -102,7 +109,7 @@ function renderDl(){
   act.forEach(x=>{
     const r=h("div","row go"),m=h("div","m");r.onclick=open(x);
     m.append(h("div","t",x.title),h("div","sub",meta(x)));
-    if(x.type!=="ric")r.append(btn("✓","chk",ev=>{ev.stopPropagation();x=cleanPost(x);x.rep?save("dl",{...x,date:nextOcc(x.date,x.rep),...(x.rot&&x.rot.length>1?{who:x.rot[(x.rot.indexOf(x.who)+1)%x.rot.length]}:{})}):save("dl",{...x,done:true})}));
+    if(x.type!=="ric")r.append(btn("✓","chk",ev=>{ev.stopPropagation();x=cleanPost(x);x.rep&&!(x.n&&(x.left==null?x.n:x.left)<=1)?save("dl",{...x,date:x.n?shift(x.date,x.rep):nextOcc(x.date,x.rep),...(x.n?{left:(x.left==null?x.n:x.left)-1}:{}),...(x.rot&&x.rot.length>1?{who:x.rot[(x.rot.indexOf(x.who)+1)%x.rot.length]}:{})}):save("dl",{...x,done:true})}));
     r.append(h("span","em",emo(x)),m);const b=badge(x);if(b)r.append(b);
     box.append(r)});
   if(fin.length){box.append(h("div","sub","Completate"));fin.forEach(x=>{
@@ -307,7 +314,9 @@ function openForm(k,x){
   vis.parentElement.firstChild.append(h("em","pro","PRO"));
   if(k==="scad"){
     add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Animali","Altro"],g("cat")));
-    add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
+    const rp=add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
+    const nw=add("Quante volte in tutto (vuoto = sempre)",ctl("input","n",{type:"number",inputMode:"numeric",min:2,max:120,placeholder:"es. 4 per una rata di 4 mesi",value:g("n","")}));
+    const syncN=()=>{nw.parentElement.hidden=!rp.value};rp.addEventListener("change",syncN);syncN();
     const ns=names(),pb=g("by",""),cs=add("Costo € (facoltativo)",ctl("input","amt",{type:"text",inputMode:"decimal",placeholder:"es. 120,00",value:g("amt","")?String(g("amt","")).replace(".",","):""}));
     const bw=add("Chi paga",opt(ctl("select","by"),ns.length?ns:[meName||"Io"],pb||(meName&&ns.includes(meName)?meName:"")),"costL"),
       dv=add("Come si divide",ctl("select","xm"),"costL"),dw=add("A carico di",ctl("select","xw"),"costL");
@@ -318,6 +327,8 @@ function openForm(k,x){
     const costOff=()=>vis.value==="me"||!(parseFloat(String(cs.value).replace(",","."))>0),
       syncC=()=>{fillD();f.querySelectorAll(".costL").forEach(l=>{if(l!==dw.parentElement)l.hidden=costOff()});dw.parentElement.hidden=!(dv.value==="full"&&dw.options.length>1)||costOff()};
     cs.addEventListener("input",syncC);bw.addEventListener("change",syncC);dv.addEventListener("change",syncC);vis.addEventListener("change",syncC);
+    const xa=add("Aggiungi alla lista spese in automatico",opt(ctl("select","xa"),[["si","Sì, quando arriva la scadenza"],["no","No, non aggiungere"]],g("xn",false)?"no":"si"),"costL"),
+      xl=add("In quale lista va messa?",opt(ctl("select","xl"),lists().map(l=>[l.id,l.name]),g("xl","")||curL),"costL");
     const hc=h("div","sub","Quando arriva il giorno della scadenza, la spesa va in automatico nella sezione Spese.");hc.style.cssText="font-size:13px;margin:-4px 0 4px";hc.className="sub costL";f.append(hc);
     cs.parentElement.firstChild.append(h("em","pro","PRO"));syncC();
   }
@@ -364,8 +375,9 @@ $("#f-new").onsubmit=e=>{e.preventDefault();
   if(cur==="scad"){o.cat=v("cat");o.rep=v("rep");
     let t=v("amt").trim().replace(/\s/g,"");if(t.includes(",")&&t.includes("."))t=t.replace(/\./g,"");const a=parseFloat(t.replace(",","."));
     if(a>0&&o.vis!=="me"){o.amt=Math.round(a*100)/100;o.by=v("by");o.xm=v("xm")==="full"?"full":"eq";o.xw=o.xm==="full"?v("xw"):"";if(o.xm==="full"&&(!o.xw||o.xw===o.by)){toast("Servono almeno due persone");return}
-      if(!editing||!o.xl)o.xl=curL}
-    else{delete o.amt;delete o.by;delete o.xm;delete o.xw;delete o.xl;delete o.posted}}
+      o.xl=v("xl")||curL;if(v("xa")==="no")o.xn=true;else delete o.xn}
+    else{delete o.amt;delete o.by;delete o.xm;delete o.xw;delete o.xl;delete o.posted;delete o.xn}
+    const nn=parseInt(v("n"));if(o.rep&&nn>=2){if(!editing||o.n!==nn||o.left==null)o.left=nn;o.n=nn}else{delete o.n;delete o.left}}
   if(cur==="app"){o.cat="Appuntamento";o.time=v("time");o.place=v("place").trim();o.rep=v("rep")}
   if(cur==="att"){o.cat="Attività";o.time=v("time");o.who=v("who");o.rep=v("rep");
     if(o.who==="__rot"){const R=[...e.target.querySelectorAll("input[name=rotp]:checked")].map(c=>c.value);if(R.length<2){toast("Scegli almeno due persone per il turno");return}
