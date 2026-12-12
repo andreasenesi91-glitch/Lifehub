@@ -8,12 +8,18 @@ function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=c
 function btn(txt,cls,fn){const b=h("button",cls,txt);b.type="button";b.onclick=fn;return b}
 function lsLoad(k){try{return JSON.parse(localStorage.getItem("cio_"+k))||[]}catch(e){return[]}}
 function lsSave(k){try{localStorage.setItem("cio_"+k,JSON.stringify(mem[k]))}catch(e){}}
-const SRC={dl:[],pdl:[]};
-function pdocs(){return dbh&&meId?dbh.collection("data/users/"+meId+"/lists/deadlines"):null}
+const SRC={dl:[],pdl:[],ppu:[]};
+function pdocs(k){return dbh&&meId?dbh.collection("data/users/"+meId+"/lists/"+(k==="sp"?"purchases":"deadlines")):null}
+function lsSavePu(){try{localStorage.setItem("cio_ppu",JSON.stringify(SRC.ppu))}catch(e){}}
 function mergeDl(){mem.dl=SRC.dl.concat(SRC.pdl)}
 function lsSaveP(){try{localStorage.setItem("cio_pdl",JSON.stringify(SRC.pdl))}catch(e){}}
 async function save(k,o){
   if(!o.id)o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(k==="sp"&&o.l==="a"){
+    const c=pdocs("sp");
+    if(c){try{await c.doc(o.id).set(o)}catch(e){toast("Salvataggio non riuscito")}}
+    else{const i=SRC.ppu.findIndex(x=>x.id===o.id);if(i<0)SRC.ppu.push(o);else SRC.ppu[i]=o;lsSavePu();render()}
+    return}
   if(k==="dl"&&dbh&&o.vis==="me"){
     const c=pdocs();
     if(c){try{await c.doc(o.id).set(o)}catch(e){toast("Salvataggio non riuscito")}}
@@ -23,6 +29,10 @@ async function save(k,o){
   else{const i=mem[k].findIndex(x=>x.id===o.id);if(i<0)mem[k].push(o);else mem[k][i]=o;lsSave(k);render()}
 }
 async function del(k,id){
+  if(k==="sp"&&SRC.ppu.some(x=>x.id===id)){const c=pdocs("sp");
+    if(c){try{await c.doc(id).delete()}catch(e){toast("Eliminazione non riuscita")}}
+    else{SRC.ppu=SRC.ppu.filter(x=>x.id!==id);lsSavePu();render()}
+    return}
   if(k==="dl"&&dbh){
     const it=mem.dl.find(x=>x.id===id);
     if(it&&it.vis==="me"){
@@ -139,11 +149,11 @@ function spRow(x,pre){
   r.append(h("span","chk",x.done?"✓":""),h("div","m t",(pre?scat(x.text).e+" ":"")+x.text),btn("✕","ghost",ev=>{ev.stopPropagation();del("sp",x.id)}));
   return r}
 let spL="s";try{if(localStorage.getItem("cio_spl")==="a")spL="a"}catch(e){}
-const spIn=()=>mem.sp.filter(x=>(x.l==="a")===(spL==="a"));
+const spIn=()=>spL==="a"?SRC.ppu:mem.sp.filter(x=>x.l!=="a");
 function renderSp(){
   const SPL=spIn(),box=$("#sp");box.textContent="";
   document.querySelectorAll("#sp-l button").forEach(b=>b.classList.toggle("on",b.dataset.l===spL));
-  $("#sp-h").textContent=spL==="a"?"Lista degli acquisti":"Da comprare";$("#sp-seg").style.display=spL==="a"?"none":"";
+  $("#sp-h").textContent=spL==="a"?"🔒 Acquisti (solo tu)":"Da comprare";$("#sp-seg").style.display=spL==="a"?"none":"";
   $("#sp-t").placeholder=spL==="a"?"Cosa devi acquistare? (anche più voci con la virgola)":"Aggiungi (anche più voci con la virgola)";
   document.querySelectorAll("#sp-seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===spMode));
   const left=SPL.filter(x=>!x.done).length;
@@ -407,7 +417,7 @@ function renderHome(){
   const a=mem.dl.filter(x=>!x.done),n=dnum;
   $("#n1").textContent=a.filter(x=>n(x)===0).length;
   $("#n2").textContent=a.filter(x=>n(x)>0&&n(x)<=7).length;
-  $("#n3").textContent=mem.sp.filter(x=>!x.done).length;
+  $("#n3").textContent=mem.sp.filter(x=>!x.done&&x.l!=="a").length;
   $("#n4").textContent=a.filter(x=>n(x)!==null&&n(x)<0).length;
   const L=$("#hm-l");L.textContent="";
   const all=a.filter(near).sort(cmp),s=all.slice(0,3);
@@ -588,10 +598,10 @@ $("#st-wipe").onclick=function(){
     wpT=setTimeout(()=>{this.dataset.c="";this.textContent="Cancella i dati salvati su questo dispositivo"},4000);return}
   clearTimeout(wpT);this.dataset.c="";this.textContent="Cancella i dati salvati su questo dispositivo";
   try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&k!=="cio_theme"&&k!=="cio_skin"&&k!=="cio_me").forEach(k=>localStorage.removeItem(k))}catch(e){}
-  if(!dbh){Object.keys(COL).forEach(k=>mem[k]=[]);SRC.dl=[];SRC.pdl=[];render()}
+  if(!dbh){Object.keys(COL).forEach(k=>mem[k]=[]);SRC.dl=[];SRC.pdl=[];SRC.ppu=[];render()}
   toast("Dati del dispositivo cancellati")};
 
-Object.keys(COL).forEach(k=>mem[k]=lsLoad(k));
+Object.keys(COL).forEach(k=>mem[k]=lsLoad(k));try{SRC.ppu=JSON.parse(localStorage.getItem("cio_ppu"))||[]}catch(e){}
 render();
 setExTab("bal");
 $("#mode").textContent="Dati salvati solo su questo dispositivo.";
@@ -614,9 +624,12 @@ $("#date").textContent=new Date().toLocaleDateString("it-IT",{weekday:"long",day
     db.collection("people").onSnapshot(s=>{PPL=s.docs.map(d=>d.data());renderSt()},()=>{});
     if(meId){pdocs().onSnapshot(s=>{SRC.pdl=s.docs.map(d=>({...d.data(),vis:"me"}));mergeDl();render()},()=>{})}
     else{try{SRC.pdl=JSON.parse(localStorage.getItem("cio_pdl"))||[]}catch(e){}}
+    if(meId){pdocs("sp").onSnapshot(s=>{SRC.ppu=s.docs.map(d=>({...d.data(),l:"a"}));render()},()=>{})}
+    else{try{SRC.ppu=JSON.parse(localStorage.getItem("cio_ppu"))||[]}catch(e){}}
     let first=true,firstM=true;
     Object.keys(COL).forEach(k=>db.collection(COL[k]).onSnapshot(s=>{
       if(k==="dl"){SRC.dl=s.docs.map(d=>({...d.data()}));mergeDl()}else mem[k]=s.docs.map(d=>({...d.data()}));
+      if(k==="sp"&&meId)mem.sp.filter(x=>x.l==="a").forEach(x=>{dbh.collection(COL.sp).doc(x.id).delete().then(()=>pdocs("sp").doc(x.id).set(x)).catch(()=>{})});
       if(first){first=false;$("#mode").textContent="Condivisi con il gruppo «"+((window.__app||{}).gname||"")+"»."}
       if(k==="mem"&&firstM){firstM=false;setTimeout(maybeAsk,300)}
       render()},()=>{}));
