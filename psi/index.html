@@ -9,7 +9,7 @@
 html{background:var(--bg)}body{background:var(--bg);color:var(--ink);font:400 15.5px/1.4 "Avenir Next","Avenir","Century Gothic","Quicksand","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding-bottom:calc(120px + env(safe-area-inset-bottom));overflow-x:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 body.noscroll{overflow:hidden}button{font:inherit;cursor:pointer}
 header{position:relative;text-align:center;background:#DDF0E7;border-bottom:5px solid #F0B8E4;padding:calc(14px + env(safe-area-inset-top)) 56px 14px;margin-bottom:14px}
-header img{display:block;max-height:62px;max-width:240px;margin:0 auto 4px}
+header img{display:block;max-height:112px;max-width:100%;margin:0 auto 4px}
 header b{display:block;font:500 24px var(--fs);letter-spacing:.2px}header small{display:block;font:500 13px var(--fs);letter-spacing:.3em;text-transform:uppercase;color:#4a5550;margin-top:3px;padding-left:.3em}
 header button{position:absolute;right:14px;top:calc(18px + env(safe-area-inset-top));background:transparent;border:0;color:var(--ink);font-size:26px;width:40px;height:40px}
 header b{font:600 24px var(--fs);letter-spacing:-.3px}header b span{color:var(--ac)}header button{background:#fff;border:0;color:var(--ink);font-size:20px;width:40px;height:40px;border-radius:14px;box-shadow:var(--sh)}
@@ -143,7 +143,7 @@ const DEFLOGO="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://
 const NF={"":["Predefinito","",""],q:["Sottile e arrotondato (come il sito)","'Quicksand'","Quicksand:wght@300;400;500"],j:["Geometrico elegante","'Josefin Sans'","Josefin+Sans:wght@300;400"],c:["Classico con le grazie","'Cormorant Garamond'","Cormorant+Garamond:wght@400;500"]};
 function nfApply(){const k=NF[S.set.nf]?S.set.nf:"",f=NF[k];if(k&&!document.getElementById("nf-"+k)){const l=document.createElement("link");l.id="nf-"+k;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2]+"&display=swap";document.head.append(l)}
   const fam=k?f[1]+",'Avenir Next','Century Gothic',sans-serif":"";["#ttl","#sub"].forEach(q=>{const e=$(q);if(e){e.style.fontFamily=fam;e.style.fontWeight=k?(k==="c"?"500":"400"):""}})}
-function brand(){nfApply();const nm=S.set.name||"Agenda studio",sb=S.set.sub===undefined?"Psicologa":S.set.sub;$("#ttl").textContent=nm;$("#sub").textContent=sb;$("#sub").hidden=!sb;$("#lg").src=S.set.logo||DEFLOGO;document.title=nm}
+function brand(){nfApply();const nm=S.set.name||"",sb=S.set.sub===undefined?"Psicologa":S.set.sub;$("#ttl").textContent=nm;$("#ttl").hidden=!nm;$("#sub").textContent=sb;$("#sub").hidden=!sb;$("#lg").src=S.set.logo||DEFLOGO;document.title=nm||"Agenda"}
 const sig=()=>S.set.sig?"\n"+S.set.sig:"";
 const waLink=(p,text)=>"https://wa.me/"+phone(p&&p.t)+"?text="+encodeURIComponent(text);
 const remind=a=>{const p=pzOf(a.pid);return waLink(p,"Buongiorno "+first(nameOf(a))+", le ricordo il nostro appuntamento "+fd(a.d)+" alle "+a.h+"."+sig())};
