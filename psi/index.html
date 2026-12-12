@@ -140,7 +140,10 @@ const due=a=>(live(a)||a.xc)&&!a.paid&&(+a.p||0)>0&&(a.d<today()||a.d===today()&
 const phone=t=>{let n=String(t||"").replace(/[^\d+]/g,"");if(n.startsWith("+"))n=n.slice(1);else if(n.startsWith("00"))n=n.slice(2);else if(n.length===10&&n[0]==="3")n="39"+n;return n};
 const first=n=>String(n||"").trim().split(/\s+/)[0]||"";
 const DEFLOGO="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64"><path d="M4 40c14-20 26 10 38-6s14-6 24-6" fill="none" stroke="#9aa5a0" stroke-width="1.5"/><circle cx="52" cy="26" r="17" fill="#F6C9D6"/><circle cx="70" cy="26" r="17" fill="#BFE3D0" opacity=".9"/><path d="M66 26h50" stroke="#9aa5a0" stroke-width="1.5" fill="none"/></svg>');
-function brand(){const nm=S.set.name||"Agenda studio",sb=S.set.sub===undefined?"Psicologa":S.set.sub;$("#ttl").textContent=nm;$("#sub").textContent=sb;$("#sub").hidden=!sb;$("#lg").src=S.set.logo||DEFLOGO;document.title=nm}
+const NF={"":["Predefinito","",""],q:["Sottile e arrotondato (come il sito)","'Quicksand'","Quicksand:wght@300;400;500"],j:["Geometrico elegante","'Josefin Sans'","Josefin+Sans:wght@300;400"],c:["Classico con le grazie","'Cormorant Garamond'","Cormorant+Garamond:wght@400;500"]};
+function nfApply(){const k=NF[S.set.nf]?S.set.nf:"",f=NF[k];if(k&&!document.getElementById("nf-"+k)){const l=document.createElement("link");l.id="nf-"+k;l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2]+"&display=swap";document.head.append(l)}
+  const fam=k?f[1]+",'Avenir Next','Century Gothic',sans-serif":"";["#ttl","#sub"].forEach(q=>{const e=$(q);if(e){e.style.fontFamily=fam;e.style.fontWeight=k?(k==="c"?"500":"400"):""}})}
+function brand(){nfApply();const nm=S.set.name||"Agenda studio",sb=S.set.sub===undefined?"Psicologa":S.set.sub;$("#ttl").textContent=nm;$("#sub").textContent=sb;$("#sub").hidden=!sb;$("#lg").src=S.set.logo||DEFLOGO;document.title=nm}
 const sig=()=>S.set.sig?"\n"+S.set.sig:"";
 const waLink=(p,text)=>"https://wa.me/"+phone(p&&p.t)+"?text="+encodeURIComponent(text);
 const remind=a=>{const p=pzOf(a.pid);return waLink(p,"Buongiorno "+first(nameOf(a))+", le ricordo il nostro appuntamento "+fd(a.d)+" alle "+a.h+"."+sig())};
@@ -435,6 +438,7 @@ function menu(){const C=window.__cloud,u=C&&C.user();
   <div class="cb"><small>Codice di sblocco</small><b>${pinData()?"Attivo":"Non attivo"}</b><small>Si chiede all'apertura e dopo che l'app resta in secondo piano per più di 45 secondi.</small></div>
   ${pinData()?'<button class="ghost" id="m-pc">Cambia codice</button><button class="ghost" id="m-pd">Disattiva codice</button>':'<button class="cta" id="m-ps">Imposta un codice di sblocco</button>'}
   <label class="f" style="margin-top:14px"><span>Nome dello studio (in alto)</span><input id="m-nm" value="${esc(S.set.name||"")}" placeholder="es. Dott.ssa Maria Rossi"></label>
+  <label class="f"><span>Carattere del nome</span><select id="m-nf">${Object.keys(NF).map(k=>`<option value="${k}"${(S.set.nf||"")===k?" selected":""}>${esc(NF[k][0])}</option>`).join("")}</select></label>
   <label class="f"><span>Scritta sotto il nome</span><input id="m-sb" value="${esc(S.set.sub===undefined?"Psicologa":S.set.sub)}" placeholder="es. Psicologa"></label>
   <button class="ghost" id="m-lg">Carica il tuo logo</button>${S.set.logo?'<button class="ghost bad" id="m-lx">Togli il logo</button>':""}<input type="file" id="m-lf" accept="image/*" hidden>
   <label class="f" style="margin-top:14px"><span>Firma dei messaggi WhatsApp</span><input id="m-sg" value="${esc(S.set.sig)}" placeholder="es. Dott.ssa Rossi"></label>
@@ -442,7 +446,7 @@ function menu(){const C=window.__cloud,u=C&&C.user();
   <button class="cta" id="m-csv">Esporta sedute in CSV (Excel)</button><button class="ghost" id="m-e">Esporta backup (file)</button><button class="ghost" id="m-i">Importa backup (file)</button><input type="file" id="m-f" accept="application/json" hidden><button class="ghost" id="m-c">Chiudi</button>`);menuOpen=true;
   $("#m-c").onclick=closeSheet;
   const q1=$("#m-ps"),q2=$("#m-pc"),q3=$("#m-pd");if(q1)q1.onclick=()=>pinMenu("set");if(q2)q2.onclick=()=>pinMenu("change");if(q3)q3.onclick=()=>pinMenu("off");
-  $("#m-nm").onchange=e=>{S.set.name=e.target.value.trim();save();brand()};$("#m-sb").onchange=e=>{S.set.sub=e.target.value.trim();save();brand()};
+  $("#m-nf").onchange=e=>{S.set.nf=e.target.value;save();brand()};$("#m-nm").onchange=e=>{S.set.name=e.target.value.trim();save();brand()};$("#m-sb").onchange=e=>{S.set.sub=e.target.value.trim();save();brand()};
   $("#m-lg").onclick=()=>$("#m-lf").click();
   $("#m-lf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,480/im.width,200/im.height),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.set.logo=c.toDataURL("image/png");URL.revokeObjectURL(u);save();brand();menu();toast("Logo caricato")};im.onerror=()=>toast("Immagine non valida");im.src=u};
   const lx=$("#m-lx");if(lx)lx.onclick=()=>{delete S.set.logo;save();brand();menu()};
