@@ -25,6 +25,7 @@ main{padding:0 16px}
 .tg{display:inline-block;font:600 10.5px var(--fs);text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:9px;margin-left:5px;vertical-align:1px}.tg.ok{background:#DDF0E7;color:#2F7A4F}.tg.pa{background:#FBE1E9;color:#B3466A}.tg.no{background:#EAE2D6;color:#8a7a6a}
 .ap .am{font:600 15px var(--fs);white-space:nowrap}
 .chs{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.chs .ch{border:1.5px solid #E8D5D0;background:#fff;color:var(--ink);border-radius:16px;padding:7px 12px;font:inherit;font-size:14px}.chs .ch.on{background:#DDF0E7;border-color:#9FD3B8;font-weight:600}
+.pls{background:#fff;border-radius:14px;box-shadow:var(--sh);margin:-6px 0 12px;max-height:210px;overflow:auto}.pls button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 14px;font:inherit;font-size:15px;color:var(--ink);border-bottom:1px solid #F3EAE4}.pls button.nw{color:var(--act);font-weight:600}.pls small{display:block;padding:12px 14px;color:var(--mut)}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;padding:5px;border-radius:18px;margin-bottom:12px;box-shadow:var(--sh)}.sg button{padding:11px;border-radius:14px;border:0;background:none;color:var(--mut);font:600 14px var(--fs)}.sg button.on{background:#F6DADD;color:var(--ink)}
 .ad{display:flex;gap:8px;margin-bottom:12px}.ad input{flex:1;min-width:0;background:#fff;border:2px solid transparent;border-radius:16px;padding:13px 16px;font-size:16px;color:var(--ink);box-shadow:var(--sh);font-family:inherit}.ad input:focus{outline:0;border-color:var(--ac)}.ad button{flex:none;width:50px;border:0;border-radius:16px;background:#F6DADD;color:var(--ink);font-size:26px}
 .td{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:11px 12px;margin-bottom:8px;box-shadow:var(--sh)}.td span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15.5px}.td.dn span{text-decoration:line-through;color:var(--mut)}.ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #E8A3B8;background:none;color:var(--ink);font-size:15px;line-height:1}.ck.on{background:#DDF0E7;border-color:#9FD3B8}.xx{flex:none;background:none;border:0;color:var(--mut);font-size:16px;width:30px;height:30px}
@@ -367,7 +368,7 @@ function pzForm(id){const n=!id,p=n?{n:"",t:"",r:"",note:"",farm:"",fam:"",fams:
 function form(id,pid,hh0,dd0,u0){const n=id==="_new",a=n?{pid:pid||"",d:dd0||ymd(sel),h:hh0||"",u:u0||S.set.dur||50,p:"",note:""}:S.ap.find(x=>x.id===id);if(!a)return;
   const pre=n&&pid?pzOf(pid):null;if(pre&&pre.r)a.p=pre.r;
   sheet(`<h2>${n?"Nuovo appuntamento":"Modifica appuntamento"}</h2>
-  <label class="f"><span>Paziente</span><select id="a-p"><option value="">— scegli —</option>${S.pz.slice().sort((x,y)=>x.n.localeCompare(y.n,"it")).map(p=>`<option value="${p.id}"${a.pid===p.id?" selected":""}>${esc(p.n)}</option>`).join("")}<option value="__new">＋ Nuovo paziente…</option></select></label>
+  <label class="f"><span>Paziente (scrivi il nome)</span><input id="a-q" autocomplete="off" placeholder="Cerca per nome…" value="${esc(a.pid&&pzOf(a.pid)?pzOf(a.pid).n:"")}"><input type="hidden" id="a-p" value="${esc(a.pid||"")}"></label><div id="a-pl" class="pls" hidden></div>
   <div id="a-nw" hidden><label class="f"><span>Nome e cognome</span><input id="a-n" autocomplete="off"></label><label class="f"><span>Telefono (facoltativo)</span><input id="a-t" type="tel" inputmode="tel"></label></div>
   <div class="r2"><label class="f"><span>Data</span><input id="a-d" type="date" value="${esc(a.d)}"></label><label class="f"><span>Ora</span><input id="a-h" type="time" step="300" value="${esc(a.h)}"></label></div>
   <div class="r2"><label class="f"><span>Durata</span><select id="a-u">${[30,45,50,60,75,90,120].map(v=>`<option value="${v}"${+a.u===v?" selected":""}>${v} minuti</option>`).join("")}</select></label><label class="f"><span>Importo €</span><input id="a-m" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(a.p)}"></label></div>
@@ -375,7 +376,12 @@ function form(id,pid,hh0,dd0,u0){const n=id==="_new",a=n?{pid:pid||"",d:dd0||ymd
   <label class="f"><span>Note (facoltative)</span><textarea id="a-o" rows="4">${esc(a.note)}</textarea></label>
   <button class="cta" id="a-s">${n?"Aggiungi":"Salva"}</button><button class="ghost" id="a-c">Annulla</button>`);
   $("#a-c").onclick=closeSheet;
-  $("#a-p").onchange=e=>{const v=e.target.value;$("#a-nw").hidden=v!=="__new";if(v==="__new")$("#a-n").focus();const p=pzOf(v);if(p&&p.r&&!$("#a-m").value)$("#a-m").value=p.r};
+  const pickP=v=>{$("#a-p").value=v;$("#a-nw").hidden=v!=="__new";const p=pzOf(v);if(p){$("#a-q").value=p.n;if(p.r&&!$("#a-m").value)$("#a-m").value=p.r}$("#a-pl").hidden=true;if(v==="__new"){$("#a-n").value=$("#a-q").value.trim();$("#a-n").focus()}};
+  const rank=(p,t)=>{const n=p.n.toLowerCase(),w=n.split(/\s+/);if(n.startsWith(t))return 0;if(w[0].startsWith(t))return 1;if(w.slice(1).some(x=>x.startsWith(t)))return 2;if(n.includes(t))return 3;return 9};
+  const showP=()=>{const t=$("#a-q").value.trim().toLowerCase(),L=S.pz.map(p=>({p,k:t?rank(p,t):0})).filter(o=>o.k<9).sort((x,y)=>x.k-y.k||x.p.n.localeCompare(y.p.n,"it")).slice(0,30);
+    $("#a-pl").innerHTML=L.map(o=>`<button type="button" data-pp="${o.p.id}">${esc(o.p.n)}</button>`).join("")+(t?`<button type="button" class="nw" data-pp="__new">＋ Nuovo paziente «${esc($("#a-q").value.trim())}»</button>`:(S.pz.length?"":'<small>Nessun paziente ancora: scrivi il nome per aggiungerne uno.</small>'));$("#a-pl").hidden=false};
+  $("#a-q").oninput=()=>{$("#a-p").value="";$("#a-nw").hidden=true;showP()};$("#a-q").onfocus=()=>{if(!$("#a-p").value)showP()};
+  $("#a-pl").onclick=e=>{const b=e.target.closest("[data-pp]");if(b)pickP(b.dataset.pp)};
   if(n)$("#a-r").onchange=e=>{$("#a-kw").hidden=!e.target.value};
   $("#a-s").onclick=()=>{let pid=$("#a-p").value,d=$("#a-d").value,h=$("#a-h").value;
     if(!pid){toast("Scegli il paziente");return}if(!d||!h){toast("Scegli data e ora");return}
