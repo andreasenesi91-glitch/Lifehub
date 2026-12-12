@@ -266,22 +266,33 @@ function rPgI(){const D=S.ap.filter(due).sort(sortAp),tot=D.reduce((s,a)=>s+(+a.
     return `<div class="pr"><div class="t"><b>${esc(n)}</b><span>${eur(t)}</span></div>${A.map(a=>`<div class="s"><span>${esc(fds(a.d))} · ${esc(a.h)} · ${eur(a.p)}</span><button data-paid="${a.id}">Pagata ✓</button></div>`).join("")}${A.length>1?`<button class="all" data-pall="${esc(k)}">Segna tutte come pagate</button>`:""}</div>`}).join(""):'<p class="em">Tutto in regola: nessun pagamento in sospeso.</p>')}
 let pgSeg="in",spM=new Date().toISOString().slice(0,7);
 const XCAT=["Affitto studio","Bollette","Materiale e libri","Formazione e supervisione","Assicurazione","Tasse e contributi","Commercialista","Altro"];
+const xcats=()=>Array.isArray(S.set.xc)&&S.set.xc.length?S.set.xc:XCAT;
 function rPg(){if(pgSeg==="sp"){rSpe();return}rPgI();pgSg()}
 function pgSg(){$("#main").insertAdjacentHTML("afterbegin",`<div class="sg"><button data-pgs="in" class="${pgSeg==="in"?"on":""}">Incassi</button><button data-pgs="sp" class="${pgSeg==="sp"?"on":""}">Spese</button></div>`)}
 function rSpe(){S.ex=S.ex||[];const [y,m]=spM.split("-").map(Number),L=S.ex.filter(e=>e.d.slice(0,7)===spM).sort((a,b)=>b.d.localeCompare(a.d)),tot=L.reduce((a,e)=>a+(+e.a||0),0),
   inc=S.ap.filter(a=>live(a)&&a.paid&&a.d.slice(0,7)===spM).reduce((a,x)=>a+(+x.p||0),0),net=inc-tot,C={};L.forEach(e=>C[e.c||"Altro"]=(C[e.c||"Altro"]||0)+(+e.a||0));
   $("#main").innerHTML=`<div class="wk"><b>${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} ${y}</b><div><button data-xmo="-1">‹</button><button class="td2" data-xmo="0">Oggi</button><button data-xmo="1">›</button></div></div>
   <div class="hero pay"><small>Spese del mese</small><b>${eur(tot)}</b><div class="pl"><span>Incassato<b>${eur(inc)}</b></span><span>Utile netto<b>${eur(net)}</b></span></div></div>
-  <button class="cta" data-xn="1">＋ Aggiungi spesa</button>
+  <button class="cta" data-xn="1">＋ Aggiungi spesa</button><button class="ghost" data-xc="1">⚙️ Personalizza le categorie</button>
   ${L.length?Object.keys(C).sort((a,b)=>C[b]-C[a]).map(k=>`<div class="pr" style="padding:10px 14px"><div class="t"><b>${esc(k)}</b><span>${eur(C[k])}</span></div></div>`).join("")+`<h3 class="hr"><span>Elenco</span></h3>`+L.map(e=>`<div class="pr" data-xe="${e.id}" style="cursor:pointer"><div class="t"><b>${esc(e.t)}</b><span>${eur(e.a)}</span></div><div class="s"><span>${esc(fds(e.d))} · ${esc(e.c||"Altro")}</span></div></div>`).join(""):'<p class="em">Nessuna spesa in questo mese.</p>'}`;pgSg()}
+function catSheet(){const C=xcats().slice();
+  const row=(c,i)=>`<div class="r2" style="grid-template-columns:1fr auto;align-items:end"><label class="f"><span>${i==null?"Nuova categoria":"Categoria"}</span><input class="cc" data-o="${esc(c||"")}" value="${esc(c||"")}" maxlength="40"${i==null?' placeholder="es. Cancelleria"':""}></label>${i==null?"":`<button class="ghost bad" data-cd="${i}" type="button" style="margin-bottom:12px">✕</button>`}</div>`;
+  sheet(`<h2>Categorie delle spese</h2><p class="sb">Rinomina, elimina o aggiungi. Se elimini una categoria, le sue spese passano a "Altro".</p><div id="c-l">${C.map(row).join("")}${row("",null)}</div><button class="cta" id="c-s">Salva</button><button class="ghost" id="c-r" type="button">Ripristina le categorie iniziali</button><button class="ghost" id="c-c">Annulla</button>`);
+  $("#c-c").onclick=closeSheet;
+  $("#c-l").onclick=e=>{const b=e.target.closest("[data-cd]");if(b){b.closest(".r2").dataset.del="1";b.closest(".r2").style.display="none"}};
+  $("#c-r").onclick=()=>{if(confirm("Ripristino le categorie iniziali?")){delete S.set.xc;save();closeSheet();render()}};
+  $("#c-s").onclick=()=>{const out=[],ren={};document.querySelectorAll("#c-l .r2").forEach(r=>{const inp=r.querySelector(".cc"),n=inp.value.trim(),o=inp.dataset.o;if(r.dataset.del){if(o)ren[o]="Altro";return}if(!n){if(o)ren[o]="Altro";return}if(out.includes(n))return;out.push(n);if(o&&o!==n)ren[o]=n});
+    if(!out.length){toast("Serve almeno una categoria");return}
+    if(!out.includes("Altro")&&Object.values(ren).includes("Altro"))out.push("Altro");
+    S.ex.forEach(e=>{if(ren[e.c])e.c=ren[e.c]});S.set.xc=out;save();closeSheet();render();toast("Categorie salvate")}}
 function expSheet(id){const x=id?S.ex.find(e=>e.id===id):null;
   sheet(`<h2>${x?"Modifica spesa":"Nuova spesa"}</h2><label class="f"><span>Che spesa è</span><input id="e-t" value="${esc(x?x.t:"")}" placeholder="es. Affitto studio"></label>
   <div class="r2"><label class="f"><span>Importo €</span><input id="e-a" type="number" inputmode="decimal" step="0.01" min="0" value="${x?esc(x.a):""}"></label><label class="f"><span>Data</span><input id="e-d" type="date" value="${esc(x?x.d:today())}"></label></div>
-  <label class="f"><span>Categoria</span><select id="e-c">${XCAT.map(c=>`<option${(x?x.c:"")===c?" selected":""}>${esc(c)}</option>`).join("")}</select></label>
+  <label class="f"><span>Categoria</span><select id="e-c">${[...new Set([...xcats(),...(x&&x.c?[x.c]:[])])].map(c=>`<option${(x?x.c:"")===c?" selected":""}>${esc(c)}</option>`).join("")}<option value="__new">＋ Nuova categoria…</option></select></label><label class="f" id="e-cw" hidden><span>Nome della nuova categoria</span><input id="e-c2" maxlength="40" placeholder="es. Cancelleria"></label>
   <button class="cta" id="e-s">Salva</button>${x?'<button class="ghost bad" id="e-x">Elimina</button>':""}<button class="ghost" id="e-cn">Annulla</button>`);
-  $("#e-cn").onclick=closeSheet;
+  $("#e-cn").onclick=closeSheet;$("#e-c").onchange=e=>{const n=e.target.value==="__new";$("#e-cw").hidden=!n;if(n)$("#e-c2").focus()};
   $("#e-s").onclick=()=>{const t=$("#e-t").value.trim(),a=parseFloat($("#e-a").value),d=$("#e-d").value;if(!t){toast("Scrivi che spesa è");return}if(!(a>0)){toast("Scrivi l'importo");return}if(!d){toast("Scegli la data");return}
-    const o=x||{id:uid()};o.t=t;o.a=Math.round(a*100)/100;o.d=d;o.c=$("#e-c").value;if(!x)S.ex.push(o);spM=d.slice(0,7);save();closeSheet();render();toast("Spesa salvata")};
+    const o=x||{id:uid()};o.t=t;o.a=Math.round(a*100)/100;o.d=d;let cc=$("#e-c").value;if(cc==="__new"){cc=$("#e-c2").value.trim();if(!cc){toast("Scrivi il nome della categoria");return}if(!xcats().includes(cc))S.set.xc=[...xcats(),cc]}o.c=cc;if(!x)S.ex.push(o);spM=d.slice(0,7);save();closeSheet();render();toast("Spesa salvata")};
   if(x)$("#e-x").onclick=()=>{if(confirm("Eliminare questa spesa?")){S.ex=S.ex.filter(e=>e.id!==x.id);save();closeSheet();render()}}}
 function detail(id){const a=S.ap.find(x=>x.id===id);if(!a)return;const p=pzOf(a.pid);
   sheet(`<h2>${esc(nameOf(a))}</h2><p class="sb">${esc(fd(a.d))} · ${esc(a.h)}–${esc(endT(a))} · ${a.p>0?eur(a.p):"senza importo"}${a.x?" · <b>disdetta</b>":a.paid?" · <b>pagata</b>":""}</p>${a.x?`<div class="cb"><small>Disdetta</small><b style="font-size:15px;font-weight:500">${xinfo(a).map(esc).join("<br>")}</b></div>`:""}
@@ -459,6 +470,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const pg1=t.closest("[data-pgs]");if(pg1){pgSeg=pg1.dataset.pgs;render();return}
   const xm=t.closest("[data-xmo]");if(xm){const v=+xm.dataset.xmo;if(!v)spM=today().slice(0,7);else{const [y,m]=spM.split("-").map(Number),d=new Date(y,m-1+v,1,12);spM=d.getFullYear()+"-"+pad(d.getMonth()+1)}render();return}
   if(t.closest("[data-xn]")){expSheet(null);return}
+  if(t.closest("[data-xc]")){catSheet();return}
   const xe=t.closest("[data-xe]");if(xe){expSheet(xe.dataset.xe);return}
   const pd=t.closest("[data-paid]");if(pd){const a=S.ap.find(x=>x.id===pd.dataset.paid);if(a){a.paid=true;save();render();toast("Segnata come pagata")}return}
   const pa=t.closest("[data-pall]");if(pa){const k=pa.dataset.pall;S.ap.filter(due).forEach(a=>{if((a.pid||a.pn)===k)a.paid=true});save();render();toast("Tutte segnate come pagate");return}
