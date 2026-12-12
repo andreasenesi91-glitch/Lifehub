@@ -335,7 +335,7 @@ function openForm(k,x){
     if(R){add("Ogni quanto",opt(ctl("select","rep"),REPS.filter(q=>q[0]),g("rep","m")));
       add("Quante rate in tutto",ctl("input","n",{type:"number",inputMode:"numeric",required:true,min:2,max:120,placeholder:"es. 4",value:g("n","")}))}
     else add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
-    const ns=names(),pb=g("by",""),cs=add(R?"Importo di ogni rata €":"Costo € (facoltativo)",ctl("input","amt",{type:"text",required:R,inputMode:"decimal",placeholder:"es. 120,00",value:g("amt","")?String(g("amt","")).replace(".",","):""}));
+    const ns=(()=>{const a=allNames().filter(Boolean);if(meName&&!a.includes(meName))a.unshift(meName);return a})(),pb=g("by",""),cs=add(R?"Importo di ogni rata €":"Costo € (facoltativo)",ctl("input","amt",{type:"text",required:R,inputMode:"decimal",placeholder:"es. 120,00",value:g("amt","")?String(g("amt","")).replace(".",","):""}));
     const bw=add("Chi paga",opt(ctl("select","by"),ns.length?ns:[meName||"Io"],pb||(meName&&ns.includes(meName)?meName:"")),"costL"),
       dv=add("Come si divide",ctl("select","xm"),"costL"),dw=add("A carico di",ctl("select","xw"),"costL");
     const fillD=()=>{const oth=[...bw.options].map(o=>o.value).filter(n=>n!==bw.value),om=dv.value||g("xm","eq");dv.textContent="";
