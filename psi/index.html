@@ -107,7 +107,7 @@ button:hover{filter:brightness(.97)}
 <script>
 (()=>{
 const $=s=>document.querySelector(s),KEY="ps_data",LU="ps_lu";
-let S={pz:[],ap:[],td:[],nt:[],set:{sig:"",dur:50}},tab="ag",menuOpen=false,q="";let mode="pz",anSeg="td",pzSeg="el";const SRC=["Passaparola","Invio da professionisti","Guida psicologi","Mio dottore internet","Corabea"],SRC_C=["#E8A3B8","#9FD3B8","#F2C9A0","#B9B3E3","#8EC5E8"];
+let S={pz:[],ap:[],td:[],nt:[],set:{sig:"",dur:50}},tab="ag",menuOpen=false,q="";let mode="pz",anSeg="td",pzSeg="el";const SRC=["Passaparola","Invio da professionisti","Guida psicologi","Mio dottore","Internet","Corabea"],SRC_C=["#E8A3B8","#9FD3B8","#F2C9A0","#B9B3E3","#F0B7A0","#8EC5E8"];
 let sel=new Date();sel.setHours(12,0,0,0);
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.ap&&j.pz)S=Object.assign({td:[],nt:[],set:{sig:"",dur:50}},j)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(LU,String(Date.now()))}catch(e){toast("Memoria piena: esporta un backup")}if(window.__cloudSave)window.__cloudSave()};
