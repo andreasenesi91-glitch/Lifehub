@@ -34,6 +34,9 @@ main{padding:0 16px}
 .dots{display:flex;gap:12px;justify-content:center;min-height:22px;margin-bottom:20px}.dots i{width:16px;height:16px;border-radius:50%;background:#F6DADD;border:2px solid #E8A3B8}.dots i.on{background:#A83A5F;border-color:#A83A5F}
 .kp{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}.kp button{height:76px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sh);font:500 28px var(--fs);color:var(--ink)}.kp button:active{background:#F6DADD}.kp button.ok{background:#F6DADD;font-size:24px}.kp button.nb{background:none;box-shadow:none;font-size:22px;color:var(--mut)}
 #lock .lk{margin-top:22px;background:none;border:0;color:var(--act);font:600 14px var(--fs);text-decoration:underline}
+.md{display:flex;gap:8px;justify-content:center;margin:0 16px 12px}.md button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:#fff;border:0;border-radius:16px;padding:10px 8px;box-shadow:var(--sh);color:var(--mut);font:600 14px var(--fs)}.md button svg{width:20px;height:20px}.md button.on{background:#F6DADD;color:var(--ink)}
+.ad2{background:#fff;border-radius:20px;padding:12px;margin-bottom:14px;box-shadow:var(--sh)}.ad2>input{width:100%;background:var(--card2);border:2px solid transparent;border-radius:14px;padding:13px 14px;font-size:16px;color:var(--ink);font-family:inherit;margin-bottom:10px}.ad2>input:focus{outline:0;border-color:var(--ac)}
+.td span small{display:block;font-size:12.5px;color:var(--mut);margin-top:1px}.td span small.late,.late{color:var(--bad)!important;font-weight:600}.wk button.td2{width:auto;padding:0 14px;border-radius:18px;font:600 13px var(--fs)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cw{text-align:center;font:600 11px var(--fs);color:var(--mut);padding:2px 0}
 .cd{background:#fff;border:0;border-radius:14px;padding:8px 0 6px;box-shadow:var(--sh);color:var(--ink);text-align:center;min-height:54px}.cd b{display:block;font:500 16px var(--fs)}.cd i{display:block;font:600 11px var(--fs);font-style:normal;height:15px;margin-top:3px}.cd.has i{background:#F6DADD;color:#B3466A;border-radius:8px;width:22px;margin:3px auto 0;line-height:15px}.cd.today:not(.on) b{color:#C0577B;text-decoration:underline}.cd.on{background:#DDF0E7;outline:2px solid #9FD3B8}
 .pz{background:#fff;border-radius:18px;padding:11px 14px 11px 11px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh)}.pz .in{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FBE1E9;color:#C0577B;font:600 18px var(--fs)}.pz .tx{flex:1;min-width:0}.pz .tx b{display:block;font-size:15.5px}.pz .tx small{display:block;color:var(--mut);font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pz .dv{font:600 14px var(--fs);color:#B3466A;white-space:nowrap}
@@ -56,14 +59,15 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:6px 0;font:6
 input::placeholder,textarea::placeholder{color:#8c7f79;opacity:1}.cb small{font-weight:500}.nt em,.nt small{color:var(--mut)}
 </style></head><body>
 <header><img id="lg" alt=""><b id="ttl"></b><small id="sub"></small><button id="gear" aria-label="Altro">☰</button></header>
+<div class="md" id="md"></div>
 <main id="main"></main>
 <button id="fab" aria-label="Nuovo appuntamento">＋</button>
-<nav><button data-t="ag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>Agenda</button><button data-t="cl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/><circle cx="8.5" cy="17.2" r=".6"/><circle cx="12" cy="17.2" r=".6"/></svg>Calendario</button><button data-t="pz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 6.2M17.5 14.3c2.2.5 3.6 2.4 3.6 5.2"/></svg>Pazienti</button><button data-t="pg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2a3.6 3.6 0 1 0 0 5.6M8.3 11h5M8.3 13h5"/></svg>Pagamenti</button><button data-t="an"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4L16.8 4.2a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8.5 18.5z"/><path d="M14.5 6.5l3 3M12 19.5h8"/></svg>Appunti</button></nav>
+<nav id="nv"></nav>
 <div id="lock" hidden></div><div id="ov" hidden><div id="sh"></div></div><div id="toast" hidden></div>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),KEY="ps_data",LU="ps_lu";
-let S={pz:[],ap:[],td:[],nt:[],set:{sig:"",dur:50}},tab="ag",menuOpen=false,q="",anSeg="td";
+let S={pz:[],ap:[],td:[],nt:[],set:{sig:"",dur:50}},tab="ag",menuOpen=false,q="";let mode="pz";try{mode=localStorage.getItem("ps_mode")==="pe"?"pe":"pz"}catch(e){}if(mode==="pe")tab="td";
 let sel=new Date();sel.setHours(12,0,0,0);
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.ap&&j.pz)S=Object.assign({td:[],nt:[],set:{sig:"",dur:50}},j)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(LU,String(Date.now()))}catch(e){toast("Memoria piena: esporta un backup")}if(window.__cloudSave)window.__cloudSave()};
@@ -101,7 +105,11 @@ const remind=a=>{const p=pzOf(a.pid);return waLink(p,"Buongiorno "+first(nameOf(
 const init=n=>(String(n||"?").trim()[0]||"?").toUpperCase();
 function sheet(h){menuOpen=false;$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0}
 function closeSheet(){menuOpen=false;$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
-function render(){brand();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));$("#fab").hidden=tab==="pg"||tab==="an";({ag:rAg,cl:rCl,pz:rPz,pg:rPg,an:rAn})[tab]()}
+const ICO={ag:`<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>`,cl:`<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/><circle cx="8.5" cy="17.2" r=".6"/><circle cx="12" cy="17.2" r=".6"/>`,pz:`<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 6.2M17.5 14.3c2.2.5 3.6 2.4 3.6 5.2"/>`,pg:`<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2a3.6 3.6 0 1 0 0 5.6M8.3 11h5M8.3 13h5"/>`,an:`<path d="M4.5 19.5l1-4L16.8 4.2a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8.5 18.5z"/><path d="M14.5 6.5l3 3M12 19.5h8"/>`,td:`<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/>`};
+const NAVS={pz:[["ag","Agenda"],["cl","Calendario"],["pz","Pazienti"],["pg","Pagamenti"]],pe:[["td","Da fare"],["pc","Calendario"],["nt","Note"]]};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[k==="pc"?"cl":k==="nt"?"an":k]}</svg>`;
+function chrome(){$("#nv").innerHTML=NAVS[mode].map(([k,l])=>`<button data-t="${k}">${svg(k)}${l}</button>`).join("");$("#md").innerHTML=`<button data-md="pz" class="${mode==="pz"?"on":""}">${svg("pz")}Pazienti</button><button data-md="pe" class="${mode==="pe"?"on":""}">${svg("td")}Personale</button>`}
+function render(){brand();if($("#nv").dataset.m!==mode){chrome();$("#nv").dataset.m=mode}else document.querySelectorAll("#md button").forEach(b=>b.classList.toggle("on",b.dataset.md===mode));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));$("#fab").hidden=mode==="pe"||tab==="pg";({ag:rAg,cl:rCl,pz:rPz,pg:rPg,td:rTd,pc:rPc,nt:rNt})[tab]()}
 function card(a){const x=a.x,pd=due(a),tg=x?'<span class="tg no">Disdetta</span>':a.paid?'<span class="tg ok">Pagata</span>':(+a.p>0&&isPast(a))?'<span class="tg pa">Da pagare</span>':"";
   return `<div class="ap ${x?"x":pd?"dp2":""}" data-ap="${a.id}"><div class="h"><b>${esc(a.h)}</b><small>${esc(endT(a))}</small></div><div class="tx"><b>${esc(nameOf(a))}${tg}</b><small>${a.p>0?eur(a.p):"Senza importo"}${a.note?" · "+esc(a.note.replace(/\s+/g," ")):""}</small></div>${a.x?"":`<button class="sn ${a.sn?"has":""}" data-sn="${a.id}" aria-label="Note della seduta">📝<small>${a.sn?"Note":"Note"}</small></button>`}</div>`}
 function rAg(){const k=ymd(sel),mon=addDays(sel,-((sel.getDay()+6)%7)),T=today();
@@ -123,23 +131,39 @@ function rCl(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),f
   <div class="cal">${g}</div><p class="hint" style="text-align:center;margin-top:8px">${tm?tm+(tm===1?" seduta":" sedute")+" in questo mese":"Nessuna seduta in questo mese"}</p>
   <h3 class="hr"><span>${esc(fd(k)[0].toUpperCase()+fd(k).slice(1))}</span></h3>
   ${L.length?L.map(card).join(""):'<p class="em" style="padding:18px">Nessun appuntamento.</p>'}`}
-function rAn(){const T=S.td.filter(x=>!x.done).sort((a,b)=>a.ts-b.ts),D=S.td.filter(x=>x.done).sort((a,b)=>b.ts-a.ts);
-  const seg=`<div class="sg"><button data-an="td" class="${anSeg==="td"?"on":""}">Da fare${T.length?" · "+T.length:""}</button><button data-an="nt" class="${anSeg==="nt"?"on":""}">Note${S.nt.length?" · "+S.nt.length:""}</button></div>`;
-  if(anSeg==="td"){
-    $("#main").innerHTML=seg+`<div class="ad"><input id="td-i" placeholder="Cosa devi fare?" autocomplete="off" maxlength="200"><button id="td-a">＋</button></div>`+
-    (T.length?T.map(x=>`<div class="td"><button class="ck" data-tk="${x.id}" aria-label="Fatto"></button><span>${esc(x.t)}</span><button class="xx" data-tx="${x.id}" aria-label="Elimina">✕</button></div>`).join(""):'<p class="em" style="padding:22px">Niente da fare. 🎉</p>')+
-    (D.length?`<h3 class="hr"><span>Completate (${D.length})</span><span data-tclr style="color:var(--bad);cursor:pointer">Cancella</span></h3>`+D.map(x=>`<div class="td dn"><button class="ck on" data-tk="${x.id}" aria-label="Riapri">✓</button><span>${esc(x.t)}</span><button class="xx" data-tx="${x.id}" aria-label="Elimina">✕</button></div>`).join(""):"");
-    const i=$("#td-i"),add=()=>{const v=i.value.trim();if(!v)return;S.td.push({id:uid(),t:v,done:false,ts:Date.now()});save();rAn();setTimeout(()=>{const e=$("#td-i");if(e)e.focus()},30)};
-    $("#td-a").onclick=add;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}}}
-  else{
-    $("#main").innerHTML=seg+`<button class="ghost" id="nt-n" style="margin:0 0 12px">＋ Nuova nota</button>`+
-    (S.nt.length?S.nt.slice().sort((a,b)=>b.ts-a.ts).map(n=>{const L=n.t.split("\n"),h=L[0]||"Senza titolo",b=L.slice(1).join(" ").trim();return `<div class="nt" data-nt="${n.id}"><b>${esc(h)}</b>${b?`<small>${esc(b)}</small>`:""}<em>${esc(new Date(n.ts).toLocaleDateString("it-IT",{day:"numeric",month:"short"}))}</em></div>`}).join(""):'<p class="em" style="padding:22px">Nessuna nota.<br>Scrivi qui le cose da ricordare.</p>');
-    $("#nt-n").onclick=()=>noteSheet()}}
+const tdKey=x=>(x.d||"9999-99-99")+(x.h||"99:99");
+function tdRow(x,showD){const w=x.d?(x.d<today()&&!x.done?"late":""):"";return `<div class="td ${x.done?"dn":""}"><button class="ck ${x.done?"on":""}" data-tk="${x.id}" aria-label="Fatto">${x.done?"✓":""}</button><span data-te="${x.id}">${esc(x.t)}${x.d&&showD?`<small class="${w}">${esc(fds(x.d))}${x.h?" · "+esc(x.h):""}</small>`:x.h?`<small>${esc(x.h)}</small>`:""}</span><button class="xx" data-tx="${x.id}" aria-label="Elimina">✕</button></div>`}
+function rTd(){const T=S.td.filter(x=>!x.done).sort((a,b)=>tdKey(a).localeCompare(tdKey(b))||a.ts-b.ts),D=S.td.filter(x=>x.done).sort((a,b)=>b.ts-a.ts),k=today();
+  const G=[["Scadute",T.filter(x=>x.d&&x.d<k)],["Oggi",T.filter(x=>x.d===k)],["Prossime",T.filter(x=>x.d&&x.d>k)],["Senza data",T.filter(x=>!x.d)]];
+  $("#main").innerHTML=`<div class="ad2"><input id="td-i" placeholder="Cosa devi fare?" autocomplete="off" maxlength="200"><div class="r2"><label class="f"><span>Giorno (facoltativo)</span><input id="td-d" type="date"></label><label class="f"><span>Ora (facoltativa)</span><input id="td-h" type="time"></label></div><button class="cta" id="td-a" style="margin-top:0">＋ Aggiungi</button></div>`+
+  (T.length?G.filter(g=>g[1].length).map(g=>`<h3 class="hr"><span class="${g[0]==="Scadute"?"late":""}">${g[0]} (${g[1].length})</span></h3>`+g[1].map(x=>tdRow(x,g[0]!=="Oggi"||x.h)).join("")).join(""):'<p class="em" style="padding:22px">Niente da fare. 🎉</p>')+
+  (D.length?`<h3 class="hr"><span>Completate (${D.length})</span><span data-tclr style="color:var(--bad);cursor:pointer">Cancella</span></h3>`+D.map(x=>tdRow(x,true)).join(""):"");
+  const add=()=>{const v=$("#td-i").value.trim();if(!v){toast("Scrivi cosa devi fare");return}const o={id:uid(),t:v,done:false,ts:Date.now()};if($("#td-d").value)o.d=$("#td-d").value;if($("#td-h").value&&o.d)o.h=$("#td-h").value;S.td.push(o);save();rTd();toast("Aggiunta")};
+  $("#td-a").onclick=add;$("#td-i").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}}}
+function todoSheet(id,d){const x=id?S.td.find(y=>y.id===id):null;
+  sheet(`<h2>${x?"Cosa da fare":"Nuova cosa da fare"}</h2><label class="f"><span>Cosa</span><textarea id="t-t" rows="3">${esc(x?x.t:"")}</textarea></label>
+  <div class="r2"><label class="f"><span>Giorno</span><input id="t-d" type="date" value="${esc(x?x.d||"":d||"")}"></label><label class="f"><span>Ora</span><input id="t-h" type="time" value="${esc(x&&x.h||"")}"></label></div>
+  <button class="cta" id="t-s">Salva</button>${x?'<button class="ghost bad" id="t-x">Elimina</button>':""}<button class="ghost" id="t-c">Annulla</button>`);
+  $("#t-c").onclick=closeSheet;
+  $("#t-s").onclick=()=>{const v=$("#t-t").value.trim();if(!v){toast("Scrivi cosa devi fare");return}const dd=$("#t-d").value,hh2=$("#t-h").value;const o=x||{id:uid(),done:false,ts:Date.now()};o.t=v;if(dd){o.d=dd;if(hh2)o.h=hh2;else delete o.h}else{delete o.d;delete o.h}if(!x)S.td.push(o);save();closeSheet();render();toast("Salvato")};
+  if(x)$("#t-x").onclick=()=>{S.td=S.td.filter(y=>y.id!==x.id);save();closeSheet();render()}}
+function rPc(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),off=(new Date(y,m,1,12).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),pre=y+"-"+pad(m+1);
+  const cnt={};S.td.forEach(x=>{if(x.d&&!x.done&&x.d.slice(0,7)===pre)cnt[x.d]=(cnt[x.d]||0)+1});
+  let g=["L","M","M","G","V","S","D"].map(x=>`<small class="cw">${x}</small>`).join("");for(let i=0;i<off;i++)g+="<span></span>";
+  for(let d=1;d<=nd;d++){const id=pre+"-"+pad(d),n=cnt[id]||0;g+=`<button class="cd ${id===k?"on":""} ${id===T?"today":""} ${n?"has":""}" data-day2="${id}"><b>${d}</b><i>${n?n:""}</i></button>`}
+  const L=S.td.filter(x=>x.d===k).sort((a,b)=>tdKey(a).localeCompare(tdKey(b)));
+  $("#main").innerHTML=`<div class="wk"><b>${MESI[m][0].toUpperCase()+MESI[m].slice(1)} ${y}</b><div><button data-mo="-1">‹</button><button class="td2" data-mo="0">Oggi</button><button data-mo="1">›</button></div></div><div class="cal">${g}</div>
+  <h3 class="hr"><span>${esc(fd(k)[0].toUpperCase()+fd(k).slice(1))}</span></h3>${L.length?L.map(x=>tdRow(x,false)).join(""):'<p class="em" style="padding:18px">Niente in programma.</p>'}
+  <button class="ghost" id="pc-n">＋ Aggiungi per questo giorno</button>`;$("#pc-n").onclick=()=>todoSheet(null,k)}
+function rNt(){
+  $("#main").innerHTML=`<button class="ghost" id="nt-n" style="margin:0 0 12px">＋ Nuova nota</button>`+
+  (S.nt.length?S.nt.slice().sort((a,b)=>b.ts-a.ts).map(n=>{const L=n.t.split("\n"),h=L[0]||"Senza titolo",b=L.slice(1).join(" ").trim();return `<div class="nt" data-nt="${n.id}"><b>${esc(h)}</b>${b?`<small>${esc(b)}</small>`:""}<em>${esc(new Date(n.ts).toLocaleDateString("it-IT",{day:"numeric",month:"short"}))}</em></div>`}).join(""):'<p class="em" style="padding:22px">Nessuna nota.<br>Scrivi qui le cose da ricordare.</p>');
+  $("#nt-n").onclick=()=>noteSheet()}
 function noteSheet(id){const n=id?S.nt.find(x=>x.id===id):null;
   sheet(`<h2>${n?"Nota":"Nuova nota"}</h2><label class="f"><span>La prima riga è il titolo</span><textarea id="n-t" rows="12" placeholder="Scrivi qui…">${esc(n?n.t:"")}</textarea></label>
   <button class="cta" id="n-s">Salva</button>${n?'<button class="ghost bad" id="n-d">Elimina nota</button>':""}<button class="ghost" id="n-c">Chiudi</button>`);
   $("#n-c").onclick=closeSheet;if(!n)setTimeout(()=>{const e=$("#n-t");if(e)e.focus()},50);
-  $("#n-s").onclick=()=>{const v=$("#n-t").value.trim();if(!v){toast("Scrivi qualcosa");return}if(n){n.t=v;n.ts=Date.now()}else S.nt.push({id:uid(),t:v,ts:Date.now()});save();closeSheet();anSeg="nt";render();toast("Nota salvata")};
+  $("#n-s").onclick=()=>{const v=$("#n-t").value.trim();if(!v){toast("Scrivi qualcosa");return}if(n){n.t=v;n.ts=Date.now()}else S.nt.push({id:uid(),t:v,ts:Date.now()});save();closeSheet();render();toast("Nota salvata")};
   if(n)$("#n-d").onclick=()=>{if(confirm("Eliminare questa nota?")){S.nt=S.nt.filter(x=>x.id!==n.id);save();closeSheet();render()}}}
 function rPz(){const t=q.trim().toLowerCase(),L=S.pz.filter(p=>!t||p.n.toLowerCase().includes(t)).sort((a,b)=>a.n.localeCompare(b.n,"it"));
   $("#main").innerHTML=`<input class="sr" id="sr" placeholder="Cerca un paziente…" value="${esc(q)}" autocomplete="off"><button class="ghost" id="np" style="margin:0 0 12px">＋ Nuovo paziente</button>`+(L.length?L.map(p=>{
@@ -307,7 +331,8 @@ document.addEventListener("click",e=>{const t=e.target;
   if(t.id==="ov"){closeSheet();return}
   const nb=t.closest("nav button");if(nb){tab=nb.dataset.t;render();window.scrollTo(0,0);return}
   const sn=t.closest("[data-sn]");if(sn){e.stopPropagation();sessSheet(sn.dataset.sn);return}
-  const as=t.closest("[data-an]");if(as){anSeg=as.dataset.an;render();return}
+  const md=t.closest("[data-md]");if(md){mode=md.dataset.md;try{localStorage.setItem("ps_mode",mode)}catch(x){}tab=mode==="pe"?"td":"ag";render();window.scrollTo(0,0);return}
+  const te=t.closest("[data-te]");if(te){todoSheet(te.dataset.te);return}
   const tk=t.closest("[data-tk]");if(tk){const x=S.td.find(y=>y.id===tk.dataset.tk);if(x){x.done=!x.done;x.ts=Date.now();save();render()}return}
   const tx=t.closest("[data-tx]");if(tx){S.td=S.td.filter(y=>y.id!==tx.dataset.tx);save();render();return}
   if(t.closest("[data-tclr]")){if(confirm("Cancellare tutte le attività completate?")){S.td=S.td.filter(y=>!y.done);save();render()}return}
