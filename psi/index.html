@@ -287,13 +287,15 @@ function catSheet(){const C=xcats().slice();
     if(!out.includes("Altro")&&Object.values(ren).includes("Altro"))out.push("Altro");
     S.ex.forEach(e=>{if(ren[e.c])e.c=ren[e.c]});S.set.xc=out;save();closeSheet();render();toast("Categorie salvate")}}
 function expSheet(id){const x=id?S.ex.find(e=>e.id===id):null;
-  sheet(`<h2>${x?"Modifica spesa":"Nuova spesa"}</h2><label class="f"><span>Che spesa è</span><input id="e-t" value="${esc(x?x.t:"")}" placeholder="es. Affitto studio"></label>
+  sheet(`<h2>${x?"Modifica spesa":"Nuova spesa"}</h2>
+  <label class="f"><span>Categoria</span><select id="e-c">${[...new Set([...xcats(),...(x&&x.c?[x.c]:[])])].map(c=>`<option${(x?x.c:"")===c?" selected":""}>${esc(c)}</option>`).join("")}<option value="__new">＋ Nuova categoria…</option></select></label><label class="f" id="e-cw" hidden><span>Nome della nuova categoria</span><input id="e-c2" maxlength="40" placeholder="es. Cancelleria"></label>
   <div class="r2"><label class="f"><span>Importo €</span><input id="e-a" type="number" inputmode="decimal" step="0.01" min="0" value="${x?esc(x.a):""}"></label><label class="f"><span>Data</span><input id="e-d" type="date" value="${esc(x?x.d:today())}"></label></div>
-  <label class="f"><span>Categoria</span><select id="e-c">${[...new Set([...xcats(),...(x&&x.c?[x.c]:[])])].map(c=>`<option${(x?x.c:"")===c?" selected":""}>${esc(c)}</option>`).join("")}<option value="__new">＋ Nuova categoria…</option></select></label><button type="button" class="ghost" id="e-gc" style="margin:-6px 0 8px;font-size:13px">⚙️ Rinomina o elimina categorie</button><label class="f" id="e-cw" hidden><span>Nome della nuova categoria</span><input id="e-c2" maxlength="40" placeholder="es. Cancelleria"></label>
+  <label class="f"><span>Dettagli aggiuntivi (facoltativi)</span><input id="e-t" value="${esc(x&&x.t!==x.c?x.t:"")}" placeholder="es. Affitto di dicembre"></label>
   <button class="cta" id="e-s">Salva</button>${x?'<button class="ghost bad" id="e-x">Elimina</button>':""}<button class="ghost" id="e-cn">Annulla</button>`);
-  $("#e-cn").onclick=closeSheet;$("#e-gc").onclick=catSheet;$("#e-c").onchange=e=>{const n=e.target.value==="__new";$("#e-cw").hidden=!n;if(n)$("#e-c2").focus()};
-  $("#e-s").onclick=()=>{const t=$("#e-t").value.trim(),a=parseFloat($("#e-a").value),d=$("#e-d").value;if(!t){toast("Scrivi che spesa è");return}if(!(a>0)){toast("Scrivi l'importo");return}if(!d){toast("Scegli la data");return}
-    const o=x||{id:uid()};o.t=t;o.a=Math.round(a*100)/100;o.d=d;let cc=$("#e-c").value;if(cc==="__new"){cc=$("#e-c2").value.trim();if(!cc){toast("Scrivi il nome della categoria");return}if(!xcats().includes(cc))S.set.xc=[...xcats(),cc]}o.c=cc;if(!x)S.ex.push(o);spM=d.slice(0,7);save();closeSheet();render();toast("Spesa salvata")};
+  $("#e-cn").onclick=closeSheet;$("#e-c").onchange=e=>{const n=e.target.value==="__new";$("#e-cw").hidden=!n;if(n)$("#e-c2").focus()};
+  $("#e-s").onclick=()=>{const a=parseFloat($("#e-a").value),d=$("#e-d").value;let c=$("#e-c").value;if(c==="__new"){c=$("#e-c2").value.trim();if(!c){toast("Scrivi il nome della categoria");return}}
+    if(!(a>0)){toast("Scrivi l'importo");return}if(!d){toast("Scegli la data");return}
+    const o=x||{id:uid()};o.c=c;o.t=$("#e-t").value.trim()||c;o.a=Math.round(a*100)/100;o.d=d;if(!xcats().includes(c))S.set.xc=[...xcats(),c];if(!x)S.ex.push(o);spM=d.slice(0,7);save();closeSheet();render();toast("Spesa salvata")};
   if(x)$("#e-x").onclick=()=>{if(confirm("Eliminare questa spesa?")){S.ex=S.ex.filter(e=>e.id!==x.id);save();closeSheet();render()}}}
 function detail(id){const a=S.ap.find(x=>x.id===id);if(!a)return;const p=pzOf(a.pid);
   sheet(`<h2>${esc(nameOf(a))}</h2><p class="sb">${esc(fd(a.d))} · ${esc(a.h)}–${esc(endT(a))} · ${a.p>0?eur(a.p):"senza importo"}${a.x?" · <b>disdetta</b>":a.paid?" · <b>pagata</b>":""}</p>${a.x?`<div class="cb"><small>Disdetta</small><b style="font-size:15px;font-weight:500">${xinfo(a).map(esc).join("<br>")}</b></div>`:""}
