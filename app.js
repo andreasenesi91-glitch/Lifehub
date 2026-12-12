@@ -102,11 +102,11 @@ function meta(x){
 function badge(x){const n=dnum(x);if(n===null)return null;
   const late=x.type==="att"||x.type==="alt"?"In ritardo":x.type==="app"?"Passato":"Scaduta da "+(-n)+" g";
   return h("span","bad"+(n<0?" late":n<=7?" soon":""),n<0?late:n===0?"Oggi":n===1?"Domani":"Tra "+n+" g")}
-function renderRt(){const c=$("#rt");if(!c)return;const R=mem.dl.filter(x=>x.type==="scad"&&x.rep&&x.n>1&&!x.done).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+function renderRt(){const c=$("#rt");if(!c)return;const R=mem.dl.filter(x=>x.type==="scad"&&x.rep&&(x.n>1||x.rata)&&!x.done).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   c.hidden=!R.length;const b=$("#rt-b");b.textContent="";
-  R.forEach(x=>{const left=x.left==null?x.n:x.left,paid=x.n-left,r=h("div","row go"),m=h("div","m");r.onclick=()=>openForm("scad",x);
-    m.append(h("div","t",x.title),h("div","sub","Rata "+(paid+1)+" di "+x.n+" · prossima "+fmtD(x.date)+(x.amt>0?" · "+eur(x.amt)+" a rata · restano "+eur(x.amt*left):"")));
-    const bar=h("div");bar.style.cssText="height:8px;border-radius:6px;background:rgba(128,128,128,.25);margin-top:8px;overflow:hidden";const u=h("div");u.style.cssText="height:100%;border-radius:6px;background:#7cc4a4;width:"+Math.round(paid/x.n*100)+"%";bar.append(u);m.append(bar);
+  R.forEach(x=>{const FIN=x.n>1,left=FIN?(x.left==null?x.n:x.left):0,paid=FIN?x.n-left:0,r=h("div","row go"),m=h("div","m");r.onclick=()=>openForm("scad",x);
+    m.append(h("div","t",x.title),h("div","sub",(FIN?"Rata "+(paid+1)+" di "+x.n:"Rata "+(RL[x.rep]||"").toLowerCase()+" · senza fine")+" · prossima "+fmtD(x.date)+(x.amt>0?" · "+eur(x.amt)+(FIN?" a rata · restano "+eur(x.amt*left):" a rata"):"")));
+    if(FIN){const bar=h("div");bar.style.cssText="height:8px;border-radius:6px;background:rgba(128,128,128,.25);margin-top:8px;overflow:hidden";const u=h("div");u.style.cssText="height:100%;border-radius:6px;background:#7cc4a4;width:"+Math.round(paid/x.n*100)+"%";bar.append(u);m.append(bar)}
     r.append(h("span","em","🧾"),m);b.append(r)})}
 function renderDl(){
   try{renderRt()}catch(e){}
@@ -254,7 +254,7 @@ function statsBox(c){
 function upcoming(){const t=iso(new Date()),out=[];
   mem.dl.forEach(x=>{if(!hasCost(x)||x.done||!x.date||(x.xl||"main")!==curL)return;
     let d=x.date,left=x.n>1?(x.left==null?x.n:x.left):(x.rep?24:1),k=x.n>1?x.n-left+1:0;
-    for(let i=0;i<left&&i<36;i++){if(!(i===0&&x.posted===d))out.push({d,t:x.title,a:x.amt,by:x.by,rata:x.n>1?"Rata "+(k+i)+" di "+x.n:(x.rep?"Ripetuta":"")});
+    for(let i=0;i<left&&i<36;i++){if(!(i===0&&x.posted===d))out.push({d,t:x.title,a:x.amt,by:x.by,rata:x.n>1?"Rata "+(k+i)+" di "+x.n:(x.rata?"Rata":(x.rep?"Ripetuta":""))});
       if(!x.rep)break;d=shift(d,x.rep);if(d>iso(new Date(Date.now()+400*864e5)))break}});
   return out.sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))}
 function renderUp(){const b=$("#exu");if(!b)return;b.textContent="";const U=upcoming();
@@ -345,7 +345,7 @@ function openForm(k,x){
   if(k==="scad"||R){
     if(!R)add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Animali","Altro"],g("cat")));
     if(R){add("Ogni quanto",opt(ctl("select","rep"),REPS.filter(q=>q[0]),g("rep","m")));
-      add("Quante rate in tutto",ctl("input","n",{type:"number",inputMode:"numeric",required:true,min:2,max:120,placeholder:"es. 4",value:g("n","")}))}
+      add("Quante rate in tutto (vuoto = finché non la elimini)",ctl("input","n",{type:"number",inputMode:"numeric",min:2,max:120,placeholder:"es. 4",value:g("n","")}))}
     else add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
     const ns=(()=>{const a=allNames().filter(Boolean);if(meName&&!a.includes(meName))a.unshift(meName);return a})(),pb=g("by",""),cs=add(R?"Importo di ogni rata €":"Costo € (facoltativo)",ctl("input","amt",{type:"text",required:R,inputMode:"decimal",placeholder:"es. 120,00",value:g("amt","")?String(g("amt","")).replace(".",","):""}));
     const bw=add("Chi paga",opt(ctl("select","by"),ns.length?ns:[meName||"Io"],pb||(meName&&ns.includes(meName)?meName:"")),"costL"),
@@ -402,7 +402,7 @@ $("#f-new").onsubmit=e=>{e.preventDefault();
   const o={...(editing||{}),type:cur==="rata"?"scad":cur,title:v("title").trim(),date:v("date"),note:v("note").trim(),vis:v("vis")||"shared"};
   if(!editing)o.done=false;
   if(!o.title)return;
-  if(cur==="scad"||cur==="rata"){const RT=cur==="rata";o.cat=RT?"Rata":v("cat");o.rep=v("rep");if(RT){o.rata=true;if(!(parseFloat(v("amt").replace(",","."))>0)){toast("Scrivi l'importo della rata");return}if(!(parseInt(v("n"))>=2)){toast("Quante rate in tutto?");return}}else{delete o.rata}
+  if(cur==="scad"||cur==="rata"){const RT=cur==="rata";o.cat=RT?"Rata":v("cat");o.rep=v("rep");if(RT){o.rata=true;if(!(parseFloat(v("amt").replace(",","."))>0)){toast("Scrivi l'importo della rata");return}if(v("n").trim()!==""&&!(parseInt(v("n"))>=2)){toast("Le rate devono essere almeno 2");return}}else{delete o.rata}
     let t=v("amt").trim().replace(/\s/g,"");if(t.includes(",")&&t.includes("."))t=t.replace(/\./g,"");const a=parseFloat(t.replace(",","."));
     if(a>0&&o.vis!=="me"){o.amt=Math.round(a*100)/100;o.by=v("by");o.xm=v("xm")==="full"?"full":"eq";o.xw=o.xm==="full"?v("xw"):"";if(o.xm==="full"&&(!o.xw||o.xw===o.by)){toast("Servono almeno due persone");return}
       o.xl=v("xl")||curL;if(v("xa")==="no")o.xn=true;else delete o.xn}
@@ -648,3 +648,9 @@ $("#date").textContent=new Date().toLocaleDateString("it-IT",{weekday:"long",day
   }catch(e){}
 })();
 try{if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+
+(()=>{const sh=$("#sheet");let y0=null,dy=0;
+  sh.addEventListener("touchstart",e=>{y0=null;if(sh.scrollTop>0||e.target.closest("input,select,textarea"))return;y0=e.touches[0].clientY;dy=0;sh.style.transition="none"},{passive:true});
+  sh.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){sh.style.transform="translateY("+dy+"px)";if(e.cancelable&&dy>8)e.preventDefault()}else{dy=0;sh.style.transform=""}},{passive:false});
+  sh.addEventListener("touchend",()=>{if(y0==null)return;y0=null;sh.style.transition="transform .2s";if(dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();sh.style.transform="";sh.style.transition=""},180)}else{sh.style.transform="";setTimeout(()=>{sh.style.transition=""},220)}dy=0});
+})();
