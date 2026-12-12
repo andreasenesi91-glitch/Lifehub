@@ -251,7 +251,19 @@ function statsBox(c){
   box.append(h("div","gh","Mese per mese"));
   const g=h("div","mch");M.forEach(m=>{const c1=h("div","mc"+(m.k===cy?" now":"")),b=h("i");b.style.height=Math.max(m.v/mm*100,m.v>0?5:0)+"%";c1.append(h("small",null,m.v?String(Math.round(m.v)):""),b,h("span",null,m.l));g.append(c1)});
   box.append(g);return box}
+function upcoming(){const t=iso(new Date()),out=[];
+  mem.dl.forEach(x=>{if(!hasCost(x)||x.done||!x.date||(x.xl||"main")!==curL)return;
+    let d=x.date,left=x.n>1?(x.left==null?x.n:x.left):(x.rep?24:1),k=x.n>1?x.n-left+1:0;
+    for(let i=0;i<left&&i<36;i++){if(!(i===0&&x.posted===d))out.push({d,t:x.title,a:x.amt,by:x.by,rata:x.n>1?"Rata "+(k+i)+" di "+x.n:(x.rep?"Ripetuta":"")});
+      if(!x.rep)break;d=shift(d,x.rep);if(d>iso(new Date(Date.now()+400*864e5)))break}});
+  return out.sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))}
+function renderUp(){const b=$("#exu");if(!b)return;b.textContent="";const U=upcoming();
+  if(!U.length){b.append(h("div","sub","Nessuna spesa in arrivo per questa lista. Qui compaiono le rate e le scadenze con un costo."));return}
+  let tot=0;U.forEach(u=>{tot+=u.a;const r=h("div","row"),m=h("div","m");m.append(h("div","t",u.t),h("div","sub",fmtD(u.d)+" · paga "+u.by+(u.rata?" · "+u.rata:"")));
+    const a=h("b",null,eur(u.a));a.style.marginLeft="auto";r.append(h("span","em","🗓️"),m,a);b.append(r)});
+  b.append(h("div","sub","Totale in arrivo: "+eur(tot)))}
 function renderEx(){
+  try{renderUp()}catch(e){}
   const mb=$("#mem");mb.textContent="";
   if(!mbs().length)mb.append(h("div","sub","Aggiungi chi partecipa alle spese (te compreso)."));
   mbs().forEach(m=>{const c=h("span","chip",m.name+(m.name===meName?" (tu)":""));c.append(btn("✕","ghost",()=>del("mem",m.id)));mb.append(c)});
