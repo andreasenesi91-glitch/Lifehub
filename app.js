@@ -624,12 +624,12 @@ $("#date").textContent=new Date().toLocaleDateString("it-IT",{weekday:"long",day
     db.collection("people").onSnapshot(s=>{PPL=s.docs.map(d=>d.data());renderSt()},()=>{});
     if(meId){pdocs().onSnapshot(s=>{SRC.pdl=s.docs.map(d=>({...d.data(),vis:"me"}));mergeDl();render()},()=>{})}
     else{try{SRC.pdl=JSON.parse(localStorage.getItem("cio_pdl"))||[]}catch(e){}}
-    if(meId){pdocs("sp").onSnapshot(s=>{SRC.ppu=s.docs.map(d=>({...d.data(),l:"a"}));render()},()=>{})}
+    if(meId){try{pdocs("sp").onSnapshot(s=>{SRC.ppu=s.docs.map(d=>({...d.data(),l:"a"}));render()},()=>{})}catch(e){}}
     else{try{SRC.ppu=JSON.parse(localStorage.getItem("cio_ppu"))||[]}catch(e){}}
     let first=true,firstM=true;
     Object.keys(COL).forEach(k=>db.collection(COL[k]).onSnapshot(s=>{
       if(k==="dl"){SRC.dl=s.docs.map(d=>({...d.data()}));mergeDl()}else mem[k]=s.docs.map(d=>({...d.data()}));
-      if(k==="sp"&&meId)mem.sp.filter(x=>x.l==="a").forEach(x=>{dbh.collection(COL.sp).doc(x.id).delete().then(()=>pdocs("sp").doc(x.id).set(x)).catch(()=>{})});
+      if(k==="sp"&&meId)mem.sp.filter(x=>x.l==="a").forEach(x=>{pdocs("sp").doc(x.id).set(x).then(()=>dbh.collection(COL.sp).doc(x.id).delete()).catch(()=>{})});
       if(first){first=false;$("#mode").textContent="Condivisi con il gruppo «"+((window.__app||{}).gname||"")+"»."}
       if(k==="mem"&&firstM){firstM=false;setTimeout(maybeAsk,300)}
       render()},()=>{}));

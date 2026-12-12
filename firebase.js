@@ -64,7 +64,7 @@ function chooseGroup(u,gref,cancelable){
 }
 function shim(u,gid){
   const P=p=>{const pre="data/users/"+u.uid+"/";
-    if(p.startsWith(pre)){let r=p.slice(pre.length);if(r==="profile")r="meta/profile";else if(r==="lists/deadlines")r="deadlines";return"users/"+u.uid+"/"+r}
+    if(p.startsWith(pre)){let r=p.slice(pre.length);if(r==="profile")r="meta/profile";else if(r==="lists/deadlines")r="deadlines";else if(r==="lists/purchases")r="purchases";return"users/"+u.uid+"/"+r}
     return"groups/"+gid+"/"+p};
   const dref=r=>({set:o=>setDoc(r,o),delete:()=>deleteDoc(r),get:async()=>{const s=await getDoc(r);return{exists:s.exists(),data:()=>s.data()}}});
   const db={collection:p=>{const c=fsCol(fs,P(p));return{onSnapshot:(ok,err)=>onSnapshot(c,s=>ok({docs:s.docs.map(d=>({data:()=>d.data()}))}),err),doc:id=>dref(fsDoc(c,id))}},doc:p=>dref(fsDoc(fs,P(p)))};
