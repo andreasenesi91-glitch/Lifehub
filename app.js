@@ -138,25 +138,31 @@ function spRow(x,pre){
   r.onclick=()=>save("sp",{...x,done:!x.done});
   r.append(h("span","chk",x.done?"✓":""),h("div","m t",(pre?scat(x.text).e+" ":"")+x.text),btn("✕","ghost",ev=>{ev.stopPropagation();del("sp",x.id)}));
   return r}
+let spL="s";try{if(localStorage.getItem("cio_spl")==="a")spL="a"}catch(e){}
+const spIn=()=>mem.sp.filter(x=>(x.l==="a")===(spL==="a"));
 function renderSp(){
-  const box=$("#sp");box.textContent="";
+  const SPL=spIn(),box=$("#sp");box.textContent="";
+  document.querySelectorAll("#sp-l button").forEach(b=>b.classList.toggle("on",b.dataset.l===spL));
+  $("#sp-h").textContent=spL==="a"?"Lista degli acquisti":"Da comprare";$("#sp-seg").style.display=spL==="a"?"none":"";
+  $("#sp-t").placeholder=spL==="a"?"Cosa devi acquistare? (anche più voci con la virgola)":"Aggiungi (anche più voci con la virgola)";
   document.querySelectorAll("#sp-seg button").forEach(b=>b.classList.toggle("on",b.dataset.m===spMode));
-  const left=mem.sp.filter(x=>!x.done).length;
-  $("#sp-n").textContent=mem.sp.length?(left?left+" da prendere":"Tutto preso ✓"):"";
-  if(!mem.sp.length)box.append(h("div","empty","La lista è vuota. Aggiungi qualcosa qui sopra."));
-  if(spMode==="az"){
-    [...mem.sp].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.text.localeCompare(b.text,"it",{sensitivity:"base"})).forEach(x=>box.append(spRow(x,true)));
+  const left=SPL.filter(x=>!x.done).length;
+  $("#sp-n").textContent=SPL.length?(left?left+" da prendere":"Tutto preso ✓"):"";
+  if(!SPL.length)box.append(h("div","empty","La lista è vuota. Aggiungi qualcosa qui sopra."));
+  if(spL==="a"){[...SPL].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.ts||0)-(b.ts||0)).forEach(x=>box.append(spRow(x)))}
+  else if(spMode==="az"){
+    [...SPL].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.text.localeCompare(b.text,"it",{sensitivity:"base"})).forEach(x=>box.append(spRow(x,true)));
   }else{
     const gs=new Map(SO.map(c=>[c,[]]));
-    mem.sp.forEach(x=>gs.get(scat(x.text)).push(x));
+    SPL.forEach(x=>gs.get(scat(x.text)).push(x));
     gs.forEach((arr,c)=>{
       if(!arr.length)return;
       arr.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.ts||0)-(b.ts||0));
       box.append(h("div","gh",c.e+" "+c.n));
       arr.forEach(x=>box.append(spRow(x)))});
   }
-  $("#clr").hidden=!mem.sp.some(x=>x.done);
-  $("#sp-b").style.display=mem.sp.length?"flex":"none";
+  $("#clr").hidden=!SPL.some(x=>x.done);
+  $("#sp-b").style.display=SPL.length?"flex":"none";
 }
 let PPL=[];
 let meName="",meId=null,meDoc=null,meSuggest="",whoShown=false;try{meName=localStorage.getItem("cio_me")||""}catch(e){}
@@ -288,6 +294,7 @@ const TY={
  app:{n:"Appuntamento",s:"Medico, dentista, impegni con ora e luogo",ph:"Che appuntamento? (es. Dentista)",ic:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>'},
  att:{n:"Attività",s:"Faccende e cose da fare in casa",ph:"Cosa c'è da fare? (es. Svuotare asciugatrice)",ic:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'},
  alt:{n:"Altro",s:"Tutto il resto, con i tuoi campi",ph:"Che attività? (es. Palestra)",ic:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>'},
+ rata:{n:"Rata",s:"Pagamento a rate: telefono, finanziamento, elettrodomestico",ph:"Che rata? (es. Rata telefono)",ic:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'},
  ric:{n:"Ricorrenza",s:"Compleanni e anniversari, ogni anno",ph:"Quale ricorrenza? (es. Compleanno di Anna)",ic:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'}
 };
 let cur="scad";
@@ -300,6 +307,7 @@ function openSheet(){
   $("#menu-w").hidden=false;$("#fm").hidden=true;$("#ov").hidden=false}
 let editing=null;
 function openForm(k,x){
+  if(x&&x.rata&&k==="scad")k="rata";const R=k==="rata";
   cur=k;editing=x||null;const f=$("#f-new");f.textContent="";
   $("#fm-h").textContent=(x?"Modifica ":"")+TY[k].n;$("#back").textContent=x?"Chiudi":"‹ Indietro";
   const g=(n,d)=>x&&x[n]!=null?x[n]:d;
@@ -311,13 +319,13 @@ function openForm(k,x){
   add("Titolo",ctl("input","title",{type:"text",required:true,maxLength:80,placeholder:TY[k].ph,value:g("title","")}),"wide");
   add("Data",ctl("input","date",{type:"date",required:true,value:g("date",selDay||iso(new Date()))}));
   const vis=add("Chi lo vede",opt(ctl("select","vis"),[["shared","👥 Tutti"],["me","🔒 Solo io"]],g("vis","shared")));
-  vis.parentElement.firstChild.append(h("em","pro","PRO"));
-  if(k==="scad"){
-    add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Animali","Altro"],g("cat")));
-    const rp=add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
-    const nw=add("Quante volte in tutto (vuoto = sempre)",ctl("input","n",{type:"number",inputMode:"numeric",min:2,max:120,placeholder:"es. 4 per una rata di 4 mesi",value:g("n","")}));
-    const syncN=()=>{nw.parentElement.hidden=!rp.value};rp.addEventListener("change",syncN);syncN();
-    const ns=names(),pb=g("by",""),cs=add("Costo € (facoltativo)",ctl("input","amt",{type:"text",inputMode:"decimal",placeholder:"es. 120,00",value:g("amt","")?String(g("amt","")).replace(".",","):""}));
+  vis.parentElement.firstChild.append(h("em","pro","PRO"));if(R)vis.parentElement.hidden=true;
+  if(k==="scad"||R){
+    if(!R)add("Categoria",opt(ctl("select","cat"),["Assicurazione","Bolletta","Bollo auto","Revisione","Affitto","Animali","Altro"],g("cat")));
+    if(R){add("Ogni quanto",opt(ctl("select","rep"),REPS.filter(q=>q[0]),g("rep","m")));
+      add("Quante rate in tutto",ctl("input","n",{type:"number",inputMode:"numeric",required:true,min:2,max:120,placeholder:"es. 4",value:g("n","")}))}
+    else add("Si ripete",opt(ctl("select","rep"),REPS,g("rep","")));
+    const ns=names(),pb=g("by",""),cs=add(R?"Importo di ogni rata €":"Costo € (facoltativo)",ctl("input","amt",{type:"text",required:R,inputMode:"decimal",placeholder:"es. 120,00",value:g("amt","")?String(g("amt","")).replace(".",","):""}));
     const bw=add("Chi paga",opt(ctl("select","by"),ns.length?ns:[meName||"Io"],pb||(meName&&ns.includes(meName)?meName:"")),"costL"),
       dv=add("Come si divide",ctl("select","xm"),"costL"),dw=add("A carico di",ctl("select","xw"),"costL");
     const fillD=()=>{const oth=[...bw.options].map(o=>o.value).filter(n=>n!==bw.value),om=dv.value||g("xm","eq");dv.textContent="";
@@ -329,7 +337,7 @@ function openForm(k,x){
     cs.addEventListener("input",syncC);bw.addEventListener("change",syncC);dv.addEventListener("change",syncC);vis.addEventListener("change",syncC);
     const xa=add("Aggiungi alla lista spese in automatico",opt(ctl("select","xa"),[["si","Sì, quando arriva la scadenza"],["no","No, non aggiungere"]],g("xn",false)?"no":"si"),"costL"),
       xl=add("In quale lista va messa?",opt(ctl("select","xl"),lists().map(l=>[l.id,l.name]),g("xl","")||curL),"costL");
-    const hc=h("div","sub","Quando arriva il giorno della scadenza, la spesa va in automatico nella sezione Spese.");hc.style.cssText="font-size:13px;margin:-4px 0 4px";hc.className="sub costL";f.append(hc);
+    const hc=h("div","sub",R?"A ogni data di rata, l'importo va in automatico nella lista spese che scegli.":"Quando arriva il giorno della scadenza, la spesa va in automatico nella sezione Spese.");hc.style.cssText="font-size:13px;margin:-4px 0 4px";hc.className="sub costL";f.append(hc);
     cs.parentElement.firstChild.append(h("em","pro","PRO"));syncC();
   }
   if(k==="app"){
@@ -369,15 +377,15 @@ function openForm(k,x){
 }
 $("#f-new").onsubmit=e=>{e.preventDefault();
   const v=n=>{const c=e.target.elements[n];return c?c.value:""};
-  const o={...(editing||{}),type:cur,title:v("title").trim(),date:v("date"),note:v("note").trim(),vis:v("vis")||"shared"};
+  const o={...(editing||{}),type:cur==="rata"?"scad":cur,title:v("title").trim(),date:v("date"),note:v("note").trim(),vis:v("vis")||"shared"};
   if(!editing)o.done=false;
   if(!o.title)return;
-  if(cur==="scad"){o.cat=v("cat");o.rep=v("rep");
+  if(cur==="scad"||cur==="rata"){const RT=cur==="rata";o.cat=RT?"Rata":v("cat");o.rep=v("rep");if(RT){o.rata=true;if(!(parseFloat(v("amt").replace(",","."))>0)){toast("Scrivi l'importo della rata");return}if(!(parseInt(v("n"))>=2)){toast("Quante rate in tutto?");return}}else{delete o.rata}
     let t=v("amt").trim().replace(/\s/g,"");if(t.includes(",")&&t.includes("."))t=t.replace(/\./g,"");const a=parseFloat(t.replace(",","."));
     if(a>0&&o.vis!=="me"){o.amt=Math.round(a*100)/100;o.by=v("by");o.xm=v("xm")==="full"?"full":"eq";o.xw=o.xm==="full"?v("xw"):"";if(o.xm==="full"&&(!o.xw||o.xw===o.by)){toast("Servono almeno due persone");return}
       o.xl=v("xl")||curL;if(v("xa")==="no")o.xn=true;else delete o.xn}
     else{delete o.amt;delete o.by;delete o.xm;delete o.xw;delete o.xl;delete o.posted;delete o.xn}
-    const nn=parseInt(v("n"));if(o.rep&&nn>=2){if(!editing||o.n!==nn||o.left==null)o.left=nn;o.n=nn}else{delete o.n;delete o.left}}
+    const nn=RT?parseInt(v("n")):0;if(o.rep&&nn>=2){if(!editing||o.n!==nn||o.left==null)o.left=nn;o.n=nn}else{delete o.n;delete o.left}}
   if(cur==="app"){o.cat="Appuntamento";o.time=v("time");o.place=v("place").trim();o.rep=v("rep")}
   if(cur==="att"){o.cat="Attività";o.time=v("time");o.who=v("who");o.rep=v("rep");
     if(o.who==="__rot"){const R=[...e.target.querySelectorAll("input[name=rotp]:checked")].map(c=>c.value);if(R.length<2){toast("Scegli almeno due persone per il turno");return}
@@ -449,15 +457,16 @@ function go(t){tab=t;window.scrollTo(0,0);
 $("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="add")openSheet();else go(b.dataset.t)};
 document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>go(t.dataset.go));
 $("#f-sp").onsubmit=e=>{e.preventDefault();const inp=$("#sp-t");
-  inp.value.split(/[,\n]/).map(t=>t.trim()).filter(Boolean).forEach((t,i)=>save("sp",{text:t.slice(0,80),done:false,ts:Date.now()+i}));
+  inp.value.split(/[,\n]/).map(t=>t.trim()).filter(Boolean).forEach((t,i)=>save("sp",{text:t.slice(0,80),done:false,ts:Date.now()+i,...(spL==="a"?{l:"a"}:{})}));
   inp.value="";inp.focus()};
-$("#clr").onclick=()=>mem.sp.filter(x=>x.done).forEach(x=>del("sp",x.id));
+$("#clr").onclick=()=>spIn().filter(x=>x.done).forEach(x=>del("sp",x.id));
 let caT=null;
 $("#clrall").onclick=function(){
   if(this.dataset.c!=="1"){this.dataset.c="1";this.textContent="Tocca ancora per confermare";clearTimeout(caT);
     caT=setTimeout(()=>{this.dataset.c="";this.textContent="Elimina lista"},4000);return}
   clearTimeout(caT);this.dataset.c="";this.textContent="Elimina lista";
-  mem.sp.slice().forEach(x=>del("sp",x.id));toast("Lista eliminata")};
+  spIn().forEach(x=>del("sp",x.id));toast("Lista eliminata")};
+$("#sp-l").onclick=e=>{const b=e.target.closest("button");if(!b)return;spL=b.dataset.l;try{localStorage.setItem("cio_spl",spL)}catch(x){}renderSp()};
 $("#sp-seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;spMode=b.dataset.m;try{localStorage.setItem("cio_spmode",spMode)}catch(x){}renderSp()};
 $("#f-mem").onsubmit=e=>{e.preventDefault();const n=$("#mem-n").value.trim();if(n&&!mbs().some(m=>m.name===n))save("mem",{name:n,list:curL});e.target.reset()};
 let newL=0,ldT=null,inList=false;
