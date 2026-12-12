@@ -57,6 +57,28 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:6px 0;font:6
 .hint{color:var(--mut);font-size:13.5px;margin-bottom:8px}.cb{background:var(--card2);border-radius:18px;padding:14px 16px;margin-bottom:12px}.cb b{display:block;font-size:18px;margin:2px 0}.cb small{display:block;color:var(--mut);font-size:12.5px}
 #toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:11px 18px;z-index:50;box-shadow:var(--sh);font-weight:600;max-width:90vw;text-align:center}#toast[hidden]{display:none}
 input::placeholder,textarea::placeholder{color:#8c7f79;opacity:1}.cb small{font-weight:500}.nt em,.nt small{color:var(--mut)}
+button:hover{filter:brightness(.97)}
+@media (min-width:900px){
+ body{font-size:16px}
+ header button{right:max(14px,calc(50% - 392px))}
+ main{max-width:780px;margin-left:auto;margin-right:auto}
+ .md{max-width:780px;margin:0 auto 14px;padding:0 16px}
+ nav{left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100% - 32px))}
+ #fab{right:max(20px,calc(50% - 390px + 20px))}
+ #ov{align-items:center;justify-content:center}
+ #sh{max-width:560px;border-radius:28px;max-height:88vh;padding-top:22px}.grab{display:none}
+ .kp{grid-template-columns:repeat(3,84px)}.kp button{height:84px}
+ .days{gap:10px}.cd{min-height:64px}
+}
+@media (min-width:1100px){
+ #ov{align-items:stretch;justify-content:flex-end;background:#3a2e2b22}
+ #sh{max-width:480px;width:480px;height:100vh;max-height:100vh;border-radius:28px 0 0 28px;box-shadow:-10px 0 30px #3a2e2b22}
+ body.dr.noscroll{overflow:auto}
+ body.dr main,body.dr .md{margin-left:24px;margin-right:504px;max-width:none}
+ body.dr nav{left:24px;transform:none;width:calc(100vw - 528px)}
+ body.dr #fab{right:calc(480px + 24px)}
+ body.dr #toast{left:calc((100vw - 480px)/2)}
+}
 </style></head><body>
 <header><img id="lg" alt=""><b id="ttl"></b><small id="sub"></small><button id="gear" aria-label="Altro">☰</button></header>
 <div class="md" id="md"></div>
@@ -103,8 +125,8 @@ const sig=()=>S.set.sig?"\n"+S.set.sig:"";
 const waLink=(p,text)=>"https://wa.me/"+phone(p&&p.t)+"?text="+encodeURIComponent(text);
 const remind=a=>{const p=pzOf(a.pid);return waLink(p,"Buongiorno "+first(nameOf(a))+", le ricordo il nostro appuntamento "+fd(a.d)+" alle "+a.h+"."+sig())};
 const init=n=>(String(n||"?").trim()[0]||"?").toUpperCase();
-function sheet(h){menuOpen=false;$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0}
-function closeSheet(){menuOpen=false;$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
+function sheet(h){menuOpen=false;$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll","dr");$("#sh").scrollTop=0}
+function closeSheet(){menuOpen=false;$("#ov").hidden=true;document.body.classList.remove("noscroll","dr");$("#sh").innerHTML=""}
 const ICO={ag:`<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>`,cl:`<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/><circle cx="8.5" cy="17.2" r=".6"/><circle cx="12" cy="17.2" r=".6"/>`,pz:`<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 6.2M17.5 14.3c2.2.5 3.6 2.4 3.6 5.2"/>`,pg:`<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2a3.6 3.6 0 1 0 0 5.6M8.3 11h5M8.3 13h5"/>`,an:`<path d="M4.5 19.5l1-4L16.8 4.2a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8.5 18.5z"/><path d="M14.5 6.5l3 3M12 19.5h8"/>`,td:`<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/>`};
 const NAVS={pz:[["ag","Agenda"],["cl","Calendario"],["pz","Pazienti"],["pg","Pagamenti"]],pe:[["td","Da fare"],["pc","Calendario"],["nt","Note"]]};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[k==="pc"?"cl":k==="nt"?"an":k]}</svg>`;
@@ -327,6 +349,7 @@ document.addEventListener("click",e=>{if(window.__blk&&Date.now()<window.__blk){
   sh.addEventListener("touchmove",e=>{const d=e.touches[0].clientY-y0;if(!on){if(d>8&&sh.scrollTop<=0)on=true;else return}dy=Math.max(0,d);sh.style.transform="translateY("+dy+"px)";if(e.cancelable)e.preventDefault()},{passive:false});
   const end=()=>{sh.style.transition="transform .2s";if(on)window.__blk=Date.now()+600;if(on&&dy>110){sh.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();sh.style.transition="";sh.style.transform=""},180)}else{sh.style.transform="";setTimeout(()=>sh.style.transition="",220)}on=false;dy=0};
   sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)})();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ov").hidden)closeSheet()});
 document.addEventListener("click",e=>{const t=e.target;
   if(t.id==="ov"){closeSheet();return}
   const nb=t.closest("nav button");if(nb){tab=nb.dataset.t;render();window.scrollTo(0,0);return}
