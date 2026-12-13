@@ -24,7 +24,12 @@ const wasteTomorrow=cfg=>{
   for(const id of Object.keys(TY)){const s=r[id];if(s===1||(s===2&&ab==="A")||(s===3&&ab==="B"))out.push(id==="altro"&&cfg.o?cfg.o:TY[id])}
   return out};
 const nowMs=Date.now();
-const gcache={},wcache={},ncache={},bcache={};
+const gcache={},wcache={},ncache={},bcache={},ecache={};
+const eurF=n=>n.toLocaleString("it-IT",{maximumFractionDigits:0})+" €";
+const getE=async gid=>{if(!ecache[gid]){const g=db.collection("groups").doc(gid);const [es,bs,ms]=await Promise.all([list(g.collection("expenses")),list(g.collection("explists")),list(g.collection("members"))]);ecache[gid]={es,bs,ms}}return ecache[gid]};
+const netOf=(E,ms,l)=>{const ex=E.filter(e=>(e.list||"main")===l),names=new Set(ms.filter(m=>(m.list||"main")===l).map(m=>m.name));
+  ex.forEach(e=>{if(e.by)names.add(e.by);if(e.who)names.add(e.who)});const ns=[...names],net={};ns.forEach(n=>net[n]=0);
+  ex.forEach(e=>{const a=+e.amt||0;if(!e.by||!a)return;net[e.by]+=a;if(e.mode==="full"&&e.who)net[e.who]-=a;else ns.forEach(n=>net[n]-=a/ns.length)});return net};
 const users=await db.collection("users").listDocuments();
 let sent=0;
 const shiftF=(d,r)=>{const x=new Date(d+"T12:00:00Z"),dd=x.getUTCDate();
@@ -37,7 +42,7 @@ for(const uref of users){
   const P=ps.exists?ps.data():{};
   const tokens=P.tokens||[];
   if(!tokens.length)continue;
-  const wantAl=P.al!==false,wantBud=["a","100","0"].includes(P.bud)?P.bud:"a";
+  const wantNx=P.nx!==false,wantAu=P.au!==false,wantRi=P.ri!==false,wantSl=P.sl!==false,wantMo=P.mo!==false,wantAl=P.al!==false,wantBud=["a","100","0"].includes(P.bud)?P.bud:"a";
   const slot=[8,12,19].includes(P.slot)?P.slot:8,wantWaste=P.waste!==false,early=P.early!==false,wantTurn=P.turn!==false;
   let sentMap=null,dirty=false;const aref=uref.collection("meta").doc("alerts");
   const getMap=async()=>{if(!sentMap){const a=await aref.get();sentMap=a.exists?a.data():{}}return sentMap};
@@ -61,9 +66,12 @@ for(const uref of users){
       if(sm[k]||nowMs<at||nowMs>at+90*60000)continue;
       const mins=Math.round((ev-nowMs)/60000);
       alerts.push({k,title:"⏰ "+x.title,body:(mins<=1?"Adesso":mins<60?"Tra "+mins+" minuti":mins<1440?"Tra "+Math.round(mins/60)+" ore":"Domani")+(x.time?" · "+x.time:"")+(x.place?" · "+x.place:"")})}}}
+  // nuova spesa registrata da un'altra persona (ultimi 35 minuti)
+  if(gid&&!test&&wantNx&&myName){const E=(await getE(gid)).es,rec=E.filter(e=>!e.settle&&!e.auto&&e.ts&&nowMs-e.ts<35*60000&&e.ts<=nowMs+60000&&e.by&&e.by!==myName);
+    if(rec.length){const sm=await getMap();for(const e of rec.slice(0,3)){const k="ex@"+e.id;if(sm[k])continue;alerts.push({k,title:"💶 Nuova spesa",body:e.by+" ha speso "+eurF(+e.amt||0)+(e.text?" · "+e.text:"")})}}}
   // budget mensile delle liste spese: avviso all'80% e al 100%
   if(gid&&!test&&wantBud!=="0"){
-    if(!(gid in bcache)){try{const g=db.collection("groups").doc(gid),[bs,es]=await Promise.all([list(g.collection("explists")),list(g.collection("expenses"))]),ym=today.slice(0,7),sp={};
+    if(!(gid in bcache)){try{const {es,bs}=await getE(gid),ym=today.slice(0,7),sp={};
       for(const e of es){if(e.settle||!e.ts||tz(new Date(e.ts)).slice(0,7)!==ym)continue;const l=e.list||"main";sp[l]=(sp[l]||0)+(+e.amt||0)}
       bcache[gid]={ym,sp,bud:bs.filter(b=>b.bud&&b.amt>0),names:Object.fromEntries(bs.filter(b=>!b.bud).map(b=>[b.id,b.name])),inc:{}};
       for(const x of (gcache[gid]||[])){if(x.type!=="scad"||!(x.amt>0)||!x.by||x.vis==="me"||x.xn===true||x.done||!x.date)continue;const l=x.xl||"main",sk=x.sk||[];let d=x.date,left=x.n>1?(x.left==null?x.n:x.left):(x.rep?24:1),i=0,g=0;
@@ -88,6 +96,19 @@ for(const uref of users){
     if(td.length)parts.push(fmt("📌 Oggi",td));
     if(tm.length)parts.push(fmt("🗓️ Domani",tm));
     if(soon.length)parts.push(fmt("⏳ Tra 7 giorni",soon));
+    // rate e scadenze con costo: oggi e domani
+    {const oggi=[],dom=[];for(const x of items){if(x.type!=="scad"||!(x.amt>0)||!x.by||x.vis==="me"||x.xn===true||x.done||!x.date)continue;const n=dn(x.date);
+      if(n===0&&wantAu)oggi.push(x.title+" "+eurF(x.amt));else if(n===1&&wantRi)dom.push(x.title+" "+eurF(x.amt))}
+      if(oggi.length)parts.push(fmt("💶 Oggi si addebita",oggi));if(dom.length)parts.push(fmt("💶 Domani si addebita",dom))}
+    if(gid&&myName&&(wantSl||wantMo)){
+      const dow=new Date(today+"T12:00:00Z").getUTCDay(),first=today.slice(8)==="01";
+      if((wantSl&&dow===1)||(wantMo&&first)){const {es,bs,ms}=await getE(gid),nmL=l=>l==="main"?"Spese casa":((bs.find(b=>b.id===l)||{}).name||"Lista spese"),
+        ls=[...new Set(es.map(e=>e.list||"main"))];
+        if(wantSl&&dow===1){const dv=[];for(const l of ls){const v=netOf(es,ms,l)[myName];if(v!==undefined&&v<-5)dv.push(nmL(l)+" "+eurF(-v))}if(dv.length)parts.push(fmt("💸 Devi ancora pagare",dv))}
+        if(wantMo&&first){const pd=new Date(today+"T12:00:00Z");pd.setUTCDate(0);const pm=pd.toISOString().slice(0,7),mn=new Intl.DateTimeFormat("it-IT",{month:"long",timeZone:"UTC"}).format(pd),rows=[];
+          for(const l of ls){let t=0;for(const e of es){if((e.list||"main")===l&&!e.settle&&e.ts&&tz(new Date(e.ts)).slice(0,7)===pm)t+=+e.amt||0}if(t<=0)continue;
+            const bd=bs.find(b=>b.bud&&b.amt>0&&b.id==="bud_"+l);rows.push(nmL(l)+" "+eurF(t)+(bd?" (budget "+Math.round(t/bd.amt*100)+"%)":""))}
+          if(rows.length)parts.push(fmt("📊 Spese di "+mn,rows))}}}
   }
   if(doWaste&&gid){
     if(!(gid in wcache)){try{const w=await db.collection("groups").doc(gid).collection("waste").doc("cfg").get();wcache[gid]=w.exists?JSON.parse(w.data().json):null}catch(e){wcache[gid]=null}}

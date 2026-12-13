@@ -20,7 +20,7 @@ function season(){
 season();setInterval(season,600000);
 
 /* ---------- interruttori in Impostazioni ---------- */
-const DEF={wx:"0",snd:"1",pslot:"8",pwaste:"1",pearly:"1",pturn:"1",pal:"1",pbud:"a",ev:"1"};
+const DEF={wx:"0",snd:"1",pslot:"8",pwaste:"1",pearly:"1",pturn:"1",pal:"1",pbud:"a",pnx:"1",pau:"1",pri:"1",psl:"1",pmo:"1",ev:"1"};
 function applyPrefs(){
   QA(".cvc .tg").forEach(g=>{const k=g.dataset.k,v=get(k,DEF[k]);g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))});
 }
@@ -191,9 +191,9 @@ function remind(){
 
 
 /* ---------- notifiche push ---------- */
-window.__pushPrefs=()=>({slot:+get("pslot","8"),waste:get("pwaste","1")==="1",early:get("pearly","1")==="1",turn:get("pturn","1")==="1",al:get("pal","1")==="1",bud:get("pbud","a")});
+window.__pushPrefs=()=>({slot:+get("pslot","8"),waste:get("pwaste","1")==="1",early:get("pearly","1")==="1",turn:get("pturn","1")==="1",al:get("pal","1")==="1",bud:get("pbud","a"),nx:get("pnx","1")==="1",au:get("pau","1")==="1",ri:get("pri","1")==="1",sl:get("psl","1")==="1",mo:get("pmo","1")==="1"});
 document.addEventListener("click",e=>{const b=e.target.closest(".cvc .tg button");if(!b)return;
-  const k=b.closest(".tg").dataset.k;if(!/^p(slot|waste|early|turn|al|bud)$/.test(k))return;
+  const k=b.closest(".tg").dataset.k;if(!/^p(slot|waste|early|turn|al|bud|nx|au|ri|sl|mo)$/.test(k))return;
   if(get("push","")==="1"&&window.__push&&window.__push.save)window.__push.save(window.__pushPrefs()).catch(()=>{})});
 function pushUI(){
   const b=Q("#pn-b"),t=Q("#pn-s");if(!b)return;
