@@ -215,3 +215,14 @@ html[data-nopro] .pro{display:none}
 #evd{display:none}#hs .hs-r{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd,rgba(0,0,0,.08));padding:10px 0;color:inherit;font:inherit;display:flex;align-items:center;gap:10px}#hs .hs-ck{color:var(--ac,#2d6a5d);font-weight:800;font-size:18px}
 #s-dc .dcf{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}#s-dc .dcf button{flex:none;border:0;border-radius:14px;padding:8px 12px;background:var(--bd);color:var(--tx);font:inherit;font-size:14px}#s-dc .dcf button.on{background:var(--ac);color:var(--acx)}
 #dc .row{margin:6px 0}#dc .em{font-size:22px;width:34px;text-align:center}
+
+/* v77: barra delle sezioni spese a riquadri */
+#s-ex #ex-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:none;padding:0;border-radius:0;margin:8px 0 12px}
+#s-ex #ex-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:8px 4px;border-radius:16px;border:1.5px solid var(--bd,rgba(0,0,0,.1));background:var(--card);color:var(--tt);font-size:13px;font-weight:600;line-height:1.15;box-shadow:0 1px 3px rgba(60,30,10,.08);transition:transform .12s}
+#s-ex #ex-seg button i{font-style:normal;font-size:20px;line-height:1}
+#s-ex #ex-seg button .pro{margin:0 0 0 3px;font-size:9px;padding:1px 5px}
+#s-ex #ex-seg button.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2);transform:translateY(-1px)}
+#s-ex #ex-seg button:active{transform:scale(.96)}
+#s-ex #ex-seg button i{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+#s-ex #ex-seg button.on i{background:rgba(255,255,255,.22);color:#fff}
+#s-ex #ex-seg button{min-height:80px;gap:5px}

@@ -24,7 +24,7 @@ const wasteTomorrow=cfg=>{
   for(const id of Object.keys(TY)){const s=r[id];if(s===1||(s===2&&ab==="A")||(s===3&&ab==="B"))out.push(id==="altro"&&cfg.o?cfg.o:TY[id])}
   return out};
 const nowMs=Date.now();
-const gcache={},wcache={},ncache={};
+const gcache={},wcache={},ncache={},bcache={};
 const users=await db.collection("users").listDocuments();
 let sent=0;
 const fmt=(l,a)=>l+": "+a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"");
@@ -56,6 +56,16 @@ for(const uref of users){
       if(sm[k]||nowMs<at||nowMs>at+90*60000)continue;
       const mins=Math.round((ev-nowMs)/60000);
       alerts.push({k,title:"⏰ "+x.title,body:(mins<=1?"Adesso":mins<60?"Tra "+mins+" minuti":mins<1440?"Tra "+Math.round(mins/60)+" ore":"Domani")+(x.time?" · "+x.time:"")+(x.place?" · "+x.place:"")})}}}
+  // budget mensile delle liste spese: avviso all'80% e al 100%
+  if(gid&&!test){
+    if(!(gid in bcache)){try{const g=db.collection("groups").doc(gid),[bs,es]=await Promise.all([list(g.collection("explists")),list(g.collection("expenses"))]),ym=today.slice(0,7),sp={};
+      for(const e of es){if(e.settle||!e.ts||tz(new Date(e.ts)).slice(0,7)!==ym)continue;const l=e.list||"main";sp[l]=(sp[l]||0)+(+e.amt||0)}
+      bcache[gid]={ym,sp,bud:bs.filter(b=>b.bud&&b.amt>0),names:Object.fromEntries(bs.filter(b=>!b.bud).map(b=>[b.id,b.name]))}}catch(e){bcache[gid]={ym:"",sp:{},bud:[],names:{}}}}
+    const B=bcache[gid];
+    if(B.bud.length){const sm=await getMap(),eur=n=>n.toLocaleString("it-IT",{maximumFractionDigits:0})+" €";
+      for(const b of B.bud){const l=b.id.slice(4),s=B.sp[l]||0,p=s/b.amt,nm=l==="main"?"Spese casa":(B.names[l]||"Lista spese");
+        const th=p>=1?100:p>=.8?80:0;if(!th)continue;const k="bud"+th+"@"+B.ym+"@"+l;if(sm[k])continue;
+        alerts.push({k,title:th===100?"🔴 Budget superato":"🟠 Sei all'80% del budget",body:nm+": speso "+eur(s)+" su "+eur(b.amt)+" questo mese"})}}}
   if(!doDl&&!doWaste&&!alerts.length)continue;
   if(doDl){
     const late=[],td=[],tm=[],soon=[];
@@ -80,7 +90,7 @@ for(const uref of users){
   for(const a of alerts){
     const r=await msg.sendEachForMulticast({tokens,data:{title:a.title,body:a.body},webpush:{headers:{Urgency:"high",TTL:"3600"}}});
     sent+=r.successCount;sentMap[a.k]=nowMs;dirty=true}
-  const save=async()=>{if(!dirty)return;const keep=Object.fromEntries(Object.entries(sentMap).filter(([,v])=>typeof v==="number"&&nowMs-v<10*864e5));await aref.set(keep)};
+  const save=async()=>{if(!dirty)return;const keep=Object.fromEntries(Object.entries(sentMap).filter(([k,v])=>typeof v==="number"&&nowMs-v<(k.startsWith("bud")?40:10)*864e5));await aref.set(keep)};
   if(!test){if(doDl){(await getMap())[dgK]=nowMs;dirty=true}if(doWaste){(await getMap())[waK]=nowMs;dirty=true}}
   await save();
   if(!parts.length&&!test)continue;

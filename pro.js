@@ -17,6 +17,7 @@ const PRO={
     ["🏠","Più case","Passa da una casa all'altra senza uscire dall'account"],
     ["🎃","Eventi speciali","Natale, Pasqua, Halloween, Ferragosto e San Valentino sulla casa"],
     ["🗓️","Spese in arrivo","Le rate e le scadenze con un costo, mese per mese, con il totale da mettere da parte"],
+    ["🎯","Budget mensile","Fissi un tetto di spesa al mese per ogni lista e l'app ti avvisa quando lo superi"],
     ["⏭️","Salta rata","Salta una rata o una scadenza ripetuta (es. la donna delle pulizie sotto Natale)"],
     ["🧾","Rate in automatico sulle spese","Ogni rata finisce da sola nella lista spese che scegli"],
     ["💶","Chi paga quanto","Grafici e riepilogo per persona e per mese"]

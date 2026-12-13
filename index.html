@@ -2,7 +2,7 @@
 <html lang="it"><head><meta charset="utf-8">
 <title>Life Hub</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=76">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=77">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#81d8d0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Life Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=76"><link id="skin" rel="stylesheet" href="casa.css?v=76"><script>(function(){try{var t=localStorage.getItem("cio_theme")||"auto",d=new Date(),h=d.getHours()+d.getMinutes()/60,m=d.getMonth(),SR=[7.6,7.1,6.4,6.7,6,5.6,5.8,6.3,6.9,7.4,6.8,7.4],SS=[17.1,17.7,18.3,20,20.5,21,21,20.5,19.7,18.8,17,16.7];document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(h<SR[m]||h>=SS[m]+.3?"dark":"light")}catch(e){}})()</script></head><body>
+<link rel="stylesheet" href="style.css?v=77"><link id="skin" rel="stylesheet" href="casa.css?v=77"><script>(function(){try{var t=localStorage.getItem("cio_theme")||"auto",d=new Date(),h=d.getHours()+d.getMinutes()/60,m=d.getMonth(),SR=[7.6,7.1,6.4,6.7,6,5.6,5.8,6.3,6.9,7.4,6.8,7.4],SS=[17.1,17.7,18.3,20,20.5,21,21,20.5,19.7,18.8,17,16.7];document.documentElement.dataset.theme=t==="light"||t==="dark"?t:(h<SR[m]||h>=SS[m]+.3?"dark":"light")}catch(e){}})()</script></head><body>
 <div class="date" id="date"></div><h1 id="hi">Life Hub<small id="hi-n"></small><button id="pp" type="button" aria-label="Animali"></button></h1><script>try{var n=localStorage.getItem("cio_me");if(n)document.getElementById("hi-n").textContent=n;var hh=new Date().getHours();document.getElementById("hi-n").dataset.g=(hh<5?"Buonanotte":hh<13?"Buongiorno":hh<18?"Buon pomeriggio":"Buonasera")+", "}catch(e){}</script><button id="av" type="button" aria-label="Impostazioni"><svg viewBox="0 0 52 52" width="50" height="50" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C98A58"/><stop offset="1" stop-color="#8E5732"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1BC"/><stop offset=".55" stop-color="#E9BE5C"/><stop offset="1" stop-color="#C08F2E"/></linearGradient></defs><circle cx="26" cy="26" r="24" fill="url(#gw)" stroke="#4A2C1A" stroke-width="2.6"/><g fill="none" stroke="#6E4326" stroke-width="1" opacity=".55" stroke-linecap="round"><path d="M8 18q18-7 36 0M6 27q20-6 40 0M8 36q18 7 36 0"/></g><circle cx="26" cy="26" r="21" fill="none" stroke="#E0A874" stroke-width="1.2" opacity=".6"/><g class="cog"><path d="M23.97 14.38 L24.42 10.58 L27.58 10.58 L28.03 14.38 L32.79 16.35 L35.79 13.98 L38.02 16.21 L35.65 19.21 L37.62 23.97 L41.42 24.42 L41.42 27.58 L37.62 28.03 L35.65 32.79 L38.02 35.79 L35.79 38.02 L32.79 35.65 L28.03 37.62 L27.58 41.42 L24.42 41.42 L23.97 37.62 L19.21 35.65 L16.21 38.02 L13.98 35.79 L16.35 32.79 L14.38 28.03 L10.58 27.58 L10.58 24.42 L14.38 23.97 L16.35 19.21 L13.98 16.21 L16.21 13.98 L19.21 16.35ZM21.40 26.00a4.60 4.60 0 1 0 9.20 0a4.60 4.60 0 1 0 -9.20 0Z" fill="url(#gb)" fill-rule="evenodd" stroke="#4A2C1A" stroke-width="2" stroke-linejoin="round"/><path d="M17 21a10.5 10.5 0 0 1 8-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g><circle cx="26" cy="5.5" r="1.4" fill="#4A2C1A"/><circle cx="26" cy="46.5" r="1.4" fill="#4A2C1A"/></svg></button>
 <div id="bell"><b id="bell-n">Casa</b><i></i></div>
 <div id="wx"></div><div id="smoke"><i></i><i></i><i></i></div><div id="lights"></div>
@@ -43,7 +43,7 @@
 <div id="ex-list" hidden>
 <button class="back" id="ex-back" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Tutte le liste</button>
 <div id="ex-name"></div>
-<div class="seg" id="ex-seg"><button data-p="add">Aggiungi</button><button data-p="bal">Saldi</button><button data-p="up">In arrivo <em class="pro">PRO</em></button><button data-p="hist">Storico</button><button data-p="ppl">Gestisci</button></div>
+<div class="seg" id="ex-seg"><button data-p="add"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5.5 9.5V20h13V9.5"/><path d="M12 12.5v5M9.5 15h5"/></svg></i>Aggiungi</button><button data-p="bal"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6"/><path d="M6 14h12M15 11l3 3-3 3"/><path d="M18 20H6M9 17l-3 3 3 3"/></svg></i>Saldi</button><button data-p="up"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v-7a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v7z"/><path d="M8 12h5"/><path d="M12 17v4M8 21h8"/><path d="M17 5V2h3v2"/></svg></i>In arrivo <em class="pro">PRO</em></button><button data-p="bud"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v3H8z"/><path d="M6 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><circle cx="12" cy="14" r="3"/><path d="M12 12.8v2.4"/></svg></i>Budget <em class="pro">PRO</em></button><button data-p="hist"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></i>Storico</button><button data-p="ppl"><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7"/><circle cx="9" cy="13" r="2"/><circle cx="15" cy="13" r="2"/><path d="M5.5 20a3.5 3.5 0 0 1 7 0M11.5 20a3.5 3.5 0 0 1 7 0"/></svg></i>Gestisci</button></div>
 <div class="card xp" data-p="add"><b id="ex-h">Nuova spesa</b><form id="f-ex" style="margin-top:8px">
 <label class="fl wide"><span>Cosa è stato pagato</span><input id="ex-t" placeholder="es. Cena, bolletta luce" required maxlength="80"></label>
 <label class="fl"><span>Importo €</span><input id="ex-a" inputmode="decimal" placeholder="0,00" required></label>
@@ -51,6 +51,7 @@
 <label class="fl wide"><span>Come si divide</span><select id="ex-m"></select></label>
 <label class="fl wide" id="ex-wl" hidden><span>A carico di</span><select id="ex-w"></select></label>
 <button class="btn f" id="ex-sub">Registra spesa</button><button class="btn f sec" id="ex-cx" type="button" hidden>Annulla modifica</button><button class="btn f sec dng" id="ex-del" type="button" hidden>Elimina spesa</button></form></div>
+<div class="card xp" data-p="bud" id="bud"></div>
 <div class="card xp" data-p="bal"><b>Chi deve pagare</b><div id="bal"></div></div>
 <div class="card xp" data-p="up"><b>Spese in arrivo <em class="pro">PRO</em></b><div id="exu" style="margin-top:6px"></div></div>
 <div class="card xp" data-p="hist"><b>Storico spese</b><div id="exl"></div></div>
@@ -121,7 +122,7 @@
 <div id="toast"></div>
 
 <script>window.__ready=new Promise(r=>{window.__go=r})</script>
-<script type="module" src="firebase.js?v=76"></script>
-<script src="app.js?v=76"></script><script src="extra.js?v=76"></script><script src="waste.js?v=76"></script><script src="pets.js?v=76"></script><script src="info.js?v=76"></script><script src="pro.js?v=76"></script><script src="attach.js?v=76"></script><script src="docs.js?v=76"></script>
-<script src="houses.js?v=76"></script>
-<script src="events.js?v=76"></script><script>/*lhxg*/(function(){var sx=0;addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});var sy=0;addEventListener("scroll",function(){if(window.scrollX)scrollTo(0,scrollY)},{passive:true})})()</script></body></html>
+<script type="module" src="firebase.js?v=77"></script>
+<script src="app.js?v=77"></script><script src="extra.js?v=77"></script><script src="waste.js?v=77"></script><script src="pets.js?v=77"></script><script src="info.js?v=77"></script><script src="pro.js?v=77"></script><script src="attach.js?v=77"></script><script src="docs.js?v=77"></script>
+<script src="houses.js?v=77"></script>
+<script src="events.js?v=77"></script><script>/*lhxg*/(function(){var sx=0;addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});var sy=0;addEventListener("scroll",function(){if(window.scrollX)scrollTo(0,scrollY)},{passive:true})})()</script></body></html>

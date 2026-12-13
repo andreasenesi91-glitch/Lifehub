@@ -285,7 +285,31 @@ function renderUp(){const b=$("#exu");if(!b)return;b.textContent="";const U=upco
     if(u.rep){const sb=h("button","ghost","Salta ");sb.append(h("em","pro","PRO"));sb.type="button";sb.style.cssText="margin-left:8px;padding:6px 10px;font-size:12px;min-height:0;width:auto";sb.onclick=()=>skipRata(u);r.append(sb)}
     b.append(r)});fin();
   b.append(h("div","sub","Totale in arrivo: "+eur(tot)))}
+function budAmt(l){const d=mem.lists.find(x=>x.bud&&x.id==="bud_"+l);return d?d.amt:0}
+function monthSpent(l){const n=new Date(),k=n.getFullYear()*12+n.getMonth();let t=0;mem.ex.forEach(e=>{if((e.list||"main")!==l||e.settle||!e.ts)return;const d=new Date(e.ts);if(d.getFullYear()*12+d.getMonth()===k)t+=e.amt});return t}
+let budEd=false;
+function renderBud(){const c=$("#bud");if(!c)return;c.textContent="";
+  const B=budAmt(curL),sp=monthSpent(curL),hd=h("b",null,"Budget del mese ");hd.append(h("em","pro","PRO"));c.append(hd);
+  const form=(val)=>{const f=h("form"),i=h("input","h");i.inputMode="decimal";i.placeholder="Quanto vuoi spendere al mese? (€)";i.value=val||"";i.autocomplete="off";
+    const b=h("button","btn","Salva budget");b.type="submit";f.style.marginTop="8px";f.append(i,b);
+    f.onsubmit=ev=>{ev.preventDefault();let t=i.value.trim().replace(/\s/g,"");if(t.includes(",")&&t.includes("."))t=t.replace(/\./g,"");const a=Math.round(parseFloat(t.replace(",","."))*100)/100;
+      if(!(a>0)){toast("Scrivi un importo");return}
+      budEd=false;save("lists",{id:"bud_"+curL,bud:true,amt:a,name:"",ts:0});toast("Budget salvato")};return f};
+  c.style.borderLeft="";
+  if(!B){c.append(h("div","sub","Fissa quanto vuoi spendere al mese in questa lista: ti avviso con una notifica quando arrivi all'80% e quando superi il limite."),form(""));return}
+  const p=sp/B,pc=Math.round(p*100),col=p>=1?"#D64545":p>=.8?"#F08A24":"#3FA66B";c.style.borderLeft="6px solid "+col;
+  const bar=h("div","bar"),fl=h("i");fl.style.width=Math.min(p*100,100)+"%";fl.style.background=col;bar.style.margin="10px 0 6px";bar.append(fl);
+  const t=h("div","sub");t.append("Speso ",h("b",null,eur(sp)),document.createTextNode(" su "+eur(B)+" · "+pc+"%"));
+  const m=h("div","sub");m.style.color=col;m.style.fontWeight="700";
+  m.textContent=p>=1?"Budget superato di "+eur(sp-B):p>=.8?"Attenzione: restano solo "+eur(B-sp):"Restano "+eur(B-sp)+" questo mese";
+  const big=h("div",null,pc+"%");big.style.cssText="font-size:40px;font-weight:800;line-height:1.1;margin-top:8px;color:"+col;c.append(big,bar,t,m);
+  const row=h("div");row.style.cssText="display:flex;gap:8px;margin-top:8px";
+  row.append(btn(budEd?"Chiudi":"Modifica","btn sec",()=>{budEd=!budEd;renderBud()}),btn("Rimuovi","btn sec dng",()=>{del("lists","bud_"+curL);budEd=false;toast("Budget rimosso")}));
+  c.append(row);if(budEd)c.append(form(String(B)));const nt=h("div","sub","🔔 Ricevi una notifica quando arrivi all'80% e quando superi il budget (servono le notifiche attive).");nt.style.cssText="margin-top:10px;font-size:13px";c.append(nt)}
+function budCheck(add){const B=budAmt(curL);if(!B)return"";const a=monthSpent(curL),b=a+add;
+  return a<B&&b>=B?"⚠️ Spesa registrata: hai superato il budget del mese":a<B*.8&&b>=B*.8?"Spesa registrata: sei all'80% del budget del mese":""}
 function renderEx(){
+  try{renderBud()}catch(e){}
   try{renderUp()}catch(e){}
   const mb=$("#mem");mb.textContent="";
   if(!mbs().length)mb.append(h("div","sub","Aggiungi chi partecipa alle spese (te compreso)."));
@@ -516,7 +540,7 @@ $("#sp-l").onclick=e=>{const b=e.target.closest("button");if(!b)return;spL=b.dat
 $("#sp-seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;spMode=b.dataset.m;try{localStorage.setItem("cio_spmode",spMode)}catch(x){}renderSp()};
 $("#f-mem").onsubmit=e=>{e.preventDefault();const n=$("#mem-n").value.trim();if(n&&!mbs().some(m=>m.name===n))save("mem",{name:n,list:curL});e.target.reset()};
 let newL=0,ldT=null,inList=false;
-function lists(){return[{id:"main",name:"Spese casa"},...[...mem.lists].sort((a,b)=>(a.ts||0)-(b.ts||0))]}
+function lists(){return[{id:"main",name:"Spese casa"},...[...mem.lists].filter(x=>!x.bud).sort((a,b)=>(a.ts||0)-(b.ts||0))]}
 function lemo(n){const t=(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();for(const [re,e] of EM)if(re.test(t))return e;return"🧾"}
 function syncLset(){$("#lset").hidden=!(exTab==="ppl"&&curL!=="main")}
 function setList(id){
@@ -548,7 +572,7 @@ $("#ls-del").onclick=function(){
   const id=curL;
   mem.ex.filter(x=>x.list===id).forEach(x=>del("ex",x.id));
   mem.mem.filter(x=>x.list===id).forEach(x=>del("mem",x.id));
-  del("lists",id);inList=false;setList("main");toast("Lista eliminata")};
+  mem.lists.filter(x=>x.bud&&x.id==="bud_"+id).forEach(x=>del("lists",x.id));del("lists",id);inList=false;setList("main");toast("Lista eliminata")};
 let exTab="bal",exEd=null;
 function setExTab(p){if(p!=="add"&&exEd)resetExForm();exTab=p;document.querySelectorAll("#ex-seg button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
   document.querySelectorAll("#s-ex .xp").forEach(c=>c.hidden=c.dataset.p!==p);syncLset();window.scrollTo(0,0)}
@@ -561,8 +585,8 @@ $("#f-ex").onsubmit=e=>{e.preventDefault();
   if(mode==="full"&&(!who||who===by)){toast("Servono almeno due persone");return}
   const o={text:$("#ex-t").value.trim(),amt:Math.round(a*100)/100,by,mode,who:mode==="full"?who:""};
   if(exEd){save("ex",{...exEd,...o});resetExForm();setExTab("hist");toast("Spesa aggiornata");return}
-  save("ex",{...o,list:curL,ts:Date.now()});
-  e.target.reset();$("#ex-p").value=by;syncEx();toast("Spesa registrata")};
+  const bw=budCheck(o.amt);save("ex",{...o,list:curL,ts:Date.now()});
+  e.target.reset();$("#ex-p").value=by;syncEx();toast(bw||"Spesa registrata")};
 function resetExForm(){
   $("#f-ex").reset();exEd=null;$("#ex-h").textContent="Nuova spesa";$("#ex-sub").textContent="Registra spesa";
   $("#ex-cx").hidden=true;$("#ex-del").hidden=true;syncEx()}
