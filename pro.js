@@ -16,6 +16,7 @@ const PRO={
     ["🔄","Compiti a turno","Pulizie e faccende che ruotano tra le persone"],
     ["🏠","Più case","Passa da una casa all'altra senza uscire dall'account"],
     ["🎃","Eventi speciali","Natale, Pasqua, Halloween, Ferragosto e San Valentino sulla casa"],
+    ["🗓️","Spese in arrivo","Le rate e le scadenze con un costo, mese per mese, con il totale da mettere da parte"],
     ["⏭️","Salta rata","Salta una rata o una scadenza ripetuta (es. la donna delle pulizie sotto Natale)"],
     ["🧾","Rate in automatico sulle spese","Ogni rata finisce da sola nella lista spese che scegli"],
     ["💶","Chi paga quanto","Grafici e riepilogo per persona e per mese"]
