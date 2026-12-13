@@ -259,8 +259,10 @@ function upcoming(){const t=iso(new Date()),out=[];
   return out.sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))}
 function renderUp(){const b=$("#exu");if(!b)return;b.textContent="";const U=upcoming();
   if(!U.length){b.append(h("div","sub","Nessuna spesa in arrivo per questa lista. Qui compaiono le rate e le scadenze con un costo."));return}
-  let tot=0;U.forEach(u=>{tot+=u.a;const r=h("div","row"),m=h("div","m");m.append(h("div","t",u.t),h("div","sub",fmtD(u.d)+" · paga "+u.by+(u.rata?" · "+u.rata:"")));
-    const a=h("b",null,eur(u.a));a.style.marginLeft="auto";r.append(h("span","em","🗓️"),m,a);b.append(r)});
+  let tot=0,cm="",hd=null,ms=0;const fin=()=>{if(hd)hd.lastChild.textContent=eur(ms)};
+  U.forEach(u=>{tot+=u.a;const mk=u.d.slice(0,7);if(mk!==cm){fin();cm=mk;ms=0;const dt=new Date(+mk.slice(0,4),+mk.slice(5,7)-1,1),nm=dt.toLocaleDateString("it-IT",{month:"long",year:"numeric"});hd=h("div","gh");hd.style.cssText="display:flex;justify-content:space-between;margin:12px 0 2px;text-transform:capitalize";hd.append(h("span",null,nm),h("span",null,""));b.append(hd)}
+    ms+=u.a;const r=h("div","row"),m=h("div","m");m.append(h("div","t",u.t),h("div","sub",fmtD(u.d)+" · paga "+u.by+(u.rata?" · "+u.rata:"")));
+    const a=h("b",null,eur(u.a));a.style.marginLeft="auto";r.append(h("span","em","🗓️"),m,a);b.append(r)});fin();
   b.append(h("div","sub","Totale in arrivo: "+eur(tot)))}
 function renderEx(){
   try{renderUp()}catch(e){}
