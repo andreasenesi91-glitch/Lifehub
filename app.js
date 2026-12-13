@@ -143,10 +143,21 @@ const SX={n:"Altro",e:"🛍️"};
 const SO=["Frutta e verdura","Latticini","Carne e pesce","Dispensa","Igiene personale","Igiene casa","Alcolici","Pane e forno","Bevande","Surgelati","Animali","Altro"].map(n=>[...SC,SX].find(c=>c.n===n));
 function scat(t){const n=(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();for(const c of SC)if(c.re.test(n))return c;return SX}
 let spMode="cat";try{if(localStorage.getItem("cio_spmode")==="az")spMode="az"}catch(e){}
+const icat=x=>(x.cat&&SO.find(c=>c.n===x.cat))||scat(x.text);
+let spEd=null;
+function spEdit(x){
+  spEd=x;editing=null;const f=$("#f-new");f.textContent="";
+  $("#fm-h").textContent="Modifica articolo";$("#back").textContent="Chiudi";
+  const l1=h("label","fl"),i=h("input");i.name="t";i.value=x.text;i.maxLength=80;i.required=true;i.autocomplete="off";l1.append(h("span",null,"Nome"),i);
+  const l2=h("label","fl"),s=h("select");s.name="c";
+  [["","Automatica ("+scat(x.text).n+")"],...SO.map(c=>[c.n,c.e+" "+c.n])].forEach(v=>{const o=h("option",null,v[1]);o.value=v[0];s.append(o)});s.value=x.cat||"";
+  l2.append(h("span",null,"Categoria"),s);
+  const b=h("button","btn","Salva");b.type="submit";f.append(l1,l2,b);
+  $("#menu-w").hidden=true;$("#fm").hidden=false;$("#ov").hidden=false}
 function spRow(x,pre){
   const r=h("div","row"+(x.done?" done":""));
   r.onclick=()=>save("sp",{...x,done:!x.done});
-  r.append(h("span","chk",x.done?"✓":""),h("div","m t",(pre?scat(x.text).e+" ":"")+x.text),btn("✕","ghost",ev=>{ev.stopPropagation();del("sp",x.id)}));
+  r.append(h("span","chk",x.done?"✓":""),h("div","m t",(pre?icat(x).e+" ":"")+x.text),btn("✎","ghost",ev=>{ev.stopPropagation();spEdit(x)}),btn("✕","ghost",ev=>{ev.stopPropagation();del("sp",x.id)}));
   return r}
 let spL="s";try{if(localStorage.getItem("cio_spl")==="a")spL="a"}catch(e){}
 const spIn=()=>spL==="a"?SRC.ppu:mem.sp.filter(x=>x.l!=="a");
@@ -164,7 +175,7 @@ function renderSp(){
     [...SPL].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.text.localeCompare(b.text,"it",{sensitivity:"base"})).forEach(x=>box.append(spRow(x,true)));
   }else{
     const gs=new Map(SO.map(c=>[c,[]]));
-    SPL.forEach(x=>gs.get(scat(x.text)).push(x));
+    SPL.forEach(x=>gs.get(icat(x)).push(x));
     gs.forEach((arr,c)=>{
       if(!arr.length)return;
       arr.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.ts||0)-(b.ts||0));
@@ -339,7 +350,7 @@ function openSheet(){
 let editing=null;
 function openForm(k,x){
   if(x&&x.rata&&k==="scad")k="rata";const R=k==="rata";
-  cur=k;editing=x||null;const f=$("#f-new");f.textContent="";
+  spEd=null;cur=k;editing=x||null;const f=$("#f-new");f.textContent="";
   $("#fm-h").textContent=(x?"Modifica ":"")+TY[k].n;$("#back").textContent=x?"Chiudi":"‹ Indietro";
   const g=(n,d)=>x&&x[n]!=null?x[n]:d;
   const add=(lab,el,cls)=>{const d=h("label","fl"+(cls?" "+cls:""));d.append(h("span",null,lab),el);f.append(d);return el};
@@ -407,6 +418,7 @@ function openForm(k,x){
   $("#menu-w").hidden=true;$("#fm").hidden=false;$("#ov").hidden=false;
 }
 $("#f-new").onsubmit=e=>{e.preventDefault();
+  if(spEd){const f=e.target,t=f.t.value.trim();if(t){const y={...spEd,text:t};if(f.c.value)y.cat=f.c.value;else delete y.cat;save("sp",y)}spEd=null;closeSheet();return}
   const v=n=>{const c=e.target.elements[n];return c?c.value:""};
   const o={...(editing||{}),type:cur==="rata"?"scad":cur,title:v("title").trim(),date:v("date"),note:v("note").trim(),vis:v("vis")||"shared"};
   if(!editing)o.done=false;
@@ -429,7 +441,7 @@ $("#f-new").onsubmit=e=>{e.preventDefault();
   save("dl",o);closeSheet();
   toast(dbh&&o.vis==="me"&&!meId?"Salvato solo su questo dispositivo":editing?"Salvato":"Aggiunto");
 };
-$("#back").onclick=()=>{if(editing){closeSheet();return}$("#menu-w").hidden=false;$("#fm").hidden=true};
+$("#back").onclick=()=>{if(spEd){spEd=null;closeSheet();return}if(editing){closeSheet();return}$("#menu-w").hidden=false;$("#fm").hidden=true};
 $("#x").onclick=closeSheet;
 $("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
 $("#dl-all").onclick=()=>{selDay=null;renderCal();renderDl()};
