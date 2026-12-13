@@ -287,27 +287,36 @@ function renderUp(){const b=$("#exu");if(!b)return;b.textContent="";const U=upco
   b.append(h("div","sub","Totale in arrivo: "+eur(tot)))}
 function budAmt(l){const d=mem.lists.find(x=>x.bud&&x.id==="bud_"+l);return d?d.amt:0}
 function monthSpent(l){const n=new Date(),k=n.getFullYear()*12+n.getMonth();let t=0;mem.ex.forEach(e=>{if((e.list||"main")!==l||e.settle||!e.ts)return;const d=new Date(e.ts);if(d.getFullYear()*12+d.getMonth()===k)t+=e.amt});return t}
+function monthIn(){const k=iso(new Date()).slice(0,7);return upcoming().filter(u=>u.d.slice(0,7)===k)}
 let budEd=false;
 function renderBud(){const c=$("#bud");if(!c)return;c.textContent="";
-  const B=budAmt(curL),sp=monthSpent(curL),hd=h("b",null,"Budget del mese ");hd.append(h("em","pro","PRO"));c.append(hd);
+  const B=budAmt(curL),sp=monthSpent(curL),IN=monthIn(),inc=IN.reduce((t,u)=>t+u.a,0),pv=sp+inc,hd=h("b",null,"Budget del mese ");hd.append(h("em","pro","PRO"));c.append(hd);
   const form=(val)=>{const f=h("form"),i=h("input","h");i.inputMode="decimal";i.placeholder="Quanto vuoi spendere al mese? (€)";i.value=val||"";i.autocomplete="off";
     const b=h("button","btn","Salva budget");b.type="submit";f.style.marginTop="8px";f.append(i,b);
     f.onsubmit=ev=>{ev.preventDefault();let t=i.value.trim().replace(/\s/g,"");if(t.includes(",")&&t.includes("."))t=t.replace(/\./g,"");const a=Math.round(parseFloat(t.replace(",","."))*100)/100;
       if(!(a>0)){toast("Scrivi un importo");return}
       budEd=false;save("lists",{id:"bud_"+curL,bud:true,amt:a,name:"",ts:0});toast("Budget salvato")};return f};
   c.style.borderLeft="";
-  if(!B){c.append(h("div","sub","Fissa quanto vuoi spendere al mese in questa lista: ti avviso con una notifica quando arrivi all'80% e quando superi il limite."),form(""));return}
-  const p=sp/B,pc=Math.round(p*100),col=p>=1?"#D64545":p>=.8?"#F08A24":"#3FA66B";c.style.borderLeft="6px solid "+col;
-  const bar=h("div","bar"),fl=h("i");fl.style.width=Math.min(p*100,100)+"%";fl.style.background=col;bar.style.margin="10px 0 6px";bar.append(fl);
-  const t=h("div","sub");t.append("Speso ",h("b",null,eur(sp)),document.createTextNode(" su "+eur(B)+" · "+pc+"%"));
-  const m=h("div","sub");m.style.color=col;m.style.fontWeight="700";
-  m.textContent=p>=1?"Budget superato di "+eur(sp-B):p>=.8?"Attenzione: restano solo "+eur(B-sp):"Restano "+eur(B-sp)+" questo mese";
-  const big=h("div",null,pc+"%");big.style.cssText="font-size:40px;font-weight:800;line-height:1.1;margin-top:8px;color:"+col;c.append(big,bar,t,m);
-  const row=h("div");row.style.cssText="display:flex;gap:8px;margin-top:8px";
+  if(!B){c.append(h("div","sub","Fissa quanto vuoi spendere al mese in questa lista. Conto le spese già fatte e quelle in arrivo (rate, scadenze) e ti avviso con una notifica quando arrivi all'80% e quando superi il limite."),form(""));return}
+  const p=pv/B,pc=Math.round(p*100),col=p>=1?"#D64545":p>=.8?"#F08A24":"#3FA66B";c.style.borderLeft="6px solid "+col;
+  const big=h("div",null,pc+"%");big.style.cssText="font-size:40px;font-weight:800;line-height:1.1;margin-top:8px;color:"+col;
+  const bar=h("div","bar"),f1=h("i"),f2=h("i"),w1=Math.min(sp/B*100,100),w2=Math.max(Math.min(pv/B*100,100)-w1,0);
+  bar.style.cssText="margin:10px 0 8px;display:flex;overflow:hidden";
+  f1.style.cssText="display:block;height:100%;flex:none;background:"+col+";width:"+w1+"%";
+  f2.style.cssText="display:block;height:100%;flex:none;width:"+w2+"%;background:repeating-linear-gradient(135deg,"+col+" 0 5px,transparent 5px 10px);opacity:.55";
+  bar.append(f1,f2);
+  const t=h("div","sub");t.append("Speso ",h("b",null,eur(sp)),document.createTextNode(" · In arrivo "),h("b",null,eur(inc)),document.createTextNode(" · Budget "+eur(B)));
+  const m=h("div","sub");m.style.cssText="color:"+col+";font-weight:700;margin-top:4px";
+  m.textContent=p>=1?"Con le spese in arrivo superi il budget di "+eur(pv-B):p>=.8?"Attenzione: ti restano solo "+eur(B-pv)+" dopo le spese in arrivo":"Ti restano "+eur(B-pv)+" dopo le spese in arrivo";
+  c.append(big,bar,t,m);
+  if(IN.length){const g=h("div","gh","In arrivo questo mese");c.append(g);
+    IN.forEach(u=>{const r=h("div","row"),mm=h("div","m");mm.append(h("div","t",u.t),h("div","sub",fmtD(u.d)+(u.rata?" · "+u.rata:"")));const a=h("b",null,eur(u.a));a.style.marginLeft="auto";r.append(h("span","em","🗓️"),mm,a);c.append(r)})}
+  else c.append(h("div","sub","Nessuna spesa in arrivo questo mese."));
+  const row=h("div");row.style.cssText="display:flex;gap:8px;margin-top:10px";
   row.append(btn(budEd?"Chiudi":"Modifica","btn sec",()=>{budEd=!budEd;renderBud()}),btn("Rimuovi","btn sec dng",()=>{del("lists","bud_"+curL);budEd=false;toast("Budget rimosso")}));
-  c.append(row);if(budEd)c.append(form(String(B)));const nt=h("div","sub","🔔 Ricevi una notifica quando arrivi all'80% e quando superi il budget (servono le notifiche attive).");nt.style.cssText="margin-top:10px;font-size:13px";c.append(nt)}
-function budCheck(add){const B=budAmt(curL);if(!B)return"";const a=monthSpent(curL),b=a+add;
-  return a<B&&b>=B?"⚠️ Spesa registrata: hai superato il budget del mese":a<B*.8&&b>=B*.8?"Spesa registrata: sei all'80% del budget del mese":""}
+  c.append(row);if(budEd)c.append(form(String(B)));const nt=h("div","sub","🔔 Ricevi una notifica quando spese e rate in arrivo arrivano all'80% del budget e quando lo superano (servono le notifiche attive).");nt.style.cssText="margin-top:10px;font-size:13px";c.append(nt)}
+function budCheck(add){const B=budAmt(curL);if(!B)return"";const a=monthSpent(curL)+monthIn().reduce((t,u)=>t+u.a,0),b=a+add;
+  return a<B&&b>=B?"⚠️ Spesa registrata: con le spese in arrivo superi il budget":a<B*.8&&b>=B*.8?"Spesa registrata: sei all'80% del budget (con le spese in arrivo)":""}
 function renderEx(){
   try{renderBud()}catch(e){}
   try{renderUp()}catch(e){}

@@ -27,6 +27,10 @@ const nowMs=Date.now();
 const gcache={},wcache={},ncache={},bcache={};
 const users=await db.collection("users").listDocuments();
 let sent=0;
+const shiftF=(d,r)=>{const x=new Date(d+"T12:00:00Z"),dd=x.getUTCDate();
+  if(r==="m"||r==="3m"||r==="6m"){x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()+(r==="m"?1:r==="3m"?3:6));x.setUTCDate(Math.min(dd,new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate()))}
+  else if(r==="d")x.setUTCDate(x.getUTCDate()+1);else if(r==="w")x.setUTCDate(x.getUTCDate()+7);else if(r==="2w")x.setUTCDate(x.getUTCDate()+14);else x.setUTCFullYear(x.getUTCFullYear()+1);
+  return x.toISOString().slice(0,10)};
 const fmt=(l,a)=>l+": "+a.slice(0,3).join(", ")+(a.length>3?" +"+(a.length-3):"");
 for(const uref of users){
   const ps=await uref.collection("meta").doc("push").get();
@@ -60,12 +64,14 @@ for(const uref of users){
   if(gid&&!test){
     if(!(gid in bcache)){try{const g=db.collection("groups").doc(gid),[bs,es]=await Promise.all([list(g.collection("explists")),list(g.collection("expenses"))]),ym=today.slice(0,7),sp={};
       for(const e of es){if(e.settle||!e.ts||tz(new Date(e.ts)).slice(0,7)!==ym)continue;const l=e.list||"main";sp[l]=(sp[l]||0)+(+e.amt||0)}
-      bcache[gid]={ym,sp,bud:bs.filter(b=>b.bud&&b.amt>0),names:Object.fromEntries(bs.filter(b=>!b.bud).map(b=>[b.id,b.name]))}}catch(e){bcache[gid]={ym:"",sp:{},bud:[],names:{}}}}
+      bcache[gid]={ym,sp,bud:bs.filter(b=>b.bud&&b.amt>0),names:Object.fromEntries(bs.filter(b=>!b.bud).map(b=>[b.id,b.name])),inc:{}};
+      for(const x of (gcache[gid]||[])){if(x.type!=="scad"||!(x.amt>0)||!x.by||x.vis==="me"||x.xn===true||x.done||!x.date)continue;const l=x.xl||"main",sk=x.sk||[];let d=x.date,left=x.n>1?(x.left==null?x.n:x.left):(x.rep?24:1),i=0,g=0;
+        while(i<left&&g++<80){if(!sk.includes(d)){if(d.slice(0,7)===ym&&!(g===1&&x.posted===d))bcache[gid].inc[l]=(bcache[gid].inc[l]||0)+x.amt;i++}if(!x.rep)break;d=shiftF(d,x.rep);if(d.slice(0,7)>ym)break}}}catch(e){bcache[gid]={ym:"",sp:{},bud:[],names:{}}}}
     const B=bcache[gid];
     if(B.bud.length){const sm=await getMap(),eur=n=>n.toLocaleString("it-IT",{maximumFractionDigits:0})+" €";
-      for(const b of B.bud){const l=b.id.slice(4),s=B.sp[l]||0,p=s/b.amt,nm=l==="main"?"Spese casa":(B.names[l]||"Lista spese");
+      for(const b of B.bud){const l=b.id.slice(4),s0=B.sp[l]||0,ic=(B.inc||{})[l]||0,s=s0+ic,p=s/b.amt,nm=l==="main"?"Spese casa":(B.names[l]||"Lista spese");
         const th=p>=1?100:p>=.8?80:0;if(!th)continue;const k="bud"+th+"@"+B.ym+"@"+l;if(sm[k])continue;
-        alerts.push({k,title:th===100?"🔴 Budget superato":"🟠 Sei all'80% del budget",body:nm+": speso "+eur(s)+" su "+eur(b.amt)+" questo mese"})}}}
+        alerts.push({k,title:th===100?"🔴 Budget superato":"🟠 Sei all'80% del budget",body:nm+": speso "+eur(s0)+(ic?" + in arrivo "+eur(ic):"")+" su "+eur(b.amt)+" questo mese"})}}}
   if(!doDl&&!doWaste&&!alerts.length)continue;
   if(doDl){
     const late=[],td=[],tm=[],soon=[];
