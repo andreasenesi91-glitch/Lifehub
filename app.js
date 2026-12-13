@@ -268,7 +268,7 @@ function renderUp(){const b=$("#exu");if(!b)return;b.textContent="";const U=upco
   U.forEach(u=>{tot+=u.a;const mk=u.d.slice(0,7);if(mk!==cm){fin();cm=mk;ms=0;const dt=new Date(+mk.slice(0,4),+mk.slice(5,7)-1,1),nm=dt.toLocaleDateString("it-IT",{month:"long",year:"numeric"});hd=h("div","gh");hd.style.cssText="display:flex;justify-content:space-between;margin:12px 0 2px;text-transform:capitalize";hd.append(h("span",null,nm),h("span",null,""));b.append(hd)}
     ms+=u.a;const r=h("div","row"),m=h("div","m");m.append(h("div","t",u.t),h("div","sub",fmtD(u.d)+" · paga "+u.by+(u.rata?" · "+u.rata:"")));
     const a=h("b",null,eur(u.a));a.style.marginLeft="auto";r.append(h("span","em","🗓️"),m,a);
-    if(u.rep){const sb=h("button","ghost","Salta");sb.type="button";sb.style.cssText="margin-left:8px;padding:6px 10px;font-size:12px;min-height:0;width:auto";sb.onclick=()=>skipRata(u);r.append(sb)}
+    if(u.rep){const sb=h("button","ghost","Salta ");sb.append(h("em","pro","PRO"));sb.type="button";sb.style.cssText="margin-left:8px;padding:6px 10px;font-size:12px;min-height:0;width:auto";sb.onclick=()=>skipRata(u);r.append(sb)}
     b.append(r)});fin();
   b.append(h("div","sub","Totale in arrivo: "+eur(tot)))}
 function renderEx(){
@@ -369,7 +369,7 @@ function openForm(k,x){
     const xa=add("Aggiungi alla lista spese in automatico",opt(ctl("select","xa"),[["si","Sì, quando arriva la scadenza"],["no","No, non aggiungere"]],g("xn",false)?"no":"si"),"costL"),
       xl=add("In quale lista va messa?",opt(ctl("select","xl"),lists().map(l=>[l.id,l.name]),g("xl","")||curL),"costL");
     const hc=h("div","sub",R?"A ogni data di rata, l'importo va in automatico nella lista spese che scegli.":"Quando arriva il giorno della scadenza, la spesa va in automatico nella sezione Spese.");hc.style.cssText="font-size:13px;margin:-4px 0 4px";hc.className="sub costL";f.append(hc);
-    cs.parentElement.firstChild.append(h("em","pro","PRO"));syncC();
+    cs.parentElement.firstChild.append(h("em","pro","PRO"));xa.parentElement.firstChild.append(h("em","pro","PRO"));syncC();
   }
   if(k==="app"){
     add("Ora",ctl("input","time",{type:"time",required:true,value:g("time","")}));
