@@ -634,3 +634,8 @@ html[data-ev="easter"] #lights{filter:saturate(.75) brightness(1.15) hue-rotate(
 html[data-ev="ferragosto"] #lights{filter:hue-rotate(150deg) saturate(1.2)}
 html[data-ev="love"] #lights{filter:sepia(1) saturate(6) hue-rotate(-45deg)}
 :root:not([data-theme="light"]) html[data-ev] #evd{filter:brightness(.95)}
+
+/* v70: blocca davvero il movimento laterale (iOS ignora overflow-x:hidden se un elemento esce dallo schermo) */
+html{overflow-x:clip;max-width:100%;width:100%}
+body{overflow-x:clip;max-width:100%;width:100%;position:relative}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
