@@ -297,7 +297,7 @@ function renderBud(){const c=$("#bud");if(!c)return;c.textContent="";
       if(!(a>0)){toast("Scrivi un importo");return}
       budEd=false;save("lists",{id:"bud_"+curL,bud:true,amt:a,name:"",ts:0});toast("Budget salvato")};return f};
   c.style.borderLeft="";
-  if(!B){c.append(h("div","sub","Fissa quanto vuoi spendere al mese in questa lista. Conto le spese già fatte e quelle in arrivo (rate, scadenze) e ti avviso con una notifica quando arrivi all'80% e quando superi il limite."),form(""));return}
+  if(!B){c.append(h("div","sub","Fissa quanto vuoi spendere al mese in questa lista. Conto le spese già fatte e quelle in arrivo (rate, scadenze). Gli avvisi li gestisci in Impostazioni › Notifiche."),form(""));return}
   const p=pv/B,pc=Math.round(p*100),col=p>=1?"#D64545":p>=.8?"#F08A24":"#3FA66B";c.style.borderLeft="6px solid "+col;
   const big=h("div",null,pc+"%");big.style.cssText="font-size:40px;font-weight:800;line-height:1.1;margin-top:8px;color:"+col;
   const bar=h("div","bar"),f1=h("i"),f2=h("i"),w1=Math.min(sp/B*100,100),w2=Math.max(Math.min(pv/B*100,100)-w1,0);
@@ -314,7 +314,7 @@ function renderBud(){const c=$("#bud");if(!c)return;c.textContent="";
   else c.append(h("div","sub","Nessuna spesa in arrivo questo mese."));
   const row=h("div");row.style.cssText="display:flex;gap:8px;margin-top:10px";
   row.append(btn(budEd?"Chiudi":"Modifica","btn sec",()=>{budEd=!budEd;renderBud()}),btn("Rimuovi","btn sec dng",()=>{del("lists","bud_"+curL);budEd=false;toast("Budget rimosso")}));
-  c.append(row);if(budEd)c.append(form(String(B)));const nt=h("div","sub","🔔 Ricevi una notifica quando spese e rate in arrivo arrivano all'80% del budget e quando lo superano (servono le notifiche attive).");nt.style.cssText="margin-top:10px;font-size:13px";c.append(nt)}
+  c.append(row);if(budEd)c.append(form(String(B)));const nt=h("div","sub","🔔 Avvisi all'80% e al superamento: li gestisci in Impostazioni › Notifiche.");nt.style.cssText="margin-top:10px;font-size:13px";c.append(nt)}
 function budCheck(add){const B=budAmt(curL);if(!B)return"";const a=monthSpent(curL)+monthIn().reduce((t,u)=>t+u.a,0),b=a+add;
   return a<B&&b>=B?"⚠️ Spesa registrata: con le spese in arrivo superi il budget":a<B*.8&&b>=B*.8?"Spesa registrata: sei all'80% del budget (con le spese in arrivo)":""}
 function renderEx(){

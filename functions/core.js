@@ -37,6 +37,7 @@ for(const uref of users){
   const P=ps.exists?ps.data():{};
   const tokens=P.tokens||[];
   if(!tokens.length)continue;
+  const wantAl=P.al!==false,wantBud=["a","100","0"].includes(P.bud)?P.bud:"a";
   const slot=[8,12,19].includes(P.slot)?P.slot:8,wantWaste=P.waste!==false,early=P.early!==false,wantTurn=P.turn!==false;
   let sentMap=null,dirty=false;const aref=uref.collection("meta").doc("alerts");
   const getMap=async()=>{if(!sentMap){const a=await aref.get();sentMap=a.exists?a.data():{}}return sentMap};
@@ -52,7 +53,7 @@ for(const uref of users){
   if(gid){if(!gcache[gid])gcache[gid]=await list(db.collection("groups").doc(gid).collection("deadlines"));items=items.concat(gcache[gid])}
   // avvisi per il singolo impegno (campo "al" = minuti prima)
   {const hasAl=items.some(x=>x.al!=null&&x.al!==""&&!x.done&&x.date);
-   if(hasAl&&!test){const sm=await getMap();
+   if(hasAl&&!test&&wantAl){const sm=await getMap();
     for(const x of items){
       if(x.al==null||x.al===""||x.done||!x.date)continue;
       if(x.alBy&&x.alBy!==myName)continue;
@@ -61,7 +62,7 @@ for(const uref of users){
       const mins=Math.round((ev-nowMs)/60000);
       alerts.push({k,title:"⏰ "+x.title,body:(mins<=1?"Adesso":mins<60?"Tra "+mins+" minuti":mins<1440?"Tra "+Math.round(mins/60)+" ore":"Domani")+(x.time?" · "+x.time:"")+(x.place?" · "+x.place:"")})}}}
   // budget mensile delle liste spese: avviso all'80% e al 100%
-  if(gid&&!test){
+  if(gid&&!test&&wantBud!=="0"){
     if(!(gid in bcache)){try{const g=db.collection("groups").doc(gid),[bs,es]=await Promise.all([list(g.collection("explists")),list(g.collection("expenses"))]),ym=today.slice(0,7),sp={};
       for(const e of es){if(e.settle||!e.ts||tz(new Date(e.ts)).slice(0,7)!==ym)continue;const l=e.list||"main";sp[l]=(sp[l]||0)+(+e.amt||0)}
       bcache[gid]={ym,sp,bud:bs.filter(b=>b.bud&&b.amt>0),names:Object.fromEntries(bs.filter(b=>!b.bud).map(b=>[b.id,b.name])),inc:{}};
@@ -70,7 +71,7 @@ for(const uref of users){
     const B=bcache[gid];
     if(B.bud.length){const sm=await getMap(),eur=n=>n.toLocaleString("it-IT",{maximumFractionDigits:0})+" €";
       for(const b of B.bud){const l=b.id.slice(4),s0=B.sp[l]||0,ic=(B.inc||{})[l]||0,s=s0+ic,p=s/b.amt,nm=l==="main"?"Spese casa":(B.names[l]||"Lista spese");
-        const th=p>=1?100:p>=.8?80:0;if(!th)continue;const k="bud"+th+"@"+B.ym+"@"+l;if(sm[k])continue;
+        const th=p>=1?100:p>=.8?80:0;if(!th||(wantBud==="100"&&th!==100))continue;const k="bud"+th+"@"+B.ym+"@"+l;if(sm[k])continue;
         alerts.push({k,title:th===100?"🔴 Budget superato":"🟠 Sei all'80% del budget",body:nm+": speso "+eur(s0)+(ic?" + in arrivo "+eur(ic):"")+" su "+eur(b.amt)+" questo mese"})}}}
   if(!doDl&&!doWaste&&!alerts.length)continue;
   if(doDl){

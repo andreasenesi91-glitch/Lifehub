@@ -41,7 +41,7 @@ q("#au-f").onsubmit=async e=>{e.preventDefault();q("#au-err").textContent="";
 q("#au-rst").onclick=async()=>{const m=q("#au-mail").value.trim();
   if(!m){q("#au-err").textContent="Scrivi prima la tua e-mail qui sopra.";return}
   try{await sendPasswordResetEmail(auth,m);q("#au-err").textContent="Ti ho inviato un'e-mail per reimpostare la password."}catch(x){q("#au-err").textContent=errIt(x)}};
-const KEEP=["theme","skin","wx","snd","pslot","pwaste","pearly","pturn","ev","spmode","exper"].map(k=>"cio_"+k);
+const KEEP=["theme","skin","wx","snd","pslot","pwaste","pearly","pturn","pal","pbud","ev","spmode","exper"].map(k=>"cio_"+k);
 const clr=all=>{try{Object.keys(localStorage).filter(k=>k.startsWith("cio_")&&(all?k!=="cio_theme"&&k!=="cio_skin":!KEEP.includes(k))).forEach(k=>localStorage.removeItem(k))}catch(e){}};
 const out=async()=>{try{await signOut(auth)}catch(e){}clr(true);location.reload()};
 q("#gr-out").onclick=out;q("#gr-new").onsubmit=q("#gr-join").onsubmit=e=>e.preventDefault();
