@@ -51,7 +51,7 @@ function hasCost(x){return x&&x.type==="scad"&&x.amt>0&&x.by&&x.vis!=="me"&&x.xn
 function postExp(x){const k=x.id+"_"+x.date;if(postedNow.has(k))return;postedNow.add(k);
   save("ex",{id:"auto_"+x.id+"_"+x.date,text:x.title,amt:x.amt,by:x.by,mode:x.xm==="full"?"full":"eq",who:x.xm==="full"?x.xw:"",list:x.xl||"main",ts:new Date(x.date+"T12:00:00").getTime(),auto:true})}
 function cleanPost(x){if(hasCost(x)&&x.posted!==x.date){postExp(x);return{...x,posted:x.date}}return x}
-function autoExp(){const t=iso(new Date());mem.dl.forEach(x=>{if(hasCost(x)&&x.date&&x.date<=t&&x.posted!==x.date&&!postedNow.has(x.id+"_"+x.date)){const y=cleanPost(x);save("dl",y)}})}
+function autoExp(){const t=iso(new Date());mem.dl.forEach(x=>{if(x.rep&&x.date&&x.date<=t&&(x.sk||[]).includes(x.date)){save("dl",{...x,date:shift(x.date,x.rep),sk:x.sk.filter(z=>z!==x.date)});return}if(hasCost(x)&&x.date&&x.date<=t&&x.posted!==x.date&&!postedNow.has(x.id+"_"+x.date)){const y=cleanPost(x);save("dl",y)}})}
 const REPS=[["","No"],["d","Ogni giorno"],["w","Ogni settimana"],["2w","Ogni 2 settimane"],["m","Ogni mese"],["3m","Ogni 3 mesi"],["6m","Ogni 6 mesi"],["y","Ogni anno"]];
 function fmtD(d){return new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})}
 
@@ -253,16 +253,23 @@ function statsBox(c){
   box.append(g);return box}
 function upcoming(){const t=iso(new Date()),out=[];
   mem.dl.forEach(x=>{if(!hasCost(x)||x.done||!x.date||(x.xl||"main")!==curL)return;
-    let d=x.date,left=x.n>1?(x.left==null?x.n:x.left):(x.rep?24:1),k=x.n>1?x.n-left+1:0;
-    for(let i=0;i<left&&i<36;i++){if(!(i===0&&x.posted===d))out.push({d,t:x.title,a:x.amt,by:x.by,rata:x.n>1?"Rata "+(k+i)+" di "+x.n:(x.rata?"Rata":(x.rep?"Ripetuta":""))});
-      if(!x.rep)break;d=shift(d,x.rep);if(d>iso(new Date(Date.now()+400*864e5)))break}});
+    const lim=iso(new Date(Date.now()+400*864e5)),sk=x.sk||[];let d=x.date,left=x.n>1?(x.left==null?x.n:x.left):(x.rep?24:1),k=x.n>1?x.n-left+1:0,i=0,g=0;
+    while(i<left&&g++<80){
+      if(!sk.includes(d)){if(!(g===1&&x.posted===d))out.push({d,t:x.title,a:x.amt,by:x.by,id:x.id,rep:!!x.rep,rata:x.n>1?"Rata "+(k+i)+" di "+x.n:(x.rata?"Rata":(x.rep?"Ripetuta":""))});i++}
+      if(!x.rep)break;d=shift(d,x.rep);if(d>lim)break}});
   return out.sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))}
+function skipRata(u){const x=mem.dl.find(y=>y.id===u.id);if(!x)return;
+  if(!confirm("Saltare «"+u.t+"» del "+fmtD(u.d)+"? Non verrà messa tra le spese."))return;
+  if(u.d===x.date){save("dl",{...x,date:shift(x.date,x.rep)})}else{save("dl",{...x,sk:[...(x.sk||[]),u.d]})}
+  toast("Saltata");renderEx()}
 function renderUp(){const b=$("#exu");if(!b)return;b.textContent="";const U=upcoming();
   if(!U.length){b.append(h("div","sub","Nessuna spesa in arrivo per questa lista. Qui compaiono le rate e le scadenze con un costo."));return}
   let tot=0,cm="",hd=null,ms=0;const fin=()=>{if(hd)hd.lastChild.textContent=eur(ms)};
   U.forEach(u=>{tot+=u.a;const mk=u.d.slice(0,7);if(mk!==cm){fin();cm=mk;ms=0;const dt=new Date(+mk.slice(0,4),+mk.slice(5,7)-1,1),nm=dt.toLocaleDateString("it-IT",{month:"long",year:"numeric"});hd=h("div","gh");hd.style.cssText="display:flex;justify-content:space-between;margin:12px 0 2px;text-transform:capitalize";hd.append(h("span",null,nm),h("span",null,""));b.append(hd)}
     ms+=u.a;const r=h("div","row"),m=h("div","m");m.append(h("div","t",u.t),h("div","sub",fmtD(u.d)+" · paga "+u.by+(u.rata?" · "+u.rata:"")));
-    const a=h("b",null,eur(u.a));a.style.marginLeft="auto";r.append(h("span","em","🗓️"),m,a);b.append(r)});fin();
+    const a=h("b",null,eur(u.a));a.style.marginLeft="auto";r.append(h("span","em","🗓️"),m,a);
+    if(u.rep){const sb=h("button","ghost","Salta");sb.type="button";sb.style.cssText="margin-left:8px;padding:6px 10px;font-size:12px;min-height:0;width:auto";sb.onclick=()=>skipRata(u);r.append(sb)}
+    b.append(r)});fin();
   b.append(h("div","sub","Totale in arrivo: "+eur(tot)))}
 function renderEx(){
   try{renderUp()}catch(e){}
