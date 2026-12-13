@@ -125,7 +125,7 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const mins=h=>{const [a,b]=String(h||"0:0").split(":");return (+a||0)*60+(+b||0)};
 const hh=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
 const endT=a=>hh(mins(a.h)+(+a.u||50));
-function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+function toast(m,ms){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms||2600)}
 const pzOf=id=>S.pz.find(p=>p.id===id);
 const nameOf=a=>{const p=pzOf(a.pid);return p?p.n:(a.pn||"Paziente")};
 const live=a=>!a.x;
@@ -159,8 +159,10 @@ function card(a){const x=a.x,pd=due(a),tg=x?'<span class="tg no">Disdetta</span>
   return `<div class="ap ${x?"x":pd?"dp2":""}" data-ap="${a.id}"><div class="h"><b>${esc(a.h)}</b><small>${esc(endT(a))}</small></div><div class="tx"><b>${esc(nameOf(a))}${tg}</b><small>${a.p>0?eur(a.p):"Senza importo"}${a.note?" · "+esc(a.note.replace(/\s+/g," ")):""}</small></div>${a.x?"":`<button class="sn ${a.sn?"has":""}" data-sn="${a.id}" aria-label="Note della seduta">📝<small>${a.sn?"Note":"Note"}</small></button>`}</div>`}
 const HRS0={days:[1,2,3,4,5],f:[["09:00","12:00"],["15:00","19:00"]],step:60};
 const hrs=()=>Object.assign({},HRS0,S.set.hrs||{});
+const offOf=d=>(S.set.off||[]).find(o=>o.a<=d&&d<=o.b)||null;
+const offB=k=>{const o=offOf(k);return o?`<p class="hint" style="text-align:center;background:var(--card2);border-radius:12px;padding:10px;margin:8px 0">🏖️ <b>${esc(o.t||"Chiuso")}</b> · ${esc(fds(o.a))} – ${esc(fds(o.b))}</p>`:""};
 function freeSlots(n,from,dur){const H=hrs(),out=[],now=new Date();let d0=from?new Date(from+"T12:00"):new Date();d0.setHours(12,0,0,0);
-  for(let i=0;i<180&&out.length<n;i++){const d=addDays(d0,i),id=ymd(d);if(!H.days.includes(d.getDay()))continue;
+  for(let i=0;i<180&&out.length<n;i++){const d=addDays(d0,i),id=ymd(d);if(!H.days.includes(d.getDay())||offOf(id))continue;
     const busy=S.ap.filter(a=>a.d===id&&live(a)).map(a=>[mins(a.h),mins(a.h)+(+a.u||50)]);
     for(const f of H.f){if(!f||!f[0]||!f[1])continue;const a0=mins(f[0]),a1=mins(f[1]);
       for(let st=a0;st+dur<=a1&&out.length<n;st+=Math.max(10,+H.step||60)){if(id===ymd(now)&&st<now.getHours()*60+now.getMinutes())continue;
@@ -205,7 +207,7 @@ function rAg(){const k=ymd(sel),mon=addDays(sel,-((sel.getDay()+6)%7)),T=today()
   $("#main").innerHTML=`<div class="wk"><b>${MESI[sel.getMonth()][0].toUpperCase()+MESI[sel.getMonth()].slice(1)} ${sel.getFullYear()}</b><div><button data-wk="-7">‹</button><button class="td" data-wk="0">Oggi</button><button data-wk="7">›</button></div></div>
   <div class="days">${days}</div>
   <div class="hero"><small>${esc(lab[0].toUpperCase()+lab.slice(1))}</small><b>${V.length?V.length+(V.length===1?" seduta":" sedute"):"Nessuna seduta"}</b>${V.length?`<div class="pl"><span>Primo<b>${esc(V[0].h)}</b></span><span>Ultimo finisce<b>${esc(endT(V[V.length-1]))}</b></span><span>Incasso<b>${eur(tot)}</b></span></div>`:""}</div>
-  <button class="ghost fb" id="fr-b">🔎 Primo appuntamento libero</button>${untimed(k)}${dayGrid(L,k)}<p class="hint" style="text-align:center">${L.length?"":"Giornata libera. "}Tocca un'ora per aggiungere un appuntamento.</p>`;$("#fr-b").onclick=()=>freeSheet()}
+  ${offB(k)}<button class="ghost fb" id="fr-b">🔎 Primo appuntamento libero</button>${untimed(k)}${dayGrid(L,k)}<p class="hint" style="text-align:center">${L.length?"":"Giornata libera. "}Tocca un'ora per aggiungere un appuntamento.</p>`;$("#fr-b").onclick=()=>freeSheet()}
 function rCl(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),first=new Date(y,m,1,12),off=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
   const cnt={};S.ap.forEach(a=>{if(live(a)&&a.d.slice(0,7)===y+"-"+pad(m+1))cnt[a.d]=(cnt[a.d]||0)+1});
   let g=["L","M","M","G","V","S","D"].map(x=>`<small class="cw">${x}</small>`).join("");for(let i=0;i<off;i++)g+="<span></span>";
@@ -391,6 +393,9 @@ function form(id,pid,hh0,dd0,u0){const n=id==="_new",a=n?{pid:pid||"",d:dd0||ymd
     let np=null;if(pid==="__new"){const nm=$("#a-n").value.trim();if(!nm){toast("Scrivi il nome del paziente");return}np={id:uid(),n:nm,t:$("#a-t").value.trim(),r:"",note:""};pid=np.id}
     const u=+$("#a-u").value,pr=Math.max(0,parseFloat($("#a-m").value)||0),note=$("#a-o").value.trim(),rep=n?+$("#a-r").value:0,k=rep?Math.min(52,Math.max(2,parseInt($("#a-k").value)||2)):1;
     const pn=np?np.n:pzOf(pid).n,dates=[];for(let i=0;i<k;i++)dates.push(ymd(addDays(dt(d),i*(rep||0))));
+    {const H=hrs(),GN=["la domenica","il lunedì","il martedì","il mercoledì","il giovedì","il venerdì","il sabato"],bad=(n||a.d!==d)?dates.find(x=>!H.days.includes(dt(x).getDay())):null;
+      const cl=dates.find(x=>(n||a.d!==d)&&offOf(x));if(cl){const o=offOf(cl);toast("Non puoi: il "+fds(cl)+" sei in chiusura ("+(o.t||"ferie")+"). Cambia giorno o modifica i periodi in Altro › Ferie e chiusure.",5000);return}
+      if(bad){toast("Non puoi: "+GN[dt(bad).getDay()]+" non è un giorno di ricevimento. Scegli un altro giorno o cambia i giorni in Orari di ricevimento.",5000);return}}
     const clash=dates.map(x=>S.ap.find(o=>o.id!==id&&live(o)&&o.d===x&&mins(o.h)<mins(h)+u&&mins(h)<mins(o.h)+(+o.u||50))).find(Boolean);
     const go=()=>{if(np)S.pz.push(np);
       if(n){const rid=k>1?uid():undefined;dates.forEach(x=>S.ap.push({id:uid(),pid,pn,d:x,h,u,p:pr,note,rid}))}
@@ -432,11 +437,26 @@ function loginSheet(){sheet(`<h2>Account</h2><p class="hint">Usa lo stesso accou
   const go=f=>async()=>{if(!em()||!pw()){msg("Scrivi email e password.");return}msg("");try{await f(em(),pw());closeSheet();toast("Collegato: backup online attivo")}catch(e){msg(e.message)}};
   $("#l-in").onclick=go(C.login);$("#l-up").onclick=go(C.signup);$("#l-c").onclick=closeSheet;
   $("#l-rs").onclick=async()=>{if(!em()){msg("Scrivi la tua email.");return}try{await C.reset(em());msg("");toast("Ti ho mandato l'email per la nuova password")}catch(e){msg(e.message)}}}
+function offSheet(){const L=[...(S.set.off||[])].sort((a,b)=>a.a.localeCompare(b.a));
+  sheet(`<h2>Ferie e giorni di chiusura</h2><p class="sb">In questi periodi non si possono prendere appuntamenti e la ricerca del primo libero li salta.</p>
+  ${L.length?L.map(o=>`<div class="cb" style="display:flex;align-items:center;gap:8px"><div style="flex:1"><b>${esc(o.t||"Chiusura")}</b><small style="display:block">${esc(fds(o.a))}${o.a===o.b?"":" – "+esc(fds(o.b))}</small></div><button class="ghost bad" data-of="${o.id}" style="width:auto;margin:0">✕</button></div>`).join(""):'<p class="em" style="padding:10px">Nessun periodo inserito.</p>'}
+  <p class="hint" style="margin-top:12px">Aggiungi un periodo</p>
+  <label class="f"><span>Motivo (facoltativo)</span><input id="o-t" placeholder="es. Ferie estive" maxlength="40"></label>
+  <div class="r2"><label class="f"><span>Dal</span><input id="o-a" type="date" value="${ymd(new Date())}"></label><label class="f"><span>Al</span><input id="o-b" type="date" value="${ymd(new Date())}"></label></div>
+  <button class="cta" id="o-ok">Aggiungi periodo</button><button class="ghost" id="o-x">Indietro</button>`);
+  document.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>{S.set.off=(S.set.off||[]).filter(o=>o.id!==b.dataset.of);save();offSheet();render();toast("Periodo tolto")});
+  $("#o-a").onchange=()=>{if($("#o-b").value<$("#o-a").value)$("#o-b").value=$("#o-a").value};
+  $("#o-x").onclick=menu;
+  $("#o-ok").onclick=()=>{const a=$("#o-a").value,b=$("#o-b").value,t=$("#o-t").value.trim();if(!a||!b||b<a){toast("Controlla le date");return}
+    const n=S.ap.filter(x=>live(x)&&x.d>=a&&x.d<=b).length;
+    if(n&&!confirm("In questo periodo hai già "+n+(n===1?" appuntamento":" appuntamenti")+": restano in agenda. Continuare?"))return;
+    S.set.off=[...(S.set.off||[]),{id:uid(),a,b,t}];save();offSheet();render();toast("Periodo aggiunto")}}
 function menu(){const C=window.__cloud,u=C&&C.user();
   sheet(`<h2>Altro</h2><div class="cb"><small>Backup online</small><b>${u?"Collegato · "+esc(C.status()):"Non collegato"}</b><small>${u?esc(u.email):"I dati sono solo su questo telefono."}</small></div>
   ${u?'<button class="ghost" id="m-lo">Esci dall\'account</button>':'<button class="cta" id="m-li">Accedi o crea account</button>'}
   <div class="cb"><small>Codice di sblocco</small><b>${pinData()?"Attivo":"Non attivo"}</b><small>Si chiede all'apertura e dopo che l'app resta in secondo piano per più di 45 secondi.</small></div>
   ${pinData()?'<button class="ghost" id="m-pc">Cambia codice</button><button class="ghost" id="m-pd">Disattiva codice</button>':'<button class="cta" id="m-ps">Imposta un codice di sblocco</button>'}
+  <button class="cta" id="m-of" style="margin-top:14px">🏖️ Ferie e giorni di chiusura${(S.set.off||[]).length?" ("+S.set.off.length+")":""}</button>
   <label class="f" style="margin-top:14px"><span>Nome dello studio (in alto)</span><input id="m-nm" value="${esc(S.set.name||"")}" placeholder="es. Dott.ssa Maria Rossi"></label>
   <label class="f"><span>Carattere del nome</span><select id="m-nf">${Object.keys(NF).map(k=>`<option value="${k}"${(S.set.nf||"")===k?" selected":""}>${esc(NF[k][0])}</option>`).join("")}</select></label>
   <label class="f"><span>Scritta sotto il nome</span><input id="m-sb" value="${esc(S.set.sub===undefined?"Psicologa":S.set.sub)}" placeholder="es. Psicologa"></label>
@@ -447,6 +467,7 @@ function menu(){const C=window.__cloud,u=C&&C.user();
   $("#m-c").onclick=closeSheet;
   const q1=$("#m-ps"),q2=$("#m-pc"),q3=$("#m-pd");if(q1)q1.onclick=()=>pinMenu("set");if(q2)q2.onclick=()=>pinMenu("change");if(q3)q3.onclick=()=>pinMenu("off");
   $("#m-nf").onchange=e=>{S.set.nf=e.target.value;save();brand()};$("#m-nm").onchange=e=>{S.set.name=e.target.value.trim();save();brand()};$("#m-sb").onchange=e=>{S.set.sub=e.target.value.trim();save();brand()};
+  $("#m-of").onclick=offSheet;
   $("#m-lg").onclick=()=>$("#m-lf").click();
   $("#m-lf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,480/im.width,200/im.height),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.set.logo=c.toDataURL("image/png");URL.revokeObjectURL(u);save();brand();menu();toast("Logo caricato")};im.onerror=()=>toast("Immagine non valida");im.src=u};
   const lx=$("#m-lx");if(lx)lx.onclick=()=>{delete S.set.logo;save();brand();menu()};
