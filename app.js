@@ -143,14 +143,17 @@ const SX={n:"Altro",e:"🛍️"};
 const SO=["Frutta e verdura","Latticini","Carne e pesce","Dispensa","Igiene personale","Igiene casa","Alcolici","Pane e forno","Bevande","Surgelati","Animali","Altro"].map(n=>[...SC,SX].find(c=>c.n===n));
 function scat(t){const n=(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();for(const c of SC)if(c.re.test(n))return c;return SX}
 let spMode="cat";try{if(localStorage.getItem("cio_spmode")==="az")spMode="az"}catch(e){}
-const icat=x=>(x.cat&&SO.find(c=>c.n===x.cat))||scat(x.text);
+const nkey=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const memoId=t=>"m_"+nkey(t).replace(/ /g,"_").slice(0,60);
+const memoCat=t=>{const m=mem.sp.find(z=>z.memo&&z.id===memoId(t));return m?m.cat:""};
+const icat=x=>{const n=x.cat||memoCat(x.text);return(n&&SO.find(c=>c.n===n))||scat(x.text)};
 let spEd=null;
 function spEdit(x){
   spEd=x;editing=null;const f=$("#f-new");f.textContent="";
   $("#fm-h").textContent="Modifica articolo";$("#back").textContent="Chiudi";
   const l1=h("label","fl"),i=h("input");i.name="t";i.value=x.text;i.maxLength=80;i.required=true;i.autocomplete="off";l1.append(h("span",null,"Nome"),i);
   const l2=h("label","fl"),s=h("select");s.name="c";
-  [["","Automatica ("+scat(x.text).n+")"],...SO.map(c=>[c.n,c.e+" "+c.n])].forEach(v=>{const o=h("option",null,v[1]);o.value=v[0];s.append(o)});s.value=x.cat||"";
+  [["","Automatica ("+scat(x.text).n+")"],...SO.map(c=>[c.n,c.e+" "+c.n])].forEach(v=>{const o=h("option",null,v[1]);o.value=v[0];s.append(o)});s.value=x.cat||memoCat(x.text)||"";
   l2.append(h("span",null,"Categoria"),s);
   const b=h("button","btn","Salva");b.type="submit";f.append(l1,l2,b);
   $("#menu-w").hidden=true;$("#fm").hidden=false;$("#ov").hidden=false}
@@ -160,7 +163,7 @@ function spRow(x,pre){
   r.append(h("span","chk",x.done?"✓":""),h("div","m t",(pre?icat(x).e+" ":"")+x.text),btn("✎","ghost",ev=>{ev.stopPropagation();spEdit(x)}),btn("✕","ghost",ev=>{ev.stopPropagation();del("sp",x.id)}));
   return r}
 let spL="s";try{if(localStorage.getItem("cio_spl")==="a")spL="a"}catch(e){}
-const spIn=()=>spL==="a"?SRC.ppu:mem.sp.filter(x=>x.l!=="a");
+const spIn=()=>spL==="a"?SRC.ppu:mem.sp.filter(x=>x.l!=="a"&&!x.memo);
 function renderSp(){
   const SPL=spIn(),box=$("#sp");box.textContent="";
   document.querySelectorAll("#sp-l button").forEach(b=>b.classList.toggle("on",b.dataset.l===spL));
@@ -418,7 +421,7 @@ function openForm(k,x){
   $("#menu-w").hidden=true;$("#fm").hidden=false;$("#ov").hidden=false;
 }
 $("#f-new").onsubmit=e=>{e.preventDefault();
-  if(spEd){const f=e.target,t=f.t.value.trim();if(t){const y={...spEd,text:t};if(f.c.value)y.cat=f.c.value;else delete y.cat;save("sp",y)}spEd=null;closeSheet();return}
+  if(spEd){const f=e.target,t=f.t.value.trim();if(t){const y={...spEd,text:t};if(f.c.value)y.cat=f.c.value;else delete y.cat;save("sp",y);const mid=memoId(t);if(nkey(t)){if(f.c.value)save("sp",{id:mid,memo:true,text:nkey(t),cat:f.c.value,done:true,ts:0});else if(mem.sp.some(z=>z.id===mid))del("sp",mid)}}spEd=null;closeSheet();return}
   const v=n=>{const c=e.target.elements[n];return c?c.value:""};
   const o={...(editing||{}),type:cur==="rata"?"scad":cur,title:v("title").trim(),date:v("date"),note:v("note").trim(),vis:v("vis")||"shared"};
   if(!editing)o.done=false;
@@ -450,7 +453,7 @@ function renderHome(){
   const a=mem.dl.filter(x=>!x.done),n=dnum;
   $("#n1").textContent=a.filter(x=>n(x)===0).length;
   $("#n2").textContent=a.filter(x=>n(x)>0&&n(x)<=7).length;
-  $("#n3").textContent=mem.sp.filter(x=>!x.done&&x.l!=="a").length;
+  $("#n3").textContent=mem.sp.filter(x=>!x.done&&x.l!=="a"&&!x.memo).length;
   $("#n4").textContent=a.filter(x=>n(x)!==null&&n(x)<0).length;
   const L=$("#hm-l");L.textContent="";
   const all=a.filter(near).sort(cmp),s=all.slice(0,3);

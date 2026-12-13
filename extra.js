@@ -94,7 +94,7 @@ if(hl)hl.addEventListener("click",e=>{
 const created=x=>{const n=parseInt(String(x.id||"").slice(0,-4),36);return isFinite(n)?n:0};
 let seen=+get("seen",0);if(!seen){seen=Date.now();set("seen",seen)}
 function news(){
-  try{return[].concat(mem.dl||[],mem.sp||[],mem.ex||[]).filter(x=>created(x)>seen).length}catch(e){return 0}}
+  try{return[].concat(mem.dl||[],(mem.sp||[]).filter(x=>!x.memo),mem.ex||[]).filter(x=>created(x)>seen).length}catch(e){return 0}}
 function mail(){
   const n=news(),m=Q("#mailbox"),b=Q("#mb-n");if(!m)return;
   m.classList.toggle("on",n>0);b.textContent=n>9?"9+":n||""}
