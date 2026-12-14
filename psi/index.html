@@ -350,11 +350,12 @@ function pzSheet(id){const p=pzOf(id);if(!p)return;const A=S.ap.filter(a=>a.pid=
   ${p.farm?`<div class="cb"><small>💊 Farmaci</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.farm)}</b></div>`:""}
   ${p.src?`<div class="cb"><small>📍 Come è arrivato a me</small><b style="font-size:15px;font-weight:500">${esc(p.src)}</b></div>`:""}
   ${p.fam?`<div class="cb"><small>👪 Storia familiare</small>${p.fams?`<b style="font-size:15px;font-weight:600;white-space:pre-wrap">${esc(p.fams)}</b><small style="margin-top:8px">Testo completo</small>`:""}<b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.fam)}</b></div>`:""}
+  ${p.sto?`<div class="cb"><small>📖 Storia del paziente</small>${p.stos?`<b style="font-size:15px;font-weight:600;white-space:pre-wrap">${esc(p.stos)}</b><small style="margin-top:8px">Testo completo</small>`:""}<b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.sto)}</b></div>`:""}
   ${p.note?`<div class="cb"><small>Note</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.note)}</b></div>`:""}
   ${p.t?`<a class="cta wa" href="${waLink(p,"Buongiorno "+first(p.n)+","+sig())}" target="_blank" rel="noopener">Scrivi su WhatsApp</a>`:""}
   <button class="cta" id="p-n">Nuovo appuntamento</button><button class="ghost" id="p-e">Modifica paziente</button><button class="ghost" id="p-c">Chiudi</button>`);
   $("#p-c").onclick=closeSheet;$("#p-n").onclick=()=>form("_new",id);$("#p-e").onclick=()=>pzForm(id)}
-function pzForm(id){const n=!id,p=n?{n:"",t:"",r:"",note:"",farm:"",fam:"",fams:"",src:""}:pzOf(id);
+function pzForm(id){const n=!id,p=n?{n:"",t:"",r:"",note:"",farm:"",fam:"",fams:"",sto:"",stos:"",src:""}:pzOf(id);
   sheet(`<h2>${n?"Nuovo paziente":"Modifica paziente"}</h2>
   <label class="f"><span>Nome e cognome</span><input id="z-n" value="${esc(p.n)}" autocomplete="off"></label>
   <label class="f"><span>Telefono (per WhatsApp)</span><input id="z-t" type="tel" inputmode="tel" value="${esc(p.t)}" placeholder="es. 333 1234567"></label>
@@ -364,10 +365,13 @@ function pzForm(id){const n=!id,p=n?{n:"",t:"",r:"",note:"",farm:"",fam:"",fams:
   <label class="f"><span>Storia familiare (facoltativa)</span><textarea id="z-h" rows="6">${esc(p.fam)}</textarea></label>
   <button class="ghost" id="z-fr" type="button">Fai un riassunto della storia familiare</button>
   <div id="z-fb" ${p.fams?"":"hidden"}><label class="f"><span>Riassunto (puoi modificarlo)</span><textarea id="z-fs" rows="5">${esc(p.fams||"")}</textarea></label></div>
+  <label class="f"><span>Storia del paziente (facoltativa)</span><textarea id="z-p" rows="6">${esc(p.sto||"")}</textarea></label>
+  <button class="ghost" id="z-pr" type="button">Fai un riassunto della storia del paziente</button>
+  <div id="z-pb" ${p.stos?"":"hidden"}><label class="f"><span>Riassunto (puoi modificarlo)</span><textarea id="z-ps" rows="5">${esc(p.stos||"")}</textarea></label></div>
   <label class="f"><span>Note (facoltative)</span><textarea id="z-o" rows="8">${esc(p.note)}</textarea></label>
   <button class="cta" id="z-s">${n?"Aggiungi":"Salva"}</button>${n?"":'<button class="ghost bad" id="z-d">Elimina paziente</button>'}<button class="ghost" id="z-c">Annulla</button>`);
-  $("#z-fr").onclick=()=>{const v=$("#z-h").value.trim();if(v.length<20){toast("Scrivi prima la storia familiare");return}$("#z-fs").value=summarize(v);$("#z-fb").hidden=false;toast("Riassunto pronto")};$("#z-c").onclick=closeSheet;if(n)setTimeout(()=>$("#z-n").focus(),50);
-  $("#z-s").onclick=()=>{const nm=$("#z-n").value.trim();if(!nm){toast("Scrivi il nome");return}const o={n:nm,t:$("#z-t").value.trim(),r:Math.max(0,parseFloat($("#z-r").value)||0)||"",note:$("#z-o").value.trim(),farm:$("#z-f").value.trim(),fam:$("#z-h").value.trim(),fams:$("#z-fb").hidden?"":$("#z-fs").value.trim(),src:$("#z-src").value};
+  $("#z-fr").onclick=()=>{const v=$("#z-h").value.trim();if(v.length<20){toast("Scrivi prima la storia familiare");return}$("#z-fs").value=summarize(v);$("#z-fb").hidden=false;toast("Riassunto pronto")};$("#z-pr").onclick=()=>{const v=$("#z-p").value.trim();if(v.length<20){toast("Scrivi prima la storia del paziente");return}$("#z-ps").value=summarize(v);$("#z-pb").hidden=false;toast("Riassunto pronto")};$("#z-c").onclick=closeSheet;if(n)setTimeout(()=>$("#z-n").focus(),50);
+  $("#z-s").onclick=()=>{const nm=$("#z-n").value.trim();if(!nm){toast("Scrivi il nome");return}const o={n:nm,t:$("#z-t").value.trim(),r:Math.max(0,parseFloat($("#z-r").value)||0)||"",note:$("#z-o").value.trim(),farm:$("#z-f").value.trim(),fam:$("#z-h").value.trim(),fams:$("#z-fb").hidden?"":$("#z-fs").value.trim(),sto:$("#z-p").value.trim(),stos:$("#z-pb").hidden?"":$("#z-ps").value.trim(),src:$("#z-src").value};
     if(n)S.pz.push(Object.assign({id:uid()},o));else{Object.assign(p,o);S.ap.forEach(a=>{if(a.pid===id)a.pn=nm})}save();closeSheet();render();toast(n?"Paziente aggiunto":"Salvato")};
   if(!n)$("#z-d").onclick=()=>{if(confirm("Eliminare "+p.n+"? Le sedute future vengono cancellate, quelle passate restano con il nome.")){S.ap=S.ap.filter(a=>!(a.pid===id&&a.d>=today()));S.ap.forEach(a=>{if(a.pid===id){a.pn=p.n;a.pid=null}});S.pz=S.pz.filter(x=>x.id!==id);save();closeSheet();render()}}}
 function form(id,pid,hh0,dd0,u0){const n=id==="_new",a=n?{pid:pid||"",d:dd0||ymd(sel),h:hh0||"",u:u0||S.set.dur||50,p:"",note:""}:S.ap.find(x=>x.id===id);if(!a)return;
