@@ -16,15 +16,16 @@ header{display:flex;justify-content:space-between;align-items:center;padding:cal
 .mon{display:flex;align-items:center;gap:6px}.mon button.a{width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--card);font-size:18px}.mon b{min-width:150px;text-align:center;font-size:17px;text-transform:capitalize;letter-spacing:0}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.sum>div{background:var(--card);border-bottom:3px solid var(--ac);border-radius:12px;padding:9px 6px;text-align:center}.sum b{display:block;font-size:20px}.sum small{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}.sum .w2 b{color:var(--ac)}
 .bk{background:#3A2D12;border:1px solid var(--or);color:#FFE2B0;border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}.bk button{background:var(--or);color:#111;border:0;border-radius:10px;padding:6px 12px;font-weight:700;flex:none}
-.bar{display:flex;gap:8px;margin-bottom:8px;align-items:center}.sr{position:relative;flex:1}
+.os{display:flex;gap:6px;flex:none}.os button{border:1.5px solid var(--ln);background:var(--card);border-radius:10px;padding:9px 12px;font-weight:600;font-size:14px;white-space:nowrap}.os button.on{background:var(--ac);border-color:var(--ac);color:#111}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}.sr{position:relative;flex:1}
 .sr input{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:10px;color:var(--ink);padding:10px 44px 10px 14px;font:inherit;font-size:16px}.qx{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:var(--card2);font-size:13px}.qx[hidden]{display:none}
 .tw{overflow:auto;border:1px solid var(--ln);border-radius:12px;background:var(--card);max-height:calc(100vh - 250px);min-height:200px}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1060px}
-th{position:sticky;top:0;z-index:3;background:var(--card2);font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);padding:9px 6px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1120px;table-layout:fixed}
+th{position:sticky;top:0;z-index:3;background:var(--card2);font-size:12px;text-transform:uppercase;letter-spacing:.2px;color:var(--mut);padding:9px 6px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
 td{padding:0;border-bottom:1px solid var(--ln);border-right:1px solid #2A2A2A}tr:nth-child(even) td{background:#121212}
 td input[type=text],td input[type=date],td input[type=datetime-local]{width:100%;background:transparent;border:0;color:var(--ink);padding:10px 8px;font:inherit;font-size:15px;min-width:0;border-radius:0}
 td input:focus{outline:2px solid var(--ac);outline-offset:-2px;background:#2A2713}
-td input[type=date],td input[type=datetime-local]{color-scheme:dark;font-size:14px}
+td input[type=date],td input[type=datetime-local]{color-scheme:dark;font-size:13.5px;padding-left:5px;padding-right:2px}
 td textarea{display:block;width:100%;background:transparent;border:0;color:var(--ink);padding:10px 8px;font:inherit;font-size:15px;line-height:1.3;resize:none;overflow:hidden;min-height:41px;border-radius:0}td textarea:focus{outline:2px solid var(--ac);outline-offset:-2px;background:#2A2713}td{vertical-align:top}
 td.n input{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ac);font-weight:700}
 td.c{text-align:center}td.c input{width:20px;height:20px;vertical-align:middle;accent-color:var(--ac)}
@@ -32,7 +33,7 @@ td.num input{text-align:right}
 td.late input[type=datetime-local]{color:var(--or);font-weight:700}
 tr.rt td{opacity:.55}tr.rt td.n input{text-decoration:line-through}
 .x{background:none;border:0;color:var(--mut);width:34px;height:36px;font-size:15px}.x:hover{color:var(--bad)}
-.col-n{width:78px}.col-c{width:130px}.col-da{width:140px}.col-dc{width:200px}.col-p{width:78px}.col-ch{width:64px}.col-x{width:36px}
+.col-n{width:66px}.col-c{width:96px}.col-da{width:124px}.col-dc{width:178px}.col-p{width:64px}.col-ch{width:70px}.col-x{width:34px}
 .add{display:block;width:100%;background:var(--card2);border:0;border-top:1px dashed var(--ln);padding:13px;font-weight:700;color:var(--ac);font-size:15px}
 .em{text-align:center;color:var(--mut);padding:26px 10px}
 #fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ac);color:#111;border:0;border-radius:30px;padding:14px 20px;font-weight:800;font-size:16px;box-shadow:0 6px 20px #0008;z-index:8}
@@ -46,8 +47,8 @@ tr.rt td{opacity:.55}tr.rt td.n input{text-decoration:line-through}
 <header><div class="br"><b>Bike &amp; Scooter Lab</b><small>Riparazioni</small></div><div class="mon"><button class="a" id="mp" aria-label="Mese precedente">‹</button><b id="ml"></b><button class="a" id="mx" aria-label="Mese successivo">›</button></div><button class="ib" id="mn">Backup ⋮</button></header>
 <div id="bkb"></div>
 <div class="sum" id="sum"></div>
-<div class="bar"><div class="sr"><input id="q" type="text" placeholder="Cerca in tutti i mesi: cognome, numero, lavoro…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qx" aria-label="Cancella ricerca" hidden>✕</button></div></div>
-<div class="tw"><table><colgroup><col class="col-n"><col class="col-c"><col class="col-da"><col class="col-dc"><col class="col-p"><col><col class="col-p"><col class="col-p"><col class="col-ch"><col class="col-ch"><col class="col-x"></colgroup>
+<div class="bar"><div class="sr"><input id="q" type="text" placeholder="Cerca in tutti i mesi: cognome, numero, lavoro…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qx" aria-label="Cancella ricerca" hidden>✕</button></div><div class="os"><button data-o="n">Per numero</button><button data-o="d">Per data consegna</button></div></div>
+<div class="tw"><table><colgroup><col class="col-n"><col class="col-c"><col class="col-da"><col class="col-dc"><col class="col-p"><col><col class="col-p"><col style="width:76px"><col class="col-ch"><col class="col-ch"><col class="col-x"></colgroup>
 <thead><tr><th>N° bici</th><th>Cognome</th><th>Data arrivo</th><th>Data concordata</th><th>Prev €</th><th>Lavoro</th><th>Spesa €</th><th>Acconto €</th><th title="Pagamento anticipato">Pag. antic.</th><th>Ritirata</th><th></th></tr></thead>
 <tbody id="tb"></tbody></table><button class="add" id="add">＋ Aggiungi una riga</button></div>
 </div>
@@ -57,7 +58,8 @@ tr.rt td{opacity:.55}tr.rt td.n input{text-decoration:line-through}
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
 const $=s=>document.querySelector(s),KEY="rp_data",BK="rp_bk";
-let S={items:[]},cm="",q="";
+let S={items:[]},cm="",q="",ord="n";try{ord=localStorage.getItem("rp_ord")==="d"?"d":"n"}catch(e){}
+
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.items))S=j}catch(e){}
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Memoria piena: fai un backup")}};
@@ -91,7 +93,7 @@ function render(){
   const days=bk?Math.floor((Date.now()-bk)/864e5):999;
   $("#bkb").innerHTML=S.items.length&&days>=7?`<div class="bk"><span>${bk?"Ultimo backup "+days+" giorni fa.":"Non hai ancora fatto nessun backup."} Salvalo su chiavetta.</span><button id="bkn">Salva ora</button></div>`:"";
   const bn=$("#bkn");if(bn)bn.onclick=doBackup;
-  const L=rows().sort((a,b)=>nn(a)-nn(b)||(a.da||"").localeCompare(b.da||""));
+  const byN=(a,b)=>nn(a)-nn(b)||(a.da||"").localeCompare(b.da||""),L=rows().sort(ord==="d"?(a,b)=>(a.dc&&b.dc?a.dc.localeCompare(b.dc):a.dc?-1:b.dc?1:0)||byN(a,b):byN);document.querySelectorAll("[data-o]").forEach(x=>x.classList.toggle("on",x.dataset.o===ord));
   $("#tb").innerHTML=L.length?L.map(rowH).join(""):`<tr><td colspan="11"><p class="em">${q.trim()?"Nessuna bici trovata.":"Nessuna riparazione in "+mlab(cm)+".<br>Tocca “＋ Aggiungi una riga”."}</p></td></tr>`;
   $("#add").hidden=!!q.trim();fit()}
 function fit(el){(el?[el]:document.querySelectorAll("td textarea")).forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"})}
@@ -100,7 +102,7 @@ function nextN(){const m=cm||curM(),mm=m.slice(5,7);const mx=S.items.filter(i=>m
 function addRow(){if(q.trim()){q="";$("#q").value="";$("#qx").hidden=true}if(!cm)cm=curM();const d=cm===curM()?todayS():cm+"-01";const i={id:uid(),n:nextN(),c:"",da:d,dc:"",pv:"",lv:"",sp:"",ac:"",pa:false,rt:false,ts:Date.now()};S.items.push(i);save();render();const r=document.querySelector(`tr[data-id="${i.id}"] [data-k=c]`);if(r){r.focus();r.scrollIntoView({block:"nearest"})}}
 document.addEventListener("input",e=>{const el=e.target,tr=el.closest("tr[data-id]");if(!tr||!el.dataset.k)return;if(el.tagName==="TEXTAREA")fit(el);const i=S.items.find(x=>x.id===tr.dataset.id);if(!i)return;const k=el.dataset.k;i[k]=el.type==="checkbox"?el.checked:el.value;if(k==="rt")tr.classList.toggle("rt",i.rt);if(k==="dc")tr.children[3].classList.toggle("late",!!late(i));save();sums()});
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey||!["INPUT","TEXTAREA"].includes(e.target.tagName)||e.target.type==="checkbox"||!e.target.dataset.k)return;const tr=e.target.closest("tr"),nx=tr&&tr.nextElementSibling;if(nx){const t=nx.querySelector(`[data-k=${e.target.dataset.k}]`);if(t){e.preventDefault();t.focus();if(t.select)try{t.select()}catch(x){}}}else if(!q.trim()){e.preventDefault();addRow()}});
-document.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){const i=S.items.find(x=>x.id===d.dataset.del);if(i&&confirm("Eliminare la riga N° "+(i.n||"")+" "+(i.c||i.lv||"")+"?")){S.items=S.items.filter(x=>x.id!==i.id);save();render()}}});
+document.addEventListener("click",e=>{const o=e.target.closest("[data-o]");if(o){ord=o.dataset.o;try{localStorage.setItem("rp_ord",ord)}catch(x){}render();return}const d=e.target.closest("[data-del]");if(d){const i=S.items.find(x=>x.id===d.dataset.del);if(i&&confirm("Eliminare la riga N° "+(i.n||"")+" "+(i.c||i.lv||"")+"?")){S.items=S.items.filter(x=>x.id!==i.id);save();render()}}});
 function sheet(h){$("#sh").innerHTML=h;$("#ov").hidden=false}function closeSheet(){$("#ov").hidden=true;$("#sh").innerHTML=""}
 function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function doBackup(){dl("riparazioni-backup-"+todayS()+".json",JSON.stringify(S),"application/json");try{localStorage.setItem(BK,String(Date.now()))}catch(e){}toast("Backup salvato (cartella Download)");render()}
