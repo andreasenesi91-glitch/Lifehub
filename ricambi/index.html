@@ -55,7 +55,7 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;f
 <script>
 (()=>{
 const $=s=>document.querySelector(s),KEY="rc_data";
-let S={items:[]},tab="mag",flt="cat",q="",bsort="std";const PRI={a:["Alta",0,"#E0524C"],m:["Media",1,"#E8A33D"],b:["Bassa",2,"#6BB38A"]};const shown=new Set();let col=new Set();try{col=new Set(JSON.parse(localStorage.getItem("rc_col")||"[]"))}catch(e){}
+let S={items:[]},tab="mag",flt="cat",q="",qb="",bsort="std";const PRI={a:["Alta",0,"#E0524C"],m:["Media",1,"#E8A33D"],b:["Bassa",2,"#6BB38A"]};const shown=new Set();let col=new Set();try{col=new Set(JSON.parse(localStorage.getItem("rc_col")||"[]"))}catch(e){}
 
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=j}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem("rc_lu",String(Date.now()))}catch(e){toast("Memoria piena: esporta un backup")}if(window.__cloudSave)window.__cloudSave()};
@@ -96,14 +96,14 @@ function rMag(L,val){
   <div class="chips"><button data-f="cat" class="${flt==="cat"?"on":""}">Per categoria</button><button data-f="urg" class="${flt==="urg"?"on":""}">Stanno per finire</button></div>
   ${body||`<p class="em">${S.items.length?"Nessun articolo trovato.":"Il magazzino è vuoto. Tocca ＋ per aggiungere il primo articolo."}</p>`}`;
   const qi=$("#q");qi.oninput=e=>{q=e.target.value;const p=e.target.selectionStart;rMag(L,val);const n=$("#q");n.focus();n.setSelectionRange(p,p)}}
-function rBuy(L){if(bsort==="pri")L=L.slice().sort((a,b)=>pri(a)-pri(b)||(a.qty-a.min)-(b.qty-b.min)||a.name.localeCompare(b.name));
-    $("#main").innerHTML=L.length?`<div class="chips"><button data-bs="std" class="${bsort==="std"?"on":""}">Più urgenti</button><button data-bs="pri" class="${bsort==="pri"?"on":""}">Per priorità</button></div><p class="hint">Qui finiscono da soli gli articoli arrivati alla quantità minima. Quando la merce arriva, tocca “Arrivata”.</p>
-  ${L.map(i=>`<div class="buy ${(+i.qty||0)<=0?"z":""}"><div class="top"><b>${esc(i.name)}</b>${i.code?`<span class="cd">Cod. ${esc(i.code)}</span>`:""}</div><div class="sr2"><small>In magazzino ${+i.qty||0} · minimo ${+i.min||0}</small><button class="pb" data-pri="${i.id}" style="${PRI[i.pri]?"background:"+PRI[i.pri][2]+";color:#fff":""}">${PRI[i.pri]?PRI[i.pri][0]:"＋ Priorità"}</button></div>${sug(i)?`<small class="sg">${sug(i)}</small>`:""}
+function rBuy(L0){let L=L0;if(qb.trim())L=L.filter(i=>((i.name||"")+" "+(i.note||"")+" "+(i.cat||"")+" "+(i.code||"")).toLowerCase().includes(qb.trim().toLowerCase()));if(bsort==="pri")L=L.slice().sort((a,b)=>pri(a)-pri(b)||(a.qty-a.min)-(b.qty-b.min)||a.name.localeCompare(b.name));
+    $("#main").innerHTML=L0.length?`<input class="srch" id="qb" placeholder="Cerca per nome o codice…" value="${esc(qb)}" autocomplete="off"><div class="chips"><button data-bs="std" class="${bsort==="std"?"on":""}">Più urgenti</button><button data-bs="pri" class="${bsort==="pri"?"on":""}">Per priorità</button></div><p class="hint">Qui finiscono da soli gli articoli arrivati alla quantità minima. Quando la merce arriva, tocca “Arrivata”.</p>
+  ${L.length?"":`<p class="em">Nessun articolo trovato.</p>`}${L.map(i=>`<div class="buy ${(+i.qty||0)<=0?"z":""}"><div class="top"><b>${esc(i.name)}</b>${i.code?`<span class="cd">Cod. ${esc(i.code)}</span>`:""}</div><div class="sr2"><small>In magazzino ${+i.qty||0} · minimo ${+i.min||0}</small><button class="pb" data-pri="${i.id}" style="${PRI[i.pri]?"background:"+PRI[i.pri][2]+";color:#fff":""}">${PRI[i.pri]?PRI[i.pri][0]:"＋ Priorità"}</button></div>${sug(i)?`<small class="sg">${sug(i)}</small>`:""}
   <div class="act"><div class="stp"><button data-b="-1" data-id="${i.id}">−</button><span>${toBuy(i)}</span><button data-b="1" data-id="${i.id}">+</button></div><div class="ab"><button class="cta ok" data-arr="${i.id}">Arrivata</button></div></div></div>`).join("")}
   <p class="hint" style="text-align:center;margin-top:12px">${L.length} ${L.length===1?"articolo":"articoli"} da riordinare</p>
   <button class="cta" id="wa">Invia lista su WhatsApp</button><button class="ghost" id="cp">Copia la lista</button>`
   :`<p class="em">Niente da riordinare.<br>Quando un articolo arriva alla quantità minima compare qui.</p>`;
-  if(L.length){const txt=()=>"Lista acquisti — "+new Date().toLocaleDateString("it-IT")+"\n"+L.map(i=>"• "+i.name+(i.code?" (cod. "+i.code+")":"")+" × "+toBuy(i)).join("\n");
+  if(L0.length){const qx=$("#qb");qx.oninput=e=>{qb=e.target.value;const p=e.target.selectionStart;rBuy(L0);const n=$("#qb");n.focus();n.setSelectionRange(p,p)};const txt=()=>"Lista acquisti — "+new Date().toLocaleDateString("it-IT")+"\n"+L0.map(i=>"• "+i.name+(i.code?" (cod. "+i.code+")":"")+" × "+toBuy(i)).join("\n");
     $("#wa").onclick=()=>{if(navigator.share)navigator.share({text:txt()}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(txt()),"_blank")};
     $("#cp").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt()):Promise.reject()).then(()=>toast("Lista copiata")).catch(()=>toast("Non riesco a copiare"))}}}
 function sheet(h){menuOpen=false;$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0}
