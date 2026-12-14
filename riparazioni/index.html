@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0B"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="B&amp;S Lab">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Bike &amp; Scooter Lab – Riparazioni</title>
+<style>
+:root{--bg:#0B0B0B;--card:#171717;--card2:#232323;--ink:#F5F3EC;--mut:#A9A397;--ac:#FFD400;--ln:#3A3A3A;--bad:#FF5A4A;--or:#FF9F1A;--ok:#5FD08A}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}body{background:var(--bg);color:var(--ink);font:400 15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:80px}
+button{font:inherit;cursor:pointer;color:inherit}
+.w{max-width:1280px;margin:0 auto;padding:0 14px}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 0 8px;gap:10px;flex-wrap:wrap}
+.br b{font-size:21px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ac);display:block}.br small{color:var(--mut);font-size:12.5px;letter-spacing:1px;text-transform:uppercase}.mon b{color:var(--ink)}
+.ib{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 13px;font-weight:600;font-size:14px}
+.mon{display:flex;align-items:center;gap:6px}.mon button.a{width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--card);font-size:18px}.mon b{min-width:150px;text-align:center;font-size:17px;text-transform:capitalize;letter-spacing:0}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}.sum>div{background:var(--card);border-bottom:3px solid var(--ac);border-radius:12px;padding:9px 6px;text-align:center}.sum b{display:block;font-size:20px}.sum small{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}.sum .w2 b{color:var(--ac)}
+.bk{background:#3A2D12;border:1px solid var(--or);color:#FFE2B0;border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}.bk button{background:var(--or);color:#111;border:0;border-radius:10px;padding:6px 12px;font-weight:700;flex:none}
+.bar{display:flex;gap:8px;margin-bottom:8px;align-items:center}.sr{position:relative;flex:1}
+.sr input{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:10px;color:var(--ink);padding:10px 44px 10px 14px;font:inherit;font-size:16px}.qx{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:var(--card2);font-size:13px}.qx[hidden]{display:none}
+.tw{overflow:auto;border:1px solid var(--ln);border-radius:12px;background:var(--card);max-height:calc(100vh - 250px);min-height:200px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1060px}
+th{position:sticky;top:0;z-index:3;background:var(--card2);font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);padding:9px 6px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:0;border-bottom:1px solid var(--ln);border-right:1px solid #2A2A2A}tr:nth-child(even) td{background:#121212}
+td input[type=text],td input[type=date],td input[type=datetime-local]{width:100%;background:transparent;border:0;color:var(--ink);padding:10px 8px;font:inherit;font-size:15px;min-width:0;border-radius:0}
+td input:focus{outline:2px solid var(--ac);outline-offset:-2px;background:#2A2713}
+td input[type=date],td input[type=datetime-local]{color-scheme:dark;font-size:14px}
+td.n input{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ac);font-weight:700}
+td.c{text-align:center}td.c input{width:20px;height:20px;vertical-align:middle;accent-color:var(--ac)}
+td.num input{text-align:right}
+td.late input[type=datetime-local]{color:var(--or);font-weight:700}
+tr.rt td{opacity:.55}tr.rt td.n input{text-decoration:line-through}
+.x{background:none;border:0;color:var(--mut);width:34px;height:36px;font-size:15px}.x:hover{color:var(--bad)}
+.col-n{width:78px}.col-c{width:130px}.col-da{width:140px}.col-dc{width:200px}.col-p{width:78px}.col-ch{width:64px}.col-x{width:36px}
+.add{display:block;width:100%;background:var(--card2);border:0;border-top:1px dashed var(--ln);padding:13px;font-weight:700;color:var(--ac);font-size:15px}
+.em{text-align:center;color:var(--mut);padding:26px 10px}
+#fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ac);color:#111;border:0;border-radius:30px;padding:14px 20px;font-weight:800;font-size:16px;box-shadow:0 6px 20px #0008;z-index:8}
+#ov{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}#ov[hidden]{display:none}
+#sh{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:20px;padding:18px;border:1px solid var(--ln)}
+#sh h2{font-size:20px;margin-bottom:10px}#sh p{color:var(--mut);font-size:14px;margin-bottom:8px}
+.cta{display:block;width:100%;background:var(--ac);color:#111;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:16px;margin-top:8px}.gh{display:block;width:100%;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;font-weight:600;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#111;border-radius:12px;padding:10px 16px;font-weight:600;z-index:30;max-width:90%;text-align:center}#toast[hidden]{display:none}
+</style></head><body>
+<div class="w">
+<header><div class="br"><b>Bike &amp; Scooter Lab</b><small>Riparazioni</small></div><div class="mon"><button class="a" id="mp" aria-label="Mese precedente">‹</button><b id="ml"></b><button class="a" id="mx" aria-label="Mese successivo">›</button></div><button class="ib" id="mn">Backup ⋮</button></header>
+<div id="bkb"></div>
+<div class="sum" id="sum"></div>
+<div class="bar"><div class="sr"><input id="q" type="text" placeholder="Cerca in tutti i mesi: cognome, numero, lavoro…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qx" aria-label="Cancella ricerca" hidden>✕</button></div></div>
+<div class="tw"><table><colgroup><col class="col-n"><col class="col-c"><col class="col-da"><col class="col-dc"><col class="col-p"><col><col class="col-p"><col class="col-p"><col class="col-ch"><col class="col-ch"><col class="col-x"></colgroup>
+<thead><tr><th>N° bici</th><th>Cognome</th><th>Data arrivo</th><th>Data concordata</th><th>Prev €</th><th>Lavoro</th><th>Spesa €</th><th>Acconto €</th><th title="Pagamento anticipato">Pag. antic.</th><th>Ritirata</th><th></th></tr></thead>
+<tbody id="tb"></tbody></table><button class="add" id="add">＋ Aggiungi una riga</button></div>
+</div>
+<button id="fab">＋ Nuova bici</button>
+<div id="ov" hidden><div id="sh"></div></div>
+<div id="toast" hidden></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<script>
+const $=s=>document.querySelector(s),KEY="rp_data",BK="rp_bk";
+let S={items:[]},cm="",q="";
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.items))S=j}catch(e){}
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Memoria piena: fai un backup")}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)&&n>0?n:0};
+const eur=n=>(Math.round(n*100)/100).toLocaleString("it-IT",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
+const pad=n=>String(n).padStart(2,"0");
+const todayS=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const nowL=()=>{const d=new Date();return todayS()+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
+const MN=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const mlab=m=>MN[+m.slice(5,7)-1]+" "+m.slice(0,4);
+const mOf=i=>(i.da||(i.ts?new Date(i.ts).toISOString():todayS())).slice(0,7);
+const shiftM=(m,d)=>{let y=+m.slice(0,4),k=+m.slice(5,7)-1+d;y+=Math.floor(k/12);k=((k%12)+12)%12;return y+"-"+pad(k+1)};
+const nz=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const mt=(i,q)=>{const T=nz(q).split(" ").filter(Boolean);if(!T.length)return true;const h=nz(i.n+" "+i.c+" "+i.lv),c=h.replace(/ /g,"");return T.every(w=>{if(/^\d+$/.test(w))return(" "+h).includes(" "+w);if(w.length>=4&&/[aeio]$/.test(w))w=w.slice(0,-1);return h.includes(w)||c.includes(w)})};
+const cost=i=>num(i.sp)>0?num(i.sp):num(i.pv);
+const due=i=>(i.pa||i.rt)?0:Math.max(0,cost(i)-num(i.ac));
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+const curM=()=>todayS().slice(0,7);
+function rows(){return q.trim()?S.items.filter(i=>mt(i,q)):S.items.filter(i=>mOf(i)===cm)}
+const nn=i=>parseInt(i.n)||0;
+function sums(){const R=S.items.filter(i=>mOf(i)===cm);
+  $("#sum").innerHTML=`<div><b>${R.length}</b><small>Bici del mese</small></div><div><b>${eur(R.reduce((a,i)=>a+cost(i),0))}</b><small>Totale spesa</small></div><div class="w2"><b>${eur(R.reduce((a,i)=>a+due(i),0))}</b><small>Da incassare</small></div>`}
+function late(i){return i.dc&&!i.rt&&i.dc<nowL()}
+function rowH(i){return `<tr data-id="${i.id}" class="${i.rt?"rt":""}"><td class="n"><input type="text" data-k="n" value="${esc(i.n)}" autocomplete="off"></td><td><input type="text" data-k="c" value="${esc(i.c)}" autocomplete="off"></td><td><input type="date" data-k="da" value="${esc(i.da)}"></td><td class="${late(i)?"late":""}"><input type="datetime-local" data-k="dc" value="${esc(i.dc)}"></td><td class="num"><input type="text" inputmode="decimal" data-k="pv" value="${esc(i.pv)}" autocomplete="off"></td><td><input type="text" data-k="lv" value="${esc(i.lv)}" autocomplete="off"></td><td class="num"><input type="text" inputmode="decimal" data-k="sp" value="${esc(i.sp)}" autocomplete="off"></td><td class="num"><input type="text" inputmode="decimal" data-k="ac" value="${esc(i.ac)}" autocomplete="off"></td><td class="c"><input type="checkbox" data-k="pa" ${i.pa?"checked":""}></td><td class="c"><input type="checkbox" data-k="rt" ${i.rt?"checked":""}></td><td><button class="x" data-del="${i.id}" aria-label="Elimina riga">✕</button></td></tr>`}
+function render(){
+  if(!cm)cm=curM();
+  $("#ml").textContent=q.trim()?"Ricerca":mlab(cm);$("#mp").disabled=$("#mx").disabled=!!q.trim();
+  sums();
+  let bk=0;try{bk=+localStorage.getItem(BK)||0}catch(e){}
+  const days=bk?Math.floor((Date.now()-bk)/864e5):999;
+  $("#bkb").innerHTML=S.items.length&&days>=7?`<div class="bk"><span>${bk?"Ultimo backup "+days+" giorni fa.":"Non hai ancora fatto nessun backup."} Salvalo su chiavetta.</span><button id="bkn">Salva ora</button></div>`:"";
+  const bn=$("#bkn");if(bn)bn.onclick=doBackup;
+  const L=rows().sort((a,b)=>nn(a)-nn(b)||(a.da||"").localeCompare(b.da||""));
+  $("#tb").innerHTML=L.length?L.map(rowH).join(""):`<tr><td colspan="11"><p class="em">${q.trim()?"Nessuna bici trovata.":"Nessuna riparazione in "+mlab(cm)+".<br>Tocca “＋ Aggiungi una riga”."}</p></td></tr>`;
+  $("#add").hidden=!!q.trim()}
+function nextN(){const m=cm||curM(),mm=m.slice(5,7);const mx=S.items.filter(i=>mOf(i)===m).reduce((a,i)=>Math.max(a,parseInt(i.n)||0),0);return pad(mx+1)+" "+mm}
+function addRow(){if(q.trim()){q="";$("#q").value="";$("#qx").hidden=true}if(!cm)cm=curM();const d=cm===curM()?todayS():cm+"-01";const i={id:uid(),n:nextN(),c:"",da:d,dc:"",pv:"",lv:"",sp:"",ac:"",pa:false,rt:false,ts:Date.now()};S.items.push(i);save();render();const r=document.querySelector(`tr[data-id="${i.id}"] [data-k=c]`);if(r){r.focus();r.scrollIntoView({block:"nearest"})}}
+document.addEventListener("input",e=>{const el=e.target,tr=el.closest("tr[data-id]");if(!tr||!el.dataset.k)return;const i=S.items.find(x=>x.id===tr.dataset.id);if(!i)return;const k=el.dataset.k;i[k]=el.type==="checkbox"?el.checked:el.value;if(k==="rt")tr.classList.toggle("rt",i.rt);if(k==="dc")tr.children[3].classList.toggle("late",!!late(i));save();sums()});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT"||e.target.type==="checkbox"||!e.target.dataset.k)return;const tr=e.target.closest("tr"),nx=tr&&tr.nextElementSibling;if(nx){const t=nx.querySelector(`[data-k=${e.target.dataset.k}]`);if(t){e.preventDefault();t.focus();if(t.select)try{t.select()}catch(x){}}}else if(!q.trim()){e.preventDefault();addRow()}});
+document.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){const i=S.items.find(x=>x.id===d.dataset.del);if(i&&confirm("Eliminare la riga N° "+(i.n||"")+" "+(i.c||i.lv||"")+"?")){S.items=S.items.filter(x=>x.id!==i.id);save();render()}}});
+function sheet(h){$("#sh").innerHTML=h;$("#ov").hidden=false}function closeSheet(){$("#ov").hidden=true;$("#sh").innerHTML=""}
+function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function doBackup(){dl("riparazioni-backup-"+todayS()+".json",JSON.stringify(S),"application/json");try{localStorage.setItem(BK,String(Date.now()))}catch(e){}toast("Backup salvato (cartella Download)");render()}
+function doCsv(){const qq=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',m=v=>String(v||"").replace(".",","),f=d=>d?d.replace("T"," "):"";const R=S.items.slice().sort((a,b)=>(a.da||"").localeCompare(b.da||"")||nn(a)-nn(b));
+  dl("riparazioni.csv","﻿N°Bici;Cognome;Data arrivo;Data concordata;Prev;Lavoro;Spesa;Acconto;Pagam. anticip.;Ritirata\n"+R.map(i=>[qq(i.n),qq(i.c),i.da||"",f(i.dc),m(i.pv),qq(i.lv),m(i.sp),m(i.ac),i.pa?"Sì":"",i.rt?"Sì":""].join(";")).join("\n"),"text/csv;charset=utf-8");toast("File per Excel salvato")}
+function menu(){sheet(`<h2>Backup e dati</h2><p>I dati sono salvati su questo computer. Fai ogni tanto un backup e copialo su una chiavetta.</p><button class="cta" id="m-b">Salva backup (file)</button><button class="gh" id="m-r">Ripristina da un backup</button><button class="gh" id="m-c">Esporta per Excel (.csv)</button><button class="gh" id="m-x">Chiudi</button>`);
+  $("#m-b").onclick=()=>{closeSheet();doBackup()};$("#m-c").onclick=()=>{closeSheet();doCsv()};$("#m-x").onclick=closeSheet;$("#m-r").onclick=()=>{$("#imp").value="";$("#imp").click()}}
+$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||!Array.isArray(j.items))throw 0;if(!confirm("Sostituire i dati attuali ("+S.items.length+" righe) con quelli del backup ("+j.items.length+" righe)?"))return;S={items:j.items.filter(x=>x&&typeof x==="object").map(x=>Object.assign({id:uid()},x))};save();closeSheet();render();toast("Backup ripristinato")}catch(x){toast("File non valido")}};r.readAsText(f)};
+$("#q").oninput=e=>{q=e.target.value;$("#qx").hidden=!q;render()};
+$("#qx").onclick=()=>{q="";$("#q").value="";$("#qx").hidden=true;render();$("#q").focus()};
+$("#mp").onclick=()=>{cm=shiftM(cm||curM(),-1);render()};$("#mx").onclick=()=>{cm=shiftM(cm||curM(),1);render()};
+$("#ml").onclick=()=>{if(!q.trim()){cm=curM();render()}};
+$("#fab").onclick=addRow;$("#add").onclick=addRow;$("#mn").onclick=menu;
+$("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
+if(location.search.includes("demo")&&!S.items.length){const m=curM(),mm=m.slice(5,7),T=nowL().slice(0,10);S.items=[["Bianchi","01","Cambio camera e freni","60","","20",false,false,"12:00"],["","02","Forata","","8","",false,false,"18:00"],["Verdi","03","Gomma anteriore","45","","",true,false,"12:00"],["","04","Tacchetti ant","","7","",false,true,"12:00"],["Neri","05","Cavo cambio e deragliatore","80","75","30",false,false,"18:00"]].map((a,k)=>({id:uid(),n:a[1]+" "+mm,c:a[0],da:m+"-"+pad(2+k),dc:m+"-"+pad(3+k)+"T"+a[8],pv:a[3],lv:a[2],sp:a[4],ac:a[5],pa:a[6],rt:a[7]}))}
+render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
