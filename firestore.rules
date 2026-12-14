@@ -1,0 +1,37 @@
+rules_version = '2';
+// Regole del database predefinito di Life Hub (progetto lifehub-d2bbe).
+// NON sono ancora attive: vanno provate e pubblicate con il flusso "Pubblica regole Firestore".
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMember(gid) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+    }
+
+    // area personale: solo il proprietario (token notifiche, profilo, scadenze "Solo io", acquisti)
+    match /users/{uid}/{rest=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /groups/{gid} {
+      // il codice casa (gid) e' segreto: serve per leggerla e per entrare
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.members == [request.auth.uid];
+      // i membri possono modificare; chi ha il codice puo' solo aggiungere se stesso
+      allow update: if signedIn() && (
+        request.auth.uid in resource.data.members
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+            && request.resource.data.members.toSet().difference(resource.data.members.toSet()) == [request.auth.uid].toSet()
+            && request.resource.data.members.size() == resource.data.members.size() + 1));
+      allow delete: if signedIn() && request.auth.uid in resource.data.members
+        && resource.data.members.size() == 1;
+
+      // tutti i dati della casa: solo per i membri
+      match /{path=**} {
+        allow read, write: if isMember(gid);
+      }
+    }
+  }
+}

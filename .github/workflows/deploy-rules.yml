@@ -1,0 +1,23 @@
+name: Pubblica regole Firestore
+# Si avvia SOLO a mano (Actions > Pubblica regole Firestore > Run workflow).
+on: workflow_dispatch
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Autenticazione
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Pubblica le regole del database predefinito
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: |
+          cat > "$RUNNER_TEMP/fb.json" <<'EOF'
+          {"firestore":{"rules":"firestore.rules"}}
+          EOF
+          cp "$RUNNER_TEMP/fb.json" firebase-rules.json
+          npx --yes firebase-tools@13 deploy --only firestore:rules --project lifehub-d2bbe --config firebase-rules.json --non-interactive

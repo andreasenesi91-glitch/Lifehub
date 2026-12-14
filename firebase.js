@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,collection as fsCol,doc as fsDoc,setDoc,getDoc,deleteDoc,onSnapshot,updateDoc,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,collection as fsCol,doc as fsDoc,setDoc,getDoc,deleteDoc,onSnapshot,updateDoc,arrayUnion,arrayRemove,getDocs} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyC0F6T80165m9uP5wRaVFmFJ1yUMzm1iyg",authDomain:"lifehub-d2bbe.firebaseapp.com",projectId:"lifehub-d2bbe",storageBucket:"lifehub-d2bbe.firebasestorage.app",messagingSenderId:"817475657151",appId:"1:817475657151:web:5abaaf38828a6e5a87950a"};
 const q=s=>document.querySelector(s);
 const app=initializeApp(cfg),auth=getAuth(app);
@@ -22,6 +22,7 @@ const errIt=e=>{const c=(e&&e.code)||"";
   if(c.includes("invalid-email"))return"L'e-mail non sembra valida.";
   if(c.includes("email-already-in-use"))return"Esiste già un account con questa e-mail: usa Accedi.";
   if(c.includes("weak-password"))return"La password deve avere almeno 6 caratteri.";
+  if(c.includes("requires-recent-login"))return"Per sicurezza esci, rientra e riprova.";
   if(c.includes("network"))return"Nessuna connessione. Riprova.";
   if(c.includes("too-many"))return"Troppi tentativi. Aspetta un po' e riprova.";
   if(c.includes("operation-not-allowed"))return"L'accesso con e-mail non è attivo nel progetto Firebase.";
@@ -90,6 +91,17 @@ onAuthStateChanged(auth,async u=>{
         return Promise.all(all.map(async g=>{let n="Casa";try{const d=await getDoc(fsDoc(fs,"groups/"+g));if(d.exists())n=d.data().name||n;else return null}catch(e){}return{gid:g,name:n,active:g===gid}})).then(a=>a.filter(Boolean))},
       switchTo:async g=>{if(g===gid)return;await setDoc(gref,{gid:g,all:arrayUnion(g)},{merge:true});clr(false);location.reload()},
       addHouse:async()=>{try{await chooseGroup(u,gref,true)}catch(e){return}clr(false);location.reload()},
+      deleteAccount:async pw=>{
+        const cu=auth.currentUser;if(!cu||!cu.email)throw new Error("login");
+        await reauthenticateWithCredential(cu,EmailAuthProvider.credential(cu.email,pw));
+        const wipe=async path=>{const s=await getDocs(fsCol(fs,path));for(const d of s.docs)await deleteDoc(d.ref)};
+        const GC=["deadlines","shopping","expenses","members","explists","waste","pets","info","docs","files","fileidx","people"];
+        const s0=await getDoc(gref),all=[...new Set([...(s0.exists()&&s0.data().all||[]),gid])];
+        for(const g of all){try{const gd0=fsDoc(fs,"groups/"+g),d=await getDoc(gd0);if(!d.exists())continue;const m=d.data().members||[];
+          if(m.every(x=>x===u.uid)){for(const c of GC)await wipe("groups/"+g+"/"+c);await deleteDoc(gd0)}
+          else{try{await deleteDoc(fsDoc(fs,"groups/"+g+"/people/"+u.uid))}catch(e){}await updateDoc(gd0,{members:arrayRemove(u.uid)})}}catch(e){}}
+        for(const c of ["deadlines","purchases","meta"])await wipe("users/"+u.uid+"/"+c);
+        await deleteUser(cu);clr(true);location.reload()},
       rename:async n=>{await updateDoc(gd,{name:n.slice(0,24)})},remove:async id=>{if(!A.admin||id===u.uid)return;try{await deleteDoc(fsDoc(fs,"groups/"+gid+"/people/"+id))}catch(e){}await updateDoc(gd,{members:arrayRemove(id)})}};
     onSnapshot(gd,g=>{if(!g.exists())return;const m=g.data().members||[];
       if(!m.includes(u.uid)){dropHouse(gref,gid).catch(()=>{}).then(()=>{clr(false);location.reload()});return}

@@ -654,6 +654,13 @@ $("#gp-share").onclick=async()=>{const A=window.__app;if(!A)return;const t="Entr
   try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast("Invito copiato")}}catch(e){}};
 $("#gp-f").onsubmit=e=>{e.preventDefault();const A=window.__app,n=$("#gp-in").value.trim();if(!A||!n)return;A.rename(n).then(()=>toast("Nome della casa salvato")).catch(e=>toast("Non riuscito: "+((e&&(e.code||e.message))||e)))};
 $("#st-out").onclick=()=>{if(window.__app)window.__app.signOut()};
+$("#st-del").onclick=()=>{$("#st-delf").hidden=false;$("#st-del").hidden=true;$("#st-delpw").focus()};
+$("#st-delx").onclick=()=>{$("#st-delf").hidden=true;$("#st-del").hidden=false;$("#st-delpw").value="";$("#st-delerr").textContent=""};
+$("#st-delf").onsubmit=async e=>{e.preventDefault();const A=window.__app,er=$("#st-delerr"),pw=$("#st-delpw").value;er.textContent="";
+  if(!A||!A.deleteAccount){er.textContent="Non disponibile ora.";return}if(!pw){er.textContent="Scrivi la password.";return}
+  if(!confirm("Eliminare davvero l'account e i dati? Non si può annullare."))return;
+  er.style.color="";er.textContent="Elimino…";
+  try{await A.deleteAccount(pw)}catch(x){const c=(x&&x.code)||"";er.textContent=/invalid-credential|wrong-password/.test(c)?"Password non corretta.":/network/.test(c)?"Nessuna connessione. Riprova.":"Non sono riuscito a eliminare ("+(c||"errore")+"). Riprova."}};
 $("#st-ch").onclick=openWho;
 $("#st-th").onclick=e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("cio_theme",b.dataset.v)}catch(x){}applyTheme(b.dataset.v);renderSt()};
 $("#st-dl").onclick=async()=>{
