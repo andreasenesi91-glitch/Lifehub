@@ -3,7 +3,7 @@
 const Q=s=>document.querySelector(s);
 const PRO={
   badges:true,   // false = nasconde le etichette PRO
-  price:"2,99 € al mese o 19,99 € all'anno · 7 giorni di prova gratis",
+  price:"",
   done:[
     ["🔔","Notifiche complete","Orario a scelta, raccolta la sera prima, preavviso di 7 giorni"],
     ["📅","Tasto Avvisami","Aggiungi la scadenza al calendario del telefono"],
@@ -32,9 +32,8 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function render(){
   const c=Q("#pr");if(!c)return;
   const li=a=>a.map(x=>'<div class="row pr-r"><span class="em">'+x[0]+'</span><div class="m"><div class="t">'+esc(x[1])+'</div><div class="sub">'+esc(x[2])+'</div></div></div>').join("");
-  c.innerHTML='<b>Life Hub Pro</b><div class="sub" style="font-size:14px;line-height:1.45;margin-top:4px">'+esc(PRO.price)+'</div>'+
-    '<div class="gh">Già incluso nel Pro</div>'+li(PRO.done)+'<div class="gh">In arrivo</div>'+li(PRO.soon)+
-    '<button class="btn" id="pr-b" type="button" style="margin-top:12px;width:100%">Prova 7 giorni gratis</button><div class="sub" style="margin-top:6px">Per ora tutte le funzioni sono sbloccate: l\'abbonamento arriverà presto.</div>'}
-document.addEventListener("click",e=>{if(e.target.id==="pr-b"){try{toast("Presto disponibile ✨")}catch(x){}}});
+  c.innerHTML='<b>Life Hub Pro</b><div class="sub" style="font-size:14px;line-height:1.45;margin-top:4px">Per ora <b>tutte le funzioni sono gratuite</b>, anche quelle con la targhetta PRO.</div>'+
+    '<div class="sub" style="font-size:13.5px;line-height:1.5;margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,transparent)">In futuro alcune funzioni PRO potrebbero diventare a pagamento. Se succederà, ti avviseremo qui nell\'app prima di qualsiasi cambiamento.</div>'+
+    '<div class="gh">Funzioni PRO già disponibili</div>'+li(PRO.done)+'<div class="gh">In arrivo</div>'+li(PRO.soon)}
 badges();render();
 })();
