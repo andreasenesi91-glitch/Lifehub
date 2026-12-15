@@ -35,7 +35,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script>
 const cv=document.getElementById("c"),cx=cv.getContext("2d"),$=id=>document.getElementById(id);
 let W=0,H=0,DPR=1,SC=1;
-let ZT=1;function zt(){return H/(state==='aim'?(mode===1?460:300):mode===1?400:330)}
+let ZT=1;const ox=()=>Math.min(1,(W/SC)/600);function zt(){return Math.min(H/(state==='aim'?(mode===1?460:300):mode===1?400:330),W/(state==='aim'?520:470))}
 function rs(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;try{SC=zt()}catch(e){SC=H/700}}
 addEventListener("resize",rs);rs();
 const GR=1500,SUB=6,STEP=1/60,h=STEP/SUB;
@@ -43,7 +43,7 @@ const GR=1500,SUB=6,STEP=1/60,h=STEP/SUB;
 const L1={anchor:{x:230,y:430},segs:[],bump:[],
  prof:[[-500,600],[640,600],[860,520],[960,520],[960,600],[1300,600],[1300,420],[1380,420],[1380,600],[1800,600],[1800,550],[1860,550],[1860,500],[1920,500],[1920,450],[1980,450],[2040,450],[2040,500],[2100,500],[2100,550],[2160,550],[2160,600],[2700,600],[2700,300],[2780,300],[2780,600],[3300,600],[3500,500],[3600,500],[3600,600],[4600,600],[4600,-400]],
  bumpers:[[1150,430],[1600,420],[2400,450],[3000,380]]};
-const L2={prof:[[-2600,1950],[4200,1950],[4200,-400]],wedge:[[-500,-200],[170,25],[170,75],[-500,75]],slabs:[[200,300,640,44],[-260,620,640,44],[160,940,660,44],[-300,1260,640,44],[120,1580,660,44]],bump:[],bumpers:[]};
+const L2={prof:[[-2600,1950],[4200,1950],[4200,-400]],fr:.993,wedge:[[-3000,-1000],[170,25],[170,75],[-3000,75]],slabs:[[380,330,620,44],[-120,660,660,44],[300,990,660,44],[-160,1320,660,44],[300,1650,660,44]],bump:[],bumpers:[]};
 const L3={prof:[[-600,0],[300,0]],bump:[],bumpers:[]};
 (function(){let x=300,y=0;for(let k=0;k<30;k++){L3.prof.push([x+70,y],[x+70,y+45]);x+=70;y+=45}L3.prof.push([3600,y],[3600,-600]);L3.floor=y})();
 function mkSegs(P){const s=[];for(let i=0;i<P.length-1;i++)s.push([P[i][0],P[i][1],P[i+1][0],P[i+1][1]]);return s}
@@ -62,8 +62,8 @@ let mode=+(localStorage.cl_mode||1)||1,state="aim",lvl=L1,score=0,flyT=0,calm=0,
 let rec={1:0,2:0,3:0};try{rec[1]=+localStorage.cl_r1||0;rec[2]=+localStorage.cl_r2||0;rec[3]=+localStorage.cl_r3||0}catch(e){}
 function setPose(px,py,th,vx,vy){P=POSE.map((o,i)=>{const c=Math.cos(th),s=Math.sin(th);const x=px+o[0]*c-o[1]*s,y=py+o[0]*s+o[1]*c;return{x,y,px:x-vx*h,py:y-vy*h,cd:0,f:0,r:PR[i],m:PM[i]}})}
 function reset(){lvl=mode===1?L1:mode===2?L2:L3;fr=0;br=[];sel=1;state="aim";score=0;flyT=0;calm=0;energy=1;steer=false;tx=[];part=[];shake=0;lvl.bump.forEach(b=>b.f=0);
- if(mode===1){pull={x:0,y:0};placeSling()}else setPose(mode===2?70:70,mode===2?-92:-70,0,0,0)
- camX=P[1].x+(mode===1?260:150);camY=mode===1?400:-120;$("end").style.display="none";$("stop").style.display="none";$("pw").style.display=$("go").style.display=mode>=2?"block":"none";upd()}
+ if(mode===1){pull={x:0,y:0};placeSling()}else setPose(mode===2?-2400:70,mode===2?-1000+(-2400+3000)*(1025/3170)-76:-70,0,0,0)
+ camX=P[1].x+(mode===1?Math.min(260,W/SC*.22):150*ox());camY=mode===1?400:-120;$("end").style.display="none";$("stop").style.display="none";$("pw").style.display=$("go").style.display=mode>=2?"block":"none";upd()}
 function placeSling(){const a=L1.anchor,px=a.x+pull.x,py=a.y+pull.y;const moved=Math.hypot(pull.x,pull.y)>1;const dir=moved?Math.atan2(-pull.y,-pull.x):-0.5;setPose(0,0,dir+Math.PI/2,0,0);centerOn(px,py)}
 function centerOn(x,y){let cxm=0,cym=0;P.forEach(p=>{cxm+=p.x;cym+=p.y});cxm/=P.length;cym/=P.length;P.forEach(p=>{p.x+=x-cxm;p.y+=y-cym;p.px=p.x;p.py=p.y})}
 function placeDrop(){setPose(dropX,-560,0,0,0);centerOn(dropX,-545)}
@@ -80,7 +80,7 @@ function collide(p,i){
  for(const s of L.segs){const ax=s[0],ay=s[1],bx=s[2],by=s[3],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((p.x-ax)*dx+(p.y-ay)*dy)/l2;t=t<0?0:t>1?1:t;const cx_=ax+t*dx,cy_=ay+t*dy;let nx=p.x-cx_,ny=p.y-cy_,d=Math.hypot(nx,ny);if(d<p.r){
    if(d<1e-6){nx=-dy;ny=dx;const q=Math.hypot(nx,ny);nx/=q;ny/=q;if(ny>0){nx=-nx;ny=-ny}d=0}else{nx/=d;ny/=d}
    const vx=p.x-p.px,vy=p.y-p.py,vn=vx*nx+vy*ny;p.x+=nx*(p.r-d);p.y+=ny*(p.r-d);
-   if(vn<0){const imp=-vn/h;hit(i,imp,cx_,cy_);const e=imp>300?.28:0;let wx=vx-(1+e)*vn*nx,wy=vy-(1+e)*vn*ny;const tn=wx*-ny+wy*nx;const fr=.97;wx=nx*(wx*nx+wy*ny)+(-ny)*tn*fr;wy=ny*(wx*nx+wy*ny)+nx*tn*fr;
+   if(vn<0){const imp=-vn/h;hit(i,imp,cx_,cy_);const e=imp>300?.28:0;let wx=vx-(1+e)*vn*nx,wy=vy-(1+e)*vn*ny;const tn=wx*-ny+wy*nx;const fr=lvl.fr||.97;wx=nx*(wx*nx+wy*ny)+(-ny)*tn*fr;wy=ny*(wx*nx+wy*ny)+nx*tn*fr;
     // ricalcolo corretto
     const vv=(vx-(1+e)*vn*nx)*nx+(vy-(1+e)*vn*ny)*ny,tt=((vx-(1+e)*vn*nx)*-ny+(vy-(1+e)*vn*ny)*nx)*fr;wx=nx*vv-ny*tt;wy=ny*vv+nx*tt;p.px=p.x-wx;p.py=p.y-wy}}}
  for(const b of L.bump){let nx=p.x-b.x,ny=p.y-b.y,d=Math.hypot(nx,ny),R=b.r+p.r;if(d<R&&d>1e-6){nx/=d;ny/=d;const vx=p.x-p.px,vy=p.y-p.py,vn=vx*nx+vy*ny;p.x=b.x+nx*R;p.y=b.y+ny*R;if(vn<0){const sp=Math.max(-vn*1.5,11);p.px=p.x-nx*sp;p.py=p.y-ny*sp;
@@ -190,7 +190,7 @@ function draw(){
  // terreno
  const pr=lvl.prof;cx.lineJoin="round";cx.beginPath();cx.moveTo(pr[0][0],4000);pr.forEach(p=>cx.lineTo(p[0],p[1]));cx.lineTo(pr[pr.length-1][0],4000);cx.closePath();cx.fillStyle="#8e8e8e";cx.fill();
  cx.lineCap="round";for(let i=0;i<pr.length-1;i++){const p=pr[i],q=pr[i+1];cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);if(Math.abs(q[0]-p[0])<1){cx.strokeStyle="#5f5f5f";cx.lineWidth=5}else{cx.strokeStyle="#d2d2d2";cx.lineWidth=4}cx.stroke()}
- if(mode===2){const w=lvl.wedge,g=cx.createLinearGradient(0,-200,0,75);g.addColorStop(0,"#d6d6d6");g.addColorStop(.2,"#b4b4b4");g.addColorStop(1,"#8a8a8a");cx.fillStyle=g;cx.beginPath();w.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill();cx.strokeStyle="#6b6b6b";cx.lineWidth=2;cx.stroke()}
+ if(mode===2){const w=lvl.wedge,g=cx.createLinearGradient(0,-1000,0,75);g.addColorStop(0,"#d6d6d6");g.addColorStop(.2,"#b4b4b4");g.addColorStop(1,"#8a8a8a");cx.fillStyle=g;cx.beginPath();w.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill();cx.strokeStyle="#6b6b6b";cx.lineWidth=2;cx.stroke()}
  if(mode===2)lvl.slabs.forEach(r=>{const g=cx.createLinearGradient(0,r[1],0,r[1]+r[3]);g.addColorStop(0,"#d6d6d6");g.addColorStop(.12,"#b4b4b4");g.addColorStop(1,"#8a8a8a");cx.fillStyle="rgba(0,0,0,.12)";cx.fillRect(r[0]+14,r[1]+r[3],r[2],26);cx.fillStyle=g;cx.fillRect(r[0],r[1],r[2],r[3]);cx.strokeStyle="#6b6b6b";cx.lineWidth=2;cx.strokeRect(r[0],r[1],r[2],r[3]);cx.fillStyle="rgba(0,0,0,.08)";for(let x=r[0]+80;x<r[0]+r[2]-20;x+=130)cx.fillRect(x,r[1]+14,46,3)});
  // metri
  cx.fillStyle="#6a6a6a";cx.font="bold 16px system-ui";cx.textAlign="center";if(mode===1)for(let x=500;x<4600;x+=500){cx.fillRect(x-2,560,4,40);cx.fillText(((x-230)/100|0)+" m",x,550)}
@@ -215,7 +215,7 @@ function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.1,(ts-last)/1
  if(state==="fly"&&steer&&energy>0){ptr=w2(sp.x,sp.y);const cl=(v,m)=>Math.max(-m,Math.min(m,v));steerA={x:cl((ptr.x-P[1].x)*10,2400),y:cl((ptr.y-P[1].y)*10,1900)};energy=Math.max(0,energy-dt/3.5)}else steerA={x:0,y:0};
  if(state==="fly"&&steer&&energy>0){ptr=w2(sp.x,sp.y);const cl=(v,m)=>Math.max(-m,Math.min(m,v));steerA={x:cl((ptr.x-P[1].x)*10,2400),y:cl((ptr.y-P[1].y)*10,1900)};energy=Math.max(0,energy-dt/3.5)}else steerA={x:0,y:0};
  while(acc>=STEP&&n<4){acc-=STEP;n++;if(state==="fly"){sim();flyT+=STEP;if(flyT>1.5){if(speedAvg()<28)calm+=STEP;else calm=0;if(calm>1.1||flyT>30)finish()}}else if(state==="end")sim()}
- SC+=(zt()-SC)*.06;const vv=state==="fly"||state==="end"?{x:(P[1].x-P[1].px)/h,y:(P[1].y-P[1].py)/h}:{x:0,y:0};const lk=Math.min(1,Math.hypot(vv.x,vv.y)/1500);const tg=state==="aim"?(mode===1?{x:L1.anchor.x+260,y:400}:{x:P[1].x+120,y:P[1].y+50}):{x:P[1].x+(mode===1?120:0)+Math.max(-260,Math.min(260,vv.x*.17)),y:P[1].y+Math.max(-200,Math.min(200,vv.y*.17))};
+ SC+=(zt()-SC)*.06;const vv=state==="fly"||state==="end"?{x:(P[1].x-P[1].px)/h,y:(P[1].y-P[1].py)/h}:{x:0,y:0};const lk=Math.min(1,Math.hypot(vv.x,vv.y)/1500);const tg=state==="aim"?(mode===1?{x:L1.anchor.x+Math.min(260,W/SC*.22),y:400}:{x:P[1].x+120*ox(),y:P[1].y+50}):{x:P[1].x+(mode===1?120*ox():0)+Math.max(-260,Math.min(260,vv.x*.17)),y:P[1].y+Math.max(-200,Math.min(200,vv.y*.17))};
  const k=state==="aim"?.15:.2;camX+=(tg.x-camX)*k;camY+=(tg.y-camY)*k;if(mode===1&&camY>430)camY=430;
  if(state==="aim"&&mode>=2){pwv=(Math.sin(ts/260)+1)/2;$("pwf").style.width=(pwv*100)+"%"}if(shake>0)shake*=.9;draw();if(state==="fly"){$("sc").textContent=score;if(((flyT*4)|0)!==(((flyT-dt)*4)|0))upd()}}
 reset();requestAnimationFrame(frame);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
