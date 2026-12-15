@@ -38,6 +38,7 @@ tr.rt td{opacity:.55}tr.rt td.n .nb{text-decoration:line-through}
 .ln{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}.ln textarea{flex:1;min-width:0;background:var(--card);border:1px solid var(--ln);border-radius:10px;color:var(--ink);padding:9px 10px;font:inherit;font-size:15px;resize:none;overflow:hidden;min-height:40px}.ln input{width:84px;flex:none;background:var(--card);border:1px solid var(--ln);border-radius:10px;color:var(--ink);padding:9px 10px;font:inherit;font-size:15px;text-align:right;min-height:40px}.ln .x{height:40px}
 .lh{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);text-transform:uppercase;margin:6px 4px 4px;letter-spacing:.3px}
 .ct{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:10px}.ct>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0}.ct b{font-size:18px}.ct input[type=text]{width:90px;text-align:right;background:var(--bg);border:1px solid var(--ln);border-radius:8px;color:var(--ink);padding:7px 8px;font:inherit}.ct .ck{margin:4px 0;padding:8px 10px}.ct .rs{border-top:1px solid var(--ln);margin-top:4px;padding-top:9px}.ct .rs b{font-size:22px;color:var(--act)}
+.ct .tb{display:flex;align-items:center;gap:6px}.ct .tb input[type=text]{width:112px;font-weight:800;font-size:18px;padding:6px 8px}.rs0{width:32px;height:32px;border-radius:8px;border:1px solid var(--ln);background:var(--card2);color:var(--ink);font-size:16px}.ct .df{justify-content:flex-end;color:var(--act);font-size:13.5px;font-weight:700;padding:0 2px 4px}.ct .df[hidden]{display:none}
 .po{display:none}
 input::placeholder,textarea::placeholder{color:#8A8578;opacity:1}
 @media print{body>*:not(#ov){display:none!important}#ov{position:static!important;background:#fff!important;padding:0!important;display:block!important}#sh{max-width:none!important;max-height:none!important;overflow:visible!important;border:0!important;background:#fff!important;color:#000!important;padding:0!important}#sh *{color:#000!important;background:#fff!important;border-color:#999!important}.noprint{display:none!important}.po{display:block!important;margin-bottom:6px}.ln textarea,.ln input,.ct input[type=text]{border:0!important;border-bottom:1px solid #999!important;border-radius:0!important}.ln{page-break-inside:avoid}.ct{border:1px solid #999!important;border-radius:0!important}}
@@ -123,12 +124,15 @@ function addRow(){if(q.trim()){q="";$("#q").value="";$("#qx").hidden=true}if(!cm
 document.addEventListener("input",e=>{const el=e.target,tr=el.closest("tr[data-id]");if(!tr||!el.dataset.k)return;if(el.tagName==="TEXTAREA")fit(el);const i=S.items.find(x=>x.id===tr.dataset.id);if(!i)return;const k=el.dataset.k;i[k]=el.type==="checkbox"?el.checked:el.value;if(k==="rt")tr.classList.toggle("rt",i.rt);if(k==="dc"||k==="rt"||k==="sp"){paint();if(k==="dc"){const w=tr.children[3].querySelector(".wd");w.textContent=wd(i.dc);w.className="wd "+wdc(i.dc)}}save();sums()});
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey||!["INPUT","TEXTAREA"].includes(e.target.tagName)||e.target.type==="checkbox"||!e.target.dataset.k)return;const tr=e.target.closest("tr"),nx=tr&&tr.nextElementSibling;if(nx){const t=nx.querySelector(`[data-k=${e.target.dataset.k}]`);if(t){e.preventDefault();t.focus();if(t.select)try{t.select()}catch(x){}}}else if(!q.trim()){e.preventDefault();addRow()}});
 document.addEventListener("click",e=>{const pb=e.target.closest("[data-prev]");if(pb){hideTip();prev(pb.dataset.prev);return}const cn=e.target.closest("[data-conto]");if(cn){conto(cn.dataset.conto);return}const o=e.target.closest("[data-o]");if(o){ord=o.dataset.o;try{localStorage.setItem("rp_ord",ord)}catch(x){}render();return}const d=e.target.closest("[data-del]");if(d){const i=S.items.find(x=>x.id===d.dataset.del);if(i&&confirm("Eliminare la riga N° "+(i.n||"")+" "+(i.c||i.lv||"")+"?")){S.items=S.items.filter(x=>x.id!==i.id);save();render()}}});
+const fmtN=n=>String(Math.round(n*100)/100).replace(".",",");
+function totUI(sel,L,get,set,after){const sm=L.reduce((a,x)=>a+num(x.p),0),T=get(),tv=T!==null?num(T):sm,inp=$(sel+"-t");$(sel+"-sm").textContent=eur(sm);if(T===null&&document.activeElement!==inp)inp.value=sm?fmtN(sm):"";const d=Math.round((tv-sm)*100)/100,df=$(sel+"-df");df.hidden=!d;df.textContent=d?(d<0?"Sconto: ":"Aumento: ")+eur(Math.abs(d)):"";return tv}
 function conto(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   let L=(i.ln&&i.ln.length)?i.ln.map(x=>({d:x.d||"",p:x.p||""})):(i.pl&&i.pl.length)?i.pl.map(x=>({d:x.d||"",p:x.p||""})):((i.lv||i.sp)?[{d:i.lv||"",p:i.sp||""}]:[{d:"",p:""}]);
   const lineH=(x,k)=>`<div class="ln"><textarea data-d="${k}" rows="1" placeholder="Lavoro o ricambio">${esc(x.d)}</textarea><input type="text" inputmode="decimal" data-p="${k}" value="${esc(x.p)}" placeholder="€" autocomplete="off"><button class="x noprint" data-rm="${k}" aria-label="Togli riga">✕</button></div>`;
   const draw=()=>{$("#cl").innerHTML=L.map(lineH).join("");document.querySelectorAll("#cl textarea").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"});tot()};
   const total=()=>L.reduce((a,x)=>a+num(x.p),0);
-  const tot=()=>{const t=total(),a=num($("#c-ac").value),pa=$("#c-pa").checked;$("#c-t").textContent=eur(t);$("#c-r").textContent=pa?"già pagato":eur(Math.max(0,t-a))};
+  let T=null;{const sm0=total();if(i.sp&&(i.ln&&i.ln.length)&&Math.abs(num(i.sp)-sm0)>.004)T=i.sp}
+  const tot=()=>{const t=totUI("#c",L,()=>T),a=num($("#c-ac").value),pa=$("#c-pa").checked;$("#c-r").textContent=pa?"già pagato":eur(Math.max(0,t-a))};
   sheet(`<div class="po"><b>Bike &amp; Scooter Lab</b><br>Via Fabio Filzi 113/r, Viareggio · Tel. 331 728 7588</div>
   <h2>Conto · bici N° ${esc(i.n||"")}${i.c?" · "+esc(i.c):""}</h2>
   <p class="po">Data: ${new Date().toLocaleDateString("it-IT")} · Documento non fiscale</p>
@@ -136,20 +140,22 @@ function conto(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   <div class="lh"><span>Lavori e ricambi</span><span>Importo €</span></div>
   <div id="cl"></div>
   <button class="gh noprint" id="c-add">＋ Aggiungi un lavoro</button>
-  <div class="ct"><div><span>Totale</span><b id="c-t"></b></div><div><span>Acconto già versato €</span><input type="text" inputmode="decimal" id="c-ac" value="${esc(i.ac)}" autocomplete="off"></div><label class="ck"><input type="checkbox" id="c-pa" ${i.pa?"checked":""}><span>Pagamento anticipato</span></label><div class="rs"><span>Resta da pagare</span><b id="c-r"></b></div></div>
+  <div class="ct"><div><span>Somma lavori</span><b id="c-sm"></b></div><div class="df" id="c-df" hidden></div><div><span>Totale</span><span class="tb"><input type="text" inputmode="decimal" id="c-t" autocomplete="off" value="${T===null?"":esc(T)}"><button type="button" class="rs0 noprint" id="c-rs" title="Rimetti la somma dei lavori">↺</button></span></div><div><span>Acconto già versato €</span><input type="text" inputmode="decimal" id="c-ac" value="${esc(i.ac)}" autocomplete="off"></div><label class="ck"><input type="checkbox" id="c-pa" ${i.pa?"checked":""}><span>Pagamento anticipato</span></label><div class="rs"><span>Resta da pagare</span><b id="c-r"></b></div></div>
   <button class="cta noprint" id="c-s">Salva il conto</button><button class="gh noprint" id="c-p">Stampa il conto</button><button class="gh noprint" id="c-x">Chiudi</button>`);
   draw();
   $("#cl").oninput=e=>{const t=e.target;if(t.dataset.d!=null){L[+t.dataset.d].d=t.value;t.style.height="auto";t.style.height=t.scrollHeight+"px"}else if(t.dataset.p!=null){L[+t.dataset.p].p=t.value;tot()}};
   $("#cl").onclick=e=>{const d=e.target.closest("[data-rm]");if(d){L.splice(+d.dataset.rm,1);if(!L.length)L.push({d:"",p:""});draw()}};
   $("#cl").onkeydown=e=>{if(e.key!=="Enter"||e.shiftKey)return;const t=e.target;if(t.dataset.d!=null){e.preventDefault();const p=document.querySelector(`#cl [data-p="${t.dataset.d}"]`);if(p){p.focus();p.select()}}else if(t.dataset.p!=null){e.preventDefault();const k=+t.dataset.p;if(!L[k].d.trim()&&!num(L[k].p))return;L.push({d:"",p:""});draw();const x=document.querySelectorAll("#cl textarea");x[x.length-1].focus()}};
   $("#c-ac").oninput=tot;$("#c-pa").onchange=tot;
+  $("#c-t").oninput=e=>{const v=e.target.value.trim();T=v===""||Math.abs(num(v)-total())<.004?null:v;tot()};$("#c-t").onblur=()=>{if(T===null){$("#c-t").value=total()?fmtN(total()):""}};$("#c-rs").onclick=()=>{T=null;$("#c-t").value="";tot()};
   $("#c-add").onclick=()=>{L.push({d:"",p:""});draw();const t=document.querySelectorAll("#cl textarea");t[t.length-1].focus()};
-  $("#c-s").onclick=()=>{const K=L.filter(x=>x.d.trim()||num(x.p));i.ln=K.map(x=>({d:x.d.trim(),p:x.p.trim()}));i.n=$("#c-n").value.trim();i.ac=$("#c-ac").value.trim();i.pa=$("#c-pa").checked;if(K.length){const t=total();i.sp=String(Math.round(t*100)/100).replace(".",",");if(!(i.lv||"").trim())i.lv=K.map(x=>x.d.trim()).filter(Boolean).join(", ")}save();closeSheet();render();toast("Conto salvato")};
+  $("#c-s").onclick=()=>{const K=L.filter(x=>x.d.trim()||num(x.p));i.ln=K.map(x=>({d:x.d.trim(),p:x.p.trim()}));i.n=$("#c-n").value.trim();i.ac=$("#c-ac").value.trim();i.pa=$("#c-pa").checked;if(K.length||T!==null){const t=T!==null?num(T):total();i.sp=t?fmtN(t):"";if(!(i.lv||"").trim())i.lv=K.map(x=>x.d.trim()).filter(Boolean).join(", ")}save();closeSheet();render();toast("Conto salvato")};
   $("#c-p").onclick=()=>window.print();$("#c-x").onclick=closeSheet}
 function prev(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   let L=(i.pl&&i.pl.length)?i.pl.map(x=>({d:x.d||"",p:x.p||""})):((i.lv||i.pv)?[{d:i.lv||"",p:i.pv||""}]:[{d:"",p:""}]);
   const lineH=(x,k)=>`<div class="ln"><textarea data-d="${k}" rows="1" placeholder="Lavoro o ricambio">${esc(x.d)}</textarea><input type="text" inputmode="decimal" data-p="${k}" value="${esc(x.p)}" placeholder="€" autocomplete="off"><button class="x noprint" data-rm="${k}" aria-label="Togli riga">✕</button></div>`;
-  const total=()=>L.reduce((a,x)=>a+num(x.p),0),tot=()=>{$("#p-t").textContent=eur(total())};
+  const total=()=>L.reduce((a,x)=>a+num(x.p),0);let T=null;if(i.pv&&i.pl&&i.pl.length&&Math.abs(num(i.pv)-total())>.004)T=i.pv;
+  const tot=()=>totUI("#p",L,()=>T);
   const draw=()=>{$("#cl").innerHTML=L.map(lineH).join("");document.querySelectorAll("#cl textarea").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"});tot()};
   sheet(`<div class="po"><b>Bike &amp; Scooter Lab</b><br>Via Fabio Filzi 113/r, Viareggio · Tel. 331 728 7588</div>
   <h2>Preventivo · bici N° ${esc(i.n||"")}${i.c?" · "+esc(i.c):""}</h2>
@@ -157,14 +163,15 @@ function prev(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   <div class="lh"><span>Lavori e ricambi previsti</span><span>Importo €</span></div>
   <div id="cl"></div>
   <button class="gh noprint" id="p-add">＋ Aggiungi un lavoro</button>
-  <div class="ct"><div class="rs"><span>Totale preventivo</span><b id="p-t"></b></div></div>
+  <div class="ct"><div><span>Somma lavori</span><b id="p-sm"></b></div><div class="df" id="p-df" hidden></div><div class="rs"><span>Totale preventivo</span><span class="tb"><input type="text" inputmode="decimal" id="p-t" autocomplete="off" value="${T===null?"":esc(T)}"><button type="button" class="rs0 noprint" id="p-rs" title="Rimetti la somma dei lavori">↺</button></span></div></div>
   <button class="cta noprint" id="p-s">Salva il preventivo</button><button class="gh noprint" id="p-p">Stampa il preventivo</button><button class="gh noprint" id="p-x">Chiudi</button>`);
   draw();
   $("#cl").oninput=e=>{const t=e.target;if(t.dataset.d!=null){L[+t.dataset.d].d=t.value;t.style.height="auto";t.style.height=t.scrollHeight+"px"}else if(t.dataset.p!=null){L[+t.dataset.p].p=t.value;tot()}};
   $("#cl").onclick=e=>{const d=e.target.closest("[data-rm]");if(d){L.splice(+d.dataset.rm,1);if(!L.length)L.push({d:"",p:""});draw()}};
   $("#cl").onkeydown=e=>{if(e.key!=="Enter"||e.shiftKey)return;const t=e.target;if(t.dataset.d!=null){e.preventDefault();const p=document.querySelector(`#cl [data-p="${t.dataset.d}"]`);if(p){p.focus();p.select()}}else if(t.dataset.p!=null){e.preventDefault();const k=+t.dataset.p;if(!L[k].d.trim()&&!num(L[k].p))return;L.push({d:"",p:""});draw();const x=document.querySelectorAll("#cl textarea");x[x.length-1].focus()}};
+  $("#p-t").oninput=e=>{const v=e.target.value.trim();T=v===""||Math.abs(num(v)-total())<.004?null:v;tot()};$("#p-t").onblur=()=>{if(T===null){$("#p-t").value=total()?fmtN(total()):""}};$("#p-rs").onclick=()=>{T=null;$("#p-t").value="";tot()};
   $("#p-add").onclick=()=>{L.push({d:"",p:""});draw();const t=document.querySelectorAll("#cl textarea");t[t.length-1].focus()};
-  $("#p-s").onclick=()=>{const K=L.filter(x=>x.d.trim()||num(x.p));i.pl=K.map(x=>({d:x.d.trim(),p:x.p.trim()}));const t=total();i.pv=t?String(Math.round(t*100)/100).replace(".",","):"";if(K.length&&!(i.lv||"").trim())i.lv=K.map(x=>x.d.trim()).filter(Boolean).join(", ");save();closeSheet();render();toast("Preventivo salvato")};
+  $("#p-s").onclick=()=>{const K=L.filter(x=>x.d.trim()||num(x.p));i.pl=K.map(x=>({d:x.d.trim(),p:x.p.trim()}));const t=T!==null?num(T):total();i.pv=t?fmtN(t):"";if(K.length&&!(i.lv||"").trim())i.lv=K.map(x=>x.d.trim()).filter(Boolean).join(", ");save();closeSheet();render();toast("Preventivo salvato")};
   $("#p-p").onclick=()=>window.print();$("#p-x").onclick=closeSheet}
 function hideTip(){const t=document.getElementById("tip");if(t)t.hidden=true}
 function showTip(b){const i=S.items.find(x=>x.id===b.dataset.prev);if(!i)return;let h;
