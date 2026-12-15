@@ -45,6 +45,7 @@ input::placeholder,textarea::placeholder{color:#8A8578;opacity:1}
 tr[data-sep] td{border-top:3px solid var(--ac)}
 .pvb{display:block;width:100%;min-height:41px;background:transparent;border:0;padding:10px 8px;color:var(--ink);font:inherit;font-size:15px;text-align:right}.pvb:hover{background:#FFF2A8}.pvb.vuoto{color:var(--mut);text-align:center}
 #tip{position:fixed;z-index:40;background:#1C1C1C;color:#fff;border:1px solid var(--ac);border-radius:10px;padding:9px 12px;font-size:14px;max-width:340px;min-width:170px;box-shadow:0 6px 18px #0009;pointer-events:none}#tip[hidden]{display:none}#tip b{display:block;color:#FFD400;margin-bottom:4px}#tip div{display:flex;justify-content:space-between;gap:14px;padding:1px 0}#tip div span:last-child{white-space:nowrap}
+.hb{display:flex;gap:8px}.ib.dp{background:var(--ac);border-color:var(--ac);color:#111;font-weight:700}table.dt{min-width:900px}.dt td.pr input{text-align:right}.dt td.pr.np input{color:#E07800;font-weight:800}.dt td.pr.pg input{color:#0B7A2F;font-weight:700}.dt td.dcell{white-space:nowrap}.dw{max-height:calc(100vh - 250px)}
 .add{display:block;width:100%;background:var(--card2);border:0;border-top:1px dashed var(--ln);padding:13px;font-weight:700;color:var(--act);font-size:15px}
 .em{text-align:center;color:var(--mut);padding:26px 10px}
 #fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ac);color:#111;border:0;border-radius:30px;padding:14px 20px;font-weight:800;font-size:16px;box-shadow:0 6px 20px #0008;z-index:8}
@@ -55,13 +56,20 @@ tr[data-sep] td{border-top:3px solid var(--ac)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#16140F;color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;z-index:30;max-width:90%;text-align:center}#toast[hidden]{display:none}
 </style></head><body>
 <div class="w">
-<header><div class="br"><b>Bike &amp; Scooter Lab</b><small>Riparazioni</small></div><div class="mon"><button class="a" id="mp" aria-label="Mese precedente">‹</button><b id="ml"></b><button class="a" id="mx" aria-label="Mese successivo">›</button></div><button class="ib" id="mn">Backup ⋮</button></header>
+<header><div class="br"><b>Bike &amp; Scooter Lab</b><small>Riparazioni</small></div><div class="mon"><button class="a" id="mp" aria-label="Mese precedente">‹</button><b id="ml"></b><button class="a" id="mx" aria-label="Mese successivo">›</button></div><div class="hb"><button class="ib dp" id="dpb">🚲 Deposito bici</button><button class="ib" id="mn">Backup ⋮</button></div></header>
 <div id="bkb"></div>
-<div class="sum" id="sum"></div>
+<div id="v-rip"><div class="sum" id="sum"></div>
 <div class="bar"><div class="sr"><input id="q" type="text" placeholder="Cerca per numero bici o cognome (in tutti i mesi)…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qx" aria-label="Cancella ricerca" hidden>✕</button></div><div class="os"><button data-o="n">Per numero</button><button data-o="d">Per data consegna</button></div></div>
 <div class="tw"><table><colgroup><col class="col-n"><col class="col-c"><col class="col-da"><col class="col-dc"><col class="col-p"><col><col class="col-p"><col style="width:76px"><col style="width:92px"><col class="col-ch"><col class="col-x"></colgroup>
 <thead><tr><th>N° bici</th><th>Cognome</th><th>Data arrivo</th><th>Data concordata</th><th>Prev.</th><th>Lavoro</th><th>Spesa</th><th>Acconto</th><th title="Pagamento anticipato (importo, o sì se ha pagato tutto)">Pag. anticipato</th><th>Ritirata</th><th></th></tr></thead>
 <tbody id="tb"></tbody></table><button class="add" id="add">＋ Aggiungi una riga</button></div>
+</div></div>
+<div id="v-dep" hidden>
+<div class="sum" id="dsum"></div>
+<div class="bar"><div class="sr"><input id="dq" type="text" placeholder="Cerca per cognome o nome…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button class="qx" id="dqx" aria-label="Cancella ricerca" hidden>✕</button></div></div>
+<div class="tw dw"><table class="dt"><colgroup><col style="width:190px"><col style="width:128px"><col style="width:128px"><col style="width:92px"><col style="width:66px"><col><col class="col-x"></colgroup>
+<thead><tr><th>Cognome e nome</th><th>Dal</th><th>Al</th><th>Prezzo €</th><th>Pagato</th><th>Note</th><th></th></tr></thead>
+<tbody id="dtb"></tbody></table><button class="add" id="dadd">＋ Aggiungi un deposito</button></div>
 </div>
 <button id="fab">＋ Nuova bici</button>
 <div id="ov" hidden><div id="sh"></div></div>
@@ -69,10 +77,11 @@ tr[data-sep] td{border-top:3px solid var(--ac)}
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <script>
 const $=s=>document.querySelector(s),KEY="rp_data",BK="rp_bk";
-let S={items:[]},cm="",q="",ord="n";try{ord=localStorage.getItem("rp_ord")==="d"?"d":"n"}catch(e){}
+let view="rip",dq="";let S={items:[]},cm="",q="",ord="n";try{ord=localStorage.getItem("rp_ord")==="d"?"d":"n"}catch(e){}
 
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.items))S=j}catch(e){}
 S.items.forEach(i=>{if(i.pa===true)i.pa="Sì";else if(i.pa===false||i.pa==null)i.pa=""});
+if(!Array.isArray(S.dep))S.dep=[];S.dep=S.dep.filter(x=>x&&typeof x==="object");
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Memoria piena: fai un backup")}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -114,18 +123,19 @@ document.addEventListener("focusout",e=>{const el=e.target;if(ord!=="d"||!srtK(e
 const SLOTS=(()=>{const a=[];for(let h=0;h<24;h++)for(const m of["00","30"])a.push(pad(h)+":"+m);return a})();
 function timeOpts(v){const L=SLOTS.slice();if(v&&!L.includes(v)){L.push(v);L.sort()}return `<option value=""${v?"":" selected"}>--:--</option>`+L.map(t=>`<option value="${t}"${t===v?" selected":""}>${t}</option>`).join("")}
 function rowH(i){return `<tr data-id="${i.id}" class="${i.rt?"rt":""}"><td class="n"><button class="nb" tabindex="-1" data-conto="${i.id}" title="Apri il conto">${esc(i.n||"—")}${(i.ln&&i.ln.length)?'<i>€</i>':""}</button></td><td><input type="text" data-k="c" value="${esc(i.c)}" autocomplete="off"></td><td><input type="date" data-k="da" value="${esc(i.da)}"></td><td class="dcell ${st(i)}"><span class="wd ${wdc(i.dc)}">${wd(i.dc)}</span><input type="date" data-k="dcd" value="${esc((i.dc||"").slice(0,10))}"><select data-k="dct" aria-label="Ora">${timeOpts((i.dc||"").slice(11,16))}</select></td><td class="num"><button class="pvb ${num(i.pv)?"":"vuoto"}" tabindex="-1" data-prev="${i.id}">${num(i.pv)?eur(num(i.pv)):"＋"}</button></td><td><textarea data-k="lv" rows="1" spellcheck="true">${esc(i.lv)}</textarea></td><td class="num"><input type="text" inputmode="decimal" data-k="sp" value="${esc(i.sp)}" autocomplete="off"></td><td class="num"><input type="text" inputmode="decimal" data-k="ac" value="${esc(i.ac)}" autocomplete="off"></td><td class="num"><input type="text" data-k="pa" value="${esc(paS(i))}" autocomplete="off"></td><td class="c"><input type="checkbox" data-k="rt" ${i.rt?"checked":""}></td><td><button class="x" data-del="${i.id}" aria-label="Elimina riga">✕</button></td></tr>`}
-function render(){
+function render(){view==="dep"?renderDep():renderRip()}
+function renderRip(){
   if(!cm)cm=curM();
   $("#ml").textContent=q.trim()?"Ricerca":mlab(cm);$("#mp").disabled=$("#mx").disabled=!!q.trim();
   sums();
   let bk=0;try{bk=+localStorage.getItem(BK)||0}catch(e){}
   const days=bk?Math.floor((Date.now()-bk)/864e5):999;
-  $("#bkb").innerHTML=S.items.length&&days>=7?`<div class="bk"><span>${bk?"Ultimo backup "+days+" giorni fa.":"Non hai ancora fatto nessun backup."} Salvalo su chiavetta.</span><button id="bkn">Salva ora</button></div>`:"";
+  $("#bkb").innerHTML=(S.items.length||S.dep.length)&&days>=7?`<div class="bk"><span>${bk?"Ultimo backup "+days+" giorni fa.":"Non hai ancora fatto nessun backup."} Salvalo su chiavetta.</span><button id="bkn">Salva ora</button></div>`:"";
   const bn=$("#bkn");if(bn)bn.onclick=doBackup;
   const byN=(a,b)=>nn(a)-nn(b)||(a.da||"").localeCompare(b.da||""),byD=(a,b)=>(a.dc&&b.dc?a.dc.localeCompare(b.dc):a.dc?-1:b.dc?1:0)||byN(a,b),L=rows().sort(ord==="d"?(a,b)=>(done(a)?0:1)-(done(b)?0:1)||byD(a,b):byN);document.querySelectorAll("[data-o]").forEach(x=>x.classList.toggle("on",x.dataset.o===ord));
   const fd=ord==="d"&&L.some(done)?L.findIndex(x=>!done(x)):-1;$("#tb").innerHTML=L.length?L.map((x,k)=>rowH(x).replace("<tr ",k===fd&&k>0?'<tr data-sep="1" ':"<tr ")).join(""):`<tr><td colspan="11"><p class="em">${q.trim()?"Nessuna bici trovata.":"Nessuna riparazione in "+mlab(cm)+".<br>Tocca “＋ Aggiungi una riga”."}</p></td></tr>`;
   $("#add").hidden=!!q.trim();fit()}
-function fit(el){(el?[el]:document.querySelectorAll("td textarea")).forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"})}
+function fit(el){(el?[el]:document.querySelectorAll("td textarea")).forEach(t=>{if(!t.offsetParent)return;t.style.height="auto";t.style.height=t.scrollHeight+"px"})}
 window.addEventListener("resize",()=>fit())
 function nextN(){const m=cm||curM(),mm=m.slice(5,7);const mx=S.items.filter(i=>mOf(i)===m).reduce((a,i)=>Math.max(a,parseInt(i.n)||0),0);return pad(mx+1)+" "+mm}
 function addRow(){if(q.trim()){q="";$("#q").value="";$("#qx").hidden=true}if(!cm)cm=curM();const d=cm===curM()?todayS():cm+"-01";const i={id:uid(),n:nextN(),c:"",da:d,dc:"",pv:"",lv:"",sp:"",ac:"",pa:"",rt:false,ts:Date.now()};S.items.push(i);save();render();const r=document.querySelector(`tr[data-id="${i.id}"] [data-k=c]`);if(r){r.focus();r.scrollIntoView({block:"nearest"})}}
@@ -196,15 +206,46 @@ function dl(name,text,type){const b=new Blob([text],{type});const a=document.cre
 function doBackup(){dl("riparazioni-backup-"+todayS()+".json",JSON.stringify(S),"application/json");try{localStorage.setItem(BK,String(Date.now()))}catch(e){}toast("Backup salvato (cartella Download)");render()}
 function doCsv(){const qq=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',m=v=>String(v||"").replace(".",","),f=d=>d?d.replace("T"," "):"";const R=S.items.slice().sort((a,b)=>(a.da||"").localeCompare(b.da||"")||nn(a)-nn(b));
   dl("riparazioni.csv","﻿N°Bici;Cognome;Data arrivo;Data concordata;Prev;Lavoro;Spesa;Acconto;Pagam. anticip.;Ritirata\n"+R.map(i=>[qq(i.n),qq(i.c),i.da||"",f(i.dc),m(i.pv),qq(i.lv),m(i.sp),m(i.ac),qq(paS(i)),i.rt?"Sì":""].join(";")).join("\n"),"text/csv;charset=utf-8");toast("File per Excel salvato")}
-function menu(){sheet(`<h2>Backup e dati</h2><p>I dati sono salvati su questo computer. Fai ogni tanto un backup e copialo su una chiavetta.</p><button class="cta" id="m-b">Salva backup (file)</button><button class="gh" id="m-r">Ripristina da un backup</button><button class="gh" id="m-c">Esporta per Excel (.csv)</button><button class="gh" id="m-x">Chiudi</button>`);
-  $("#m-b").onclick=()=>{closeSheet();doBackup()};$("#m-c").onclick=()=>{closeSheet();doCsv()};$("#m-x").onclick=closeSheet;$("#m-r").onclick=()=>{$("#imp").value="";$("#imp").click()}}
-$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||!Array.isArray(j.items))throw 0;if(!confirm("Sostituire i dati attuali ("+S.items.length+" righe) con quelli del backup ("+j.items.length+" righe)?"))return;S={items:j.items.filter(x=>x&&typeof x==="object").map(x=>Object.assign({id:uid()},x))};S.items.forEach(i=>{if(i.pa===true)i.pa="Sì";else if(i.pa===false||i.pa==null)i.pa=""});save();closeSheet();render();toast("Backup ripristinato")}catch(x){toast("File non valido")}};r.readAsText(f)};
+function menu(){sheet(`<h2>Backup e dati</h2><p>I dati sono salvati su questo computer. Fai ogni tanto un backup e copialo su una chiavetta.</p><button class="cta" id="m-b">Salva backup (file)</button><button class="gh" id="m-r">Ripristina da un backup</button><button class="gh" id="m-c">Esporta riparazioni per Excel (.csv)</button><button class="gh" id="m-d">Esporta depositi per Excel (.csv)</button><button class="gh" id="m-x">Chiudi</button>`);
+  $("#m-b").onclick=()=>{closeSheet();doBackup()};$("#m-c").onclick=()=>{closeSheet();doCsv()};$("#m-d").onclick=()=>{closeSheet();doCsvD()};$("#m-x").onclick=closeSheet;$("#m-r").onclick=()=>{$("#imp").value="";$("#imp").click()}}
+$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||!Array.isArray(j.items))throw 0;if(!confirm("Sostituire i dati attuali ("+S.items.length+" righe) con quelli del backup ("+j.items.length+" righe)?"))return;S={items:j.items.filter(x=>x&&typeof x==="object").map(x=>Object.assign({id:uid()},x)),dep:(Array.isArray(j.dep)?j.dep:[]).filter(x=>x&&typeof x==="object").map(x=>Object.assign({id:uid()},x))};S.items.forEach(i=>{if(i.pa===true)i.pa="Sì";else if(i.pa===false||i.pa==null)i.pa=""});save();closeSheet();render();toast("Backup ripristinato")}catch(x){toast("File non valido")}};r.readAsText(f)};
 $("#q").oninput=e=>{q=e.target.value;$("#qx").hidden=!q;render()};
 $("#qx").onclick=()=>{q="";$("#q").value="";$("#qx").hidden=true;render();$("#q").focus()};
 $("#mp").onclick=()=>{cm=shiftM(cm||curM(),-1);render()};$("#mx").onclick=()=>{cm=shiftM(cm||curM(),1);render()};
 $("#ml").onclick=()=>{if(!q.trim()){cm=curM();render()}};
-$("#fab").onclick=addRow;$("#add").onclick=addRow;$("#mn").onclick=menu;
+$("#fab").onclick=()=>view==="dep"?addDep():addRow();$("#add").onclick=addRow;$("#mn").onclick=menu;
 $("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
 if(location.search.includes("demo")&&!S.items.length){const m=curM(),mm=m.slice(5,7),T=nowL().slice(0,10);S.items=[["Bianchi","01","Cambio camera e freni","60","","20",false,false,"12:00"],["","02","Forata","","8","",false,false,"18:00"],["Verdi","03","Gomma anteriore","45","","",true,false,"12:00"],["","04","Tacchetti ant","","7","",false,true,"12:00"],["Neri","05","Cavo cambio e deragliatore","80","75","30",false,false,"18:00"]].map((a,k)=>({id:uid(),n:a[1]+" "+mm,c:a[0],da:m+"-"+pad(2+k),dc:m+"-"+pad(3+k)+"T"+a[8],pv:a[3],lv:a[2],sp:a[4],ac:a[5],pa:a[6],rt:a[7]}))}
 render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ===== Deposito bici ===== */
+const dNorm=v=>nz(v||"");
+function dSorted(){const t=dNorm(dq).trim();return S.dep.filter(d=>!t||t.split(/\s+/).every(w=>dNorm(d.n).includes(w))).sort((a,b)=>(a.dal||"9999").localeCompare(b.dal||"9999")||(a.ts||0)-(b.ts||0))}
+function renderDep(){
+  let bk=0;try{bk=+localStorage.getItem(BK)||0}catch(e){}
+  const days=bk?Math.floor((Date.now()-bk)/864e5):999;
+  $("#bkb").innerHTML=(S.items.length||S.dep.length)&&days>=7?`<div class="bk"><span>${bk?"Ultimo backup "+days+" giorni fa.":"Non hai ancora fatto nessun backup."} Salvalo su chiavetta.</span><button id="bkn">Salva ora</button></div>`:"";
+  const bn=$("#bkn");if(bn)bn.onclick=doBackup;
+  const td=todayS();let inc=0,tot=0,inc2=0;S.dep.forEach(d=>{const p=num(d.pr);tot+=p;if(!d.pg)inc2+=p;if(d.dal&&d.dal<=td&&(!d.al||d.al>=td))inc++});
+  $("#dsum").innerHTML=`<div><b>${inc}</b><small>In corso oggi</small></div><div><b>${eur(tot)}</b><small>Totale depositi</small></div><div class="w2"><b>${eur(inc2)}</b><small>Da incassare</small></div>`;
+  const R=dSorted();
+  $("#dtb").innerHTML=R.map(d=>{const p=num(d.pr),cls=p?(d.pg?" pg":" np"):"";return `<tr data-did="${esc(d.id)}"><td><input type="text" data-dk="n" value="${esc(d.n)}" placeholder="Cognome e nome" autocomplete="off"></td><td class="dcell"><input type="date" data-dk="dal" value="${esc(d.dal)}"></td><td class="dcell"><input type="date" data-dk="al" value="${esc(d.al)}"></td><td class="pr${cls}"><input type="text" inputmode="decimal" data-dk="pr" value="${esc(d.pr)}" placeholder="€" autocomplete="off"></td><td class="c"><input type="checkbox" data-dk="pg" ${d.pg?"checked":""} aria-label="Ha pagato"></td><td><textarea data-dk="nt" rows="1" placeholder="Note">${esc(d.nt)}</textarea></td><td><button class="x" data-ddel aria-label="Elimina">✕</button></td></tr>`}).join("")||`<tr><td colspan="7" style="padding:22px;text-align:center;color:var(--mut)">${dq.trim()?"Nessun deposito trovato.":"Nessun deposito. Premi “＋ Aggiungi un deposito”."}</td></tr>`;
+  fit();
+}
+function setView(v){view=v;$("#v-rip").hidden=v==="dep";$("#v-dep").hidden=v!=="dep";document.querySelector(".mon").style.display=v==="dep"?"none":"";$("#dpb").textContent=v==="dep"?"← Riparazioni":"🚲 Deposito bici";document.querySelector(".br small").textContent=v==="dep"?"Deposito bici":"Riparazioni";$("#fab").textContent=v==="dep"?"＋ Nuovo deposito":"＋ Nuova bici";render();window.scrollTo(0,0)}
+function addDep(focus=true){if(dq.trim()){dq="";$("#dq").value="";$("#dqx").hidden=true}const d={id:uid(),n:"",dal:todayS(),al:"",pr:"",pg:false,nt:"",ts:Date.now()};S.dep.push(d);save();renderDep();if(focus){const i=document.querySelector(`tr[data-did="${d.id}"] input[data-dk=n]`);if(i){i.focus();i.scrollIntoView({block:"center"})}}}
+function dSet(tr,k,v){const d=S.dep.find(x=>x.id===tr.dataset.did);if(!d)return;d[k]=v;save()}
+const dtb=$("#dtb");
+dtb.addEventListener("input",e=>{const t=e.target,tr=t.closest("tr[data-did]");if(!tr||!t.dataset.dk)return;const k=t.dataset.dk;if(t.type==="checkbox")return;dSet(tr,k,t.value);if(k==="nt")fit(t);if(k==="pr"||k==="n"&&0)dRefresh(tr)});
+function dRefresh(tr){const d=S.dep.find(x=>x.id===tr.dataset.did);if(!d)return;const c=tr.querySelector("td.pr");c.classList.remove("pg","np");const p=num(d.pr);if(p)c.classList.add(d.pg?"pg":"np");dSums()}
+function dSums(){const td=todayS();let inc=0,tot=0,inc2=0;S.dep.forEach(d=>{const p=num(d.pr);tot+=p;if(!d.pg)inc2+=p;if(d.dal&&d.dal<=td&&(!d.al||d.al>=td))inc++});const b=$("#dsum").querySelectorAll("b");if(b.length===3){b[0].textContent=inc;b[1].textContent=eur(tot);b[2].textContent=eur(inc2)}}
+dtb.addEventListener("change",e=>{const t=e.target,tr=t.closest("tr[data-did]");if(!tr||!t.dataset.dk)return;const k=t.dataset.dk;if(t.type==="checkbox")dSet(tr,k,t.checked);else dSet(tr,k,t.value);dRefresh(tr);if(k==="dal"&&!tr.querySelector('[data-dk=al]').value){/* nessun automatismo */}});
+dtb.addEventListener("focusout",e=>{const t=e.target;if(t.dataset&&t.dataset.dk==="dal"){setTimeout(()=>{const a=document.activeElement;if(!a||!a.closest||!a.closest("#dtb"))renderDep()},250)}});
+dtb.addEventListener("click",e=>{const b=e.target.closest("[data-ddel]");if(!b)return;const tr=b.closest("tr[data-did]"),d=S.dep.find(x=>x.id===tr.dataset.did);if(!d)return;if(!confirm("Eliminare il deposito"+(d.n?" di "+d.n:"")+"?"))return;S.dep=S.dep.filter(x=>x!==d);save();renderDep()});
+dtb.addEventListener("keydown",e=>{const t=e.target;if(e.key!=="Enter"||!t.dataset.dk||t.tagName==="TEXTAREA"&&e.shiftKey)return;e.preventDefault();const tr=t.closest("tr[data-did]"),nx=tr.nextElementSibling;const sel=`[data-dk="${t.dataset.dk}"]`;if(nx&&nx.dataset.did){const n=nx.querySelector(sel);if(n){n.focus();if(n.select)try{n.select()}catch(x){}}}else addDep();});
+$("#dq").oninput=e=>{dq=e.target.value;$("#dqx").hidden=!dq;renderDep()};
+$("#dqx").onclick=()=>{dq="";$("#dq").value="";$("#dqx").hidden=true;renderDep();$("#dq").focus()};
+$("#dadd").onclick=()=>addDep();
+$("#dpb").onclick=()=>setView(view==="dep"?"rip":"dep");
+function doCsvD(){const qq=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',m=v=>String(v||"").replace(".",",");dl("depositi-bici.csv","﻿Cognome e nome;Dal;Al;Prezzo;Pagato;Note\n"+dSorted().map(d=>[qq(d.n),d.dal||"",d.al||"",m(d.pr),d.pg?"Sì":"No",qq(d.nt)].join(";")).join("\n"),"text/csv;charset=utf-8");toast("File depositi salvato")}
 </script></body></html>
