@@ -55,7 +55,7 @@ main{padding:0 16px}
 .pv{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--sh)}.pv .t{display:flex;justify-content:space-between;align-items:center;font-size:15px}.pv .t i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}.pv .t b{font-weight:600}.pv .t small{font-weight:400;color:var(--mut)}.pv .bar{height:10px;border-radius:6px;background:#F3EAE4;margin-top:8px;overflow:hidden}.pv .bar u{display:block;height:100%;border-radius:6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cw{text-align:center;font:600 11px var(--fs);color:var(--mut);padding:2px 0}
 .cd{background:#fff;border:0;border-radius:14px;padding:8px 0 6px;box-shadow:var(--sh);color:var(--ink);text-align:center;min-height:54px}.cd b{display:block;font:500 16px var(--fs)}.cd i{display:block;font:600 11px var(--fs);font-style:normal;height:15px;margin-top:3px}.cd.has i{background:#F6DADD;color:#B3466A;border-radius:8px;width:22px;margin:3px auto 0;line-height:15px}.cd.today:not(.on) b{color:#C0577B;text-decoration:underline}.cd.on{background:#DDF0E7;outline:2px solid #9FD3B8}
-.pz{background:#fff;border-radius:18px;padding:11px 14px 11px 11px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh)}.pz .in{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FBE1E9;color:#C0577B;font:600 18px var(--fs)}.pz .tx{flex:1;min-width:0}.pz .tx b{display:block;font-size:15.5px}.pz .tx small{display:block;color:var(--mut);font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pz .dv{font:600 14px var(--fs);color:#B3466A;white-space:nowrap}
+.pzb{flex:none;border:0;border-radius:12px;background:#E8F0FB;color:#2d5a9c;font:700 13px var(--fs);padding:9px 11px}.sch-n{background:var(--card2);border-radius:14px;padding:11px 13px;margin-bottom:9px}.sch-n h4{margin:0 0 6px;font-size:14px}.sch-n h4 small{display:block;font-weight:500;color:var(--mut);margin-top:2px}.sch-n .nb{font-size:15px;line-height:1.5}.sch-n .nb p,.sch-n .nb div{margin:0 0 .5em}.sch-n table{border-collapse:collapse;width:100%;table-layout:fixed;margin:4px 0}.sch-n td{border:1px solid #8a8a8a;padding:5px;word-break:break-word}.sch-n span[style*=background]{background:#fff176;color:#111;border-radius:3px}.pz{background:#fff;border-radius:18px;padding:11px 14px 11px 11px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh)}.pz .in{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FBE1E9;color:#C0577B;font:600 18px var(--fs)}.pz .tx{flex:1;min-width:0}.pz .tx b{display:block;font-size:15.5px}.pz .tx small{display:block;color:var(--mut);font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pz .dv{font:600 14px var(--fs);color:#B3466A;white-space:nowrap}
 .sr{width:100%;background:#fff;border:2px solid transparent;border-radius:16px;padding:13px 16px;font-size:16px;color:var(--ink);box-shadow:var(--sh);margin-bottom:12px;font-family:inherit}.sr:focus{outline:0;border-color:var(--ac)}
 h3.hr{display:flex;justify-content:space-between;font:700 13px var(--fs);color:var(--mut);margin:16px 4px 8px}
 .pr{background:#fff;border-radius:20px;margin-bottom:12px;box-shadow:var(--sh);overflow:hidden}.pr .t{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln)}.pr .t b{font-size:16px}.pr .t span{font:600 16px var(--fs);color:#B3466A}
@@ -265,7 +265,7 @@ const nxOf=p=>S.ap.filter(a=>a.pid===p.id&&live(a)&&a.d+a.h>=today()+hh(new Date
 function rPz(){if(pzSeg==="pr"){rPr();return}const t=q.trim().toLowerCase(),az=(a,b)=>a.n.localeCompare(b.n,"it"),L=S.pz.filter(p=>!t||p.n.toLowerCase().includes(t)).sort(az);if(pzOrd==="nx"){const K=new Map(L.map(p=>{const x=nxOf(p);return[p.id,x?x.d+x.h:null]}));L.sort((a,b)=>{const x=K.get(a.id),y=K.get(b.id);return x&&y?(x<y?-1:x>y?1:az(a,b)):x?-1:y?1:az(a,b)})}
   $("#main").innerHTML=`<input class="sr" id="sr" placeholder="Cerca un paziente…" value="${esc(q)}" autocomplete="off"><button class="ghost" id="np" style="margin:0 0 12px">＋ Nuovo paziente</button><div class="po"><button data-po="az" class="${pzOrd==="az"?"on":""}">Ordine alfabetico</button><button data-po="nx" class="${pzOrd==="nx"?"on":""}">Prossimo appuntamento</button></div>`+(L.length?L.map(p=>{
     const A=S.ap.filter(a=>a.pid===p.id&&live(a)),nx=A.filter(a=>a.d+a.h>=today()+hh(new Date().getHours()*60+new Date().getMinutes())).sort(sortAp)[0],dv=S.ap.filter(a=>a.pid===p.id&&due(a)).reduce((s,a)=>s+(+a.p||0),0),nd=S.ap.filter(a=>a.pid===p.id&&a.x).length;
-    return `<div class="pz" data-pz="${p.id}"><div class="in">${esc(init(p.n))}</div><div class="tx"><b>${esc(p.n)}</b><small>${nx?"Prossima: "+esc(fds(nx.d))+" alle "+esc(nx.h):"Nessun appuntamento in programma"}${nd?" · "+nd+(nd===1?" disdetta":" disdette"):""}</small></div>${dv?`<span class="dv">${eur(dv)}</span>`:""}</div>`}).join(""):`<p class="em">${S.pz.length?"Nessun risultato.":"Ancora nessun paziente.<br>Li aggiungi quando crei il primo appuntamento."}</p>`);
+    return `<div class="pz" data-pz="${p.id}"><div class="in">${esc(init(p.n))}</div><div class="tx"><b>${esc(p.n)}</b><small>${nx?"Prossima: "+esc(fds(nx.d))+" alle "+esc(nx.h):"Nessun appuntamento in programma"}${nd?" · "+nd+(nd===1?" disdetta":" disdette"):""}</small></div>${dv?`<span class="dv">${eur(dv)}</span>`:""}<button class="pzb" data-sch="${p.id}">📋 Scheda</button></div>`}).join(""):`<p class="em">${S.pz.length?"Nessun risultato.":"Ancora nessun paziente.<br>Li aggiungi quando crei il primo appuntamento."}</p>`);
   $("#np").onclick=()=>pzForm();pzSg();const s=$("#sr");if(s)s.oninput=()=>{q=s.value;const pos=s.selectionStart;rPz();const n=$("#sr");n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 function pzSg(){$("#main").insertAdjacentHTML("afterbegin",`<div class="sg"><button data-pzs="el" class="${pzSeg==="el"?"on":""}">Elenco</button><button data-pzs="pr" class="${pzSeg==="pr"?"on":""}">Provenienza</button></div>`)}
 function rPr(){const C=SRC.map(x=>S.pz.filter(p=>p.src===x).length),T=C.reduce((a,b)=>a+b,0),NO=S.pz.length-T;let h="";
@@ -357,7 +357,7 @@ function sessSheet(id){const a=S.ap.find(x=>x.id===id);if(!a)return;
   ed.oninput=()=>{emp();clearTimeout(tm);tm=setTimeout(sv,500)};$("#s-s").oninput=()=>{clearTimeout(tm);tm=setTimeout(sv,500)};
   $("#s-r").onclick=()=>{sv();const v=a.sn.trim();if(v.length<20){toast("Scrivi prima le note della seduta");return}a.ss=summarize(v);$("#s-s").value=a.ss;$("#s-box").hidden=false;save();$("#s-box").scrollIntoView({behavior:"smooth",block:"center"});toast("Riassunto pronto")};
   $("#s-cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#s-s").value);toast("Copiato")}catch(e){$("#s-s").select();toast("Seleziona e copia")}};
-  $("#s-c").onclick=()=>{clearTimeout(tm);sv();document.removeEventListener("selectionchange",keep);closeSheet();render()}}
+  $("#s-c").onclick=()=>{clearTimeout(tm);sv();document.removeEventListener("selectionchange",keep);closeSheet();render();if(schedaBack){const b=schedaBack;schedaBack=null;schedaSheet(b)}}}
 function cancelSheet(a){
   sheet(`<h2>Disdetta</h2><p class="sb">${esc(nameOf(a))} · ${esc(fd(a.d))} · ${esc(a.h)}</p>
   <label class="f"><span>Da parte di</span><select id="x-b"><option value="p"${a.xb!=="t"?" selected":""}>Paziente</option><option value="t"${a.xb==="t"?" selected":""}>Studio (terapeuta)</option></select></label>
@@ -381,8 +381,18 @@ function pzSheet(id){const p=pzOf(id);if(!p)return;const A=S.ap.filter(a=>a.pid=
   ${p.sto?`<div class="cb"><small>📖 Storia del paziente</small>${p.stos?`<b style="font-size:15px;font-weight:600;white-space:pre-wrap">${esc(p.stos)}</b><small style="margin-top:8px">Testo completo</small>`:""}<b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.sto)}</b></div>`:""}
   ${p.note?`<div class="cb"><small>Note</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(p.note)}</b></div>`:""}
   ${p.t?`<a class="cta wa" href="${waLink(p,"Buongiorno "+first(p.n)+","+sig())}" target="_blank" rel="noopener">Scrivi su WhatsApp</a>`:""}
-  <button class="cta" id="p-n">Nuovo appuntamento</button><button class="ghost" id="p-e">Modifica paziente</button><button class="ghost" id="p-c">Chiudi</button>`);
-  $("#p-c").onclick=closeSheet;$("#p-n").onclick=()=>form("_new",id);$("#p-e").onclick=()=>pzForm(id)}
+  <button class="cta" id="p-n">Nuovo appuntamento</button><button class="ghost" id="p-s">📋 Scheda e note delle sedute</button><button class="ghost" id="p-e">Modifica paziente</button><button class="ghost" id="p-c">Chiudi</button>`);
+  $("#p-c").onclick=closeSheet;$("#p-s").onclick=()=>schedaSheet(id);$("#p-n").onclick=()=>form("_new",id);$("#p-e").onclick=()=>pzForm(id)}
+let schedaBack=null;
+function schedaSheet(id){const p=pzOf(id);if(!p)return;const N=S.ap.filter(a=>a.pid===id&&(a.sn||a.snh)).sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h)),V=S.ap.filter(a=>a.pid===id&&live(a)).length;
+  const blk=(ic,t,v)=>v?`<div class="cb"><small>${ic} ${t}</small><b style="font-size:15px;font-weight:500;white-space:pre-wrap">${esc(v)}</b></div>`:"";
+  sheet(`<h2>📋 ${esc(p.n)}</h2><p class="sb">Scheda paziente · ${p.t?esc(p.t):"nessun telefono"}${p.r?" · "+eur(p.r)+" a seduta":""} · ${V} sedute</p>
+  ${blk("📍","Come è arrivato a me",p.src)}${blk("💊","Farmaci",p.farm)}${blk("👪","Storia familiare",p.fam)}${blk("📖","Storia del paziente",p.sto)}${blk("📝","Note",p.note)}
+  <h3 class="hr" style="margin-top:6px"><span>Note delle sedute (${N.length})</span></h3>
+  ${N.length?N.map(a=>`<div class="sch-n" data-sn2="${a.id}"><h4>${esc(p.n)}<small>${esc(fd(a.d))} · ${esc(a.h)}</small></h4><div class="nb">${noteHtml(a)}</div></div>`).join(""):'<p class="em" style="padding:12px">Nessuna nota di seduta salvata.</p>'}
+  <button class="ghost" id="sc-e">Modifica paziente</button><button class="ghost" id="sc-c">Chiudi</button>`);
+  $("#sc-c").onclick=closeSheet;$("#sc-e").onclick=()=>pzForm(id);
+  $("#sh").querySelectorAll("[data-sn2]").forEach(el=>el.onclick=()=>{schedaBack=id;sessSheet(el.dataset.sn2)})}
 function pzForm(id){const n=!id,p=n?{n:"",t:"",r:"",note:"",farm:"",fam:"",fams:"",sto:"",stos:"",src:""}:pzOf(id);
   sheet(`<h2>${n?"Nuovo paziente":"Modifica paziente"}</h2>
   <label class="f"><span>Nome e cognome</span><input id="z-n" value="${esc(p.n)}" autocomplete="off"></label>
@@ -522,7 +532,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const fr=t.closest("[data-fr]");if(fr){const [d,h,u]=fr.dataset.fr.split("|");form("_new",null,h,d,+u);return}
   const sl=t.closest("[data-slot]");if(sl&&!t.closest("[data-ap],[data-te]")){chooseSheet(ymd(sel),sl.dataset.slot);return}
   const nb=t.closest("nav button");if(nb){tab=nb.dataset.t;render();window.scrollTo(0,0);return}
-  const sn=t.closest("[data-sn]");if(sn){e.stopPropagation();sessSheet(sn.dataset.sn);return}
+  const sn=t.closest("[data-sn]");if(sn){e.stopPropagation();schedaBack=null;sessSheet(sn.dataset.sn);return}
   const po=t.closest("[data-po]");if(po){pzOrd=po.dataset.po;try{localStorage.setItem("ps_pzo",pzOrd)}catch(e){}render();return}
   const ps=t.closest("[data-pzs]");if(ps){pzSeg=ps.dataset.pzs;render();return}
   const as=t.closest("[data-an]");if(as){anSeg=as.dataset.an;render();return}
@@ -543,7 +553,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const pd=t.closest("[data-paid]");if(pd){const a=S.ap.find(x=>x.id===pd.dataset.paid);if(a){a.paid=true;save();render();toast("Segnata come pagata")}return}
   const pa=t.closest("[data-pall]");if(pa){const k=pa.dataset.pall;S.ap.filter(due).forEach(a=>{if((a.pid||a.pn)===k)a.paid=true});save();render();toast("Tutte segnate come pagate");return}
   const ap=t.closest("[data-ap]");if(ap){detail(ap.dataset.ap);return}
-  const pz=t.closest("[data-pz]");if(pz){pzSheet(pz.dataset.pz);return}
+  const sch=t.closest("[data-sch]");if(sch){e.stopPropagation();schedaSheet(sch.dataset.sch);return}const pz=t.closest("[data-pz]");if(pz){pzSheet(pz.dataset.pz);return}
 });
 $("#fab").onclick=()=>form("_new",null,"",ymd(sel));$("#fab2").onclick=()=>todoSheet(null,ymd(sel));
 $("#gear").onclick=menu;
