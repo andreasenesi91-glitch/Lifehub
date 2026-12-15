@@ -101,6 +101,7 @@ button:hover{filter:brightness(.97)}
  body.dr #fab{right:calc(480px + 24px)}body.dr #fab2{right:calc(480px + 28px)}
  body.dr #toast{left:calc((100vw - 480px)/2)}
 }
+body.fs #ov{align-items:stretch;justify-content:stretch;background:#fff}body.fs #sh{max-width:none!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding-top:calc(14px + env(safe-area-inset-top))!important;box-shadow:none!important}body.fs .grab{display:none}body.fs .ed{min-height:42vh;max-height:none;overflow:visible}.dn2{color:var(--bad)!important}
 </style></head><body>
 <header><img id="lg" alt=""><b id="ttl"></b><small id="sub"></small><button id="gear" aria-label="Altro">☰</button></header>
 <div class="md" id="md"></div>
@@ -154,7 +155,7 @@ const waLink=(p,text)=>"https://wa.me/"+phone(p&&p.t)+"?text="+encodeURIComponen
 const remind=a=>{const p=pzOf(a.pid);return waLink(p,"Buongiorno "+first(nameOf(a))+", le ricordo il nostro appuntamento "+fd(a.d)+" alle "+a.h+"."+sig())};
 const init=n=>(String(n||"?").trim()[0]||"?").toUpperCase();
 function sheet(h){menuOpen=false;$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll","dr");$("#sh").scrollTop=0}
-function closeSheet(){menuOpen=false;$("#ov").hidden=true;document.body.classList.remove("noscroll","dr");$("#sh").innerHTML=""}
+function closeSheet(){document.body.classList.remove("fs");menuOpen=false;$("#ov").hidden=true;document.body.classList.remove("noscroll","dr");$("#sh").innerHTML=""}
 const ICO={ag:`<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>`,cl:`<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/><circle cx="8.5" cy="17.2" r=".6"/><circle cx="12" cy="17.2" r=".6"/>`,pz:`<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 5.4a3.2 3.2 0 0 1 0 6.2M17.5 14.3c2.2.5 3.6 2.4 3.6 5.2"/>`,pg:`<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2a3.6 3.6 0 1 0 0 5.6M8.3 11h5M8.3 13h5"/>`,an:`<path d="M4.5 19.5l1-4L16.8 4.2a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8.5 18.5z"/><path d="M14.5 6.5l3 3M12 19.5h8"/>`,td:`<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 12.3l2.5 2.5 4.5-5"/>`};
 const NAVS={pz:[["ag","Agenda"],["cl","Calendario"],["pz","Pazienti"],["pg","Spese e incassi"],["an","Appunti"]],pe:[["td","Da fare"],["pc","Calendario"],["nt","Note"]]};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[k==="pc"?"cl":k==="nt"?"an":k]}</svg>`;
@@ -332,11 +333,11 @@ const OKT=new Set(["P","DIV","BR","B","I","U","STRONG","EM","SPAN","MARK","TABLE
 function cleanHtml(h){const d=new DOMParser().parseFromString("<body>"+h+"</body>","text/html").body;(function w(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1||!OKT.has(c.tagName)){c.remove();return}const bg=c.tagName==="SPAN"&&/background/i.test(c.getAttribute("style")||"");[...c.attributes].forEach(t=>c.removeAttribute(t.name));if(bg)c.setAttribute("style","background-color:#fff176");w(c)})})(d);return d.innerHTML}
 function noteHtml(a){if(a.snh)return cleanHtml(a.snh);return esc(a.sn||"").split("\n").map(l=>"<p>"+(l||"<br>")+"</p>").join("")}
 function sessSheet(id){const a=S.ap.find(x=>x.id===id);if(!a)return;
-  sheet(`<h2>Note della seduta</h2><p class="sb">${esc(nameOf(a))} · ${esc(fds(a.d))} · ${esc(a.h)}</p>
+  document.body.classList.remove("fs");sheet(`<h2>Note della seduta</h2><p class="sb">${esc(nameOf(a))} · ${esc(fds(a.d))} · ${esc(a.h)}</p>
   <div class="f"><span>Scrivi qui le note (si salvano da sole)</span><div class="tb" id="s-tb" data-intbl="0"><button type="button" class="hl" data-c="hl">🖍 Evidenzia</button><button type="button" data-c="nohl">Togli</button><button type="button" data-c="tbl">▦ Tabella</button><button type="button" class="tt" data-c="row">＋ Riga</button><button type="button" class="tt" data-c="col">＋ Colonna</button><button type="button" class="tt" data-c="dtb">✕ Tabella</button></div><div class="tbd" id="s-td"><label>Righe<input id="s-tr" type="number" inputmode="numeric" min="1" max="20" value="3"></label><label>Colonne<input id="s-tc" type="number" inputmode="numeric" min="1" max="6" value="3"></label><button type="button" class="cta" id="s-ti" style="margin:0;flex:1">Inserisci</button></div><div class="ed" id="s-t" contenteditable="true" data-ph="Com'è andata la seduta, temi emersi, compiti assegnati…"></div></div>
   <button class="cta" id="s-r">Fai un riassunto</button>
   <div id="s-box" ${a.ss?"":"hidden"}><label class="f"><span>Riassunto (puoi modificarlo)</span><textarea id="s-s" rows="6">${esc(a.ss||"")}</textarea></label><button class="ghost" id="s-cp">Copia il riassunto</button></div>
-  <button class="ghost" id="s-c">Chiudi</button>`);
+  <button class="cta" id="s-c">✓ Fatto, chiudi</button>${a.sn||a.snh?'<button class="ghost bad" id="s-del">🗑 Elimina questa nota</button>':""}`);document.body.classList.add("fs");
   let tm;const sv=()=>{const e_=$("#s-t");a.snh=cleanHtml(e_.innerHTML);a.sn=(e_.innerText||"").replace(/\n{2,}/g,"\n").trim();if(!a.sn&&!e_.querySelector("table")){a.snh="";a.sn=""}if(!$("#s-box").hidden)a.ss=$("#s-s").value;save()};
   const ed=$("#s-t");ed.innerHTML=a.sn||a.snh?noteHtml(a):"";try{document.execCommand("defaultParagraphSeparator",false,"p")}catch(e){}
   const emp=()=>ed.classList.toggle("emp",!ed.textContent.trim()&&!ed.querySelector("table"));emp();
@@ -357,6 +358,7 @@ function sessSheet(id){const a=S.ap.find(x=>x.id===id);if(!a)return;
   ed.oninput=()=>{emp();clearTimeout(tm);tm=setTimeout(sv,500)};$("#s-s").oninput=()=>{clearTimeout(tm);tm=setTimeout(sv,500)};
   $("#s-r").onclick=()=>{sv();const v=a.sn.trim();if(v.length<20){toast("Scrivi prima le note della seduta");return}a.ss=summarize(v);$("#s-s").value=a.ss;$("#s-box").hidden=false;save();$("#s-box").scrollIntoView({behavior:"smooth",block:"center"});toast("Riassunto pronto")};
   $("#s-cp").onclick=async()=>{try{await navigator.clipboard.writeText($("#s-s").value);toast("Copiato")}catch(e){$("#s-s").select();toast("Seleziona e copia")}};
+  $("#s-del")&&($("#s-del").onclick=()=>{if(!confirm("Eliminare questa nota di seduta?"))return;clearTimeout(tm);document.removeEventListener("selectionchange",keep);a.sn="";a.snh="";a.ss="";save();closeSheet();render();toast("Nota eliminata");if(schedaBack){const b=schedaBack;schedaBack=null;schedaSheet(b)}});
   $("#s-c").onclick=()=>{clearTimeout(tm);sv();document.removeEventListener("selectionchange",keep);closeSheet();render();if(schedaBack){const b=schedaBack;schedaBack=null;schedaSheet(b)}}}
 function cancelSheet(a){
   sheet(`<h2>Disdetta</h2><p class="sb">${esc(nameOf(a))} · ${esc(fd(a.d))} · ${esc(a.h)}</p>
@@ -389,10 +391,10 @@ function schedaSheet(id){const p=pzOf(id);if(!p)return;const N=S.ap.filter(a=>a.
   sheet(`<h2>📋 ${esc(p.n)}</h2><p class="sb">Scheda paziente · ${p.t?esc(p.t):"nessun telefono"}${p.r?" · "+eur(p.r)+" a seduta":""} · ${V} sedute</p>
   ${blk("📍","Come è arrivato a me",p.src)}${blk("💊","Farmaci",p.farm)}${blk("👪","Storia familiare",p.fam)}${blk("📖","Storia del paziente",p.sto)}${blk("📝","Note",p.note)}
   <h3 class="hr" style="margin-top:6px"><span>Note delle sedute (${N.length})</span></h3>
-  ${N.length?N.map(a=>`<div class="sch-n" data-sn2="${a.id}"><h4>${esc(p.n)}<small>${esc(fd(a.d))} · ${esc(a.h)}</small></h4><div class="nb">${noteHtml(a)}</div></div>`).join(""):'<p class="em" style="padding:12px">Nessuna nota di seduta salvata.</p>'}
+  ${N.length?N.map(a=>`<div class="sch-n" data-sn2="${a.id}"><h4 style="display:flex;justify-content:space-between;gap:8px"><span>${esc(p.n)}<small>${esc(fd(a.d))} · ${esc(a.h)}</small></span><button class="xx" data-dn="${a.id}" aria-label="Elimina nota">🗑</button></h4><div class="nb">${noteHtml(a)}</div></div>`).join(""):'<p class="em" style="padding:12px">Nessuna nota di seduta salvata.</p>'}
   <button class="ghost" id="sc-e">Modifica paziente</button><button class="ghost" id="sc-c">Chiudi</button>`);
   $("#sc-c").onclick=closeSheet;$("#sc-e").onclick=()=>pzForm(id);
-  $("#sh").querySelectorAll("[data-sn2]").forEach(el=>el.onclick=()=>{schedaBack=id;sessSheet(el.dataset.sn2)})}
+  $("#sh").querySelectorAll("[data-sn2]").forEach(el=>el.onclick=e=>{if(e.target.closest("[data-dn]")){e.stopPropagation();const a=S.ap.find(x=>x.id===e.target.closest("[data-dn]").dataset.dn);if(a&&confirm("Eliminare la nota del "+fd(a.d)+"?")){a.sn="";a.snh="";a.ss="";save();render();schedaSheet(id);toast("Nota eliminata")}return}schedaBack=id;sessSheet(el.dataset.sn2)})}
 function pzForm(id){const n=!id,p=n?{n:"",t:"",r:"",note:"",farm:"",fam:"",fams:"",sto:"",stos:"",src:""}:pzOf(id);
   sheet(`<h2>${n?"Nuovo paziente":"Modifica paziente"}</h2>
   <label class="f"><span>Nome e cognome</span><input id="z-n" value="${esc(p.n)}" autocomplete="off"></label>
