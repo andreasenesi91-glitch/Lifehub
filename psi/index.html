@@ -127,6 +127,7 @@ const fds=d=>dt(d).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",mon
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const mins=h=>{const [a,b]=String(h||"0:0").split(":");return (+a||0)*60+(+b||0)};
 const hh=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
+const durT=m=>m>=60?(Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"")):m+" min";
 const endT=a=>hh(mins(a.h)+(+a.u||50));
 function toast(m,ms){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms||2600)}
 const pzOf=id=>S.pz.find(p=>p.id===id);
@@ -191,13 +192,13 @@ function chooseSheet(d,h){sheet(`<h2>Cosa vuoi aggiungere?</h2><p class="sb">${e
   $("#c-x").onclick=closeSheet;$("#c-a").onclick=()=>form("_new",null,h||"",d);$("#c-t").onclick=()=>todoSheet(null,d,h)}
 function untimed(k){const T=dayTd(k).filter(x=>!x.h);return T.length?`<h3 class="hr" style="margin-top:4px"><span>Da fare, senza orario</span></h3>`+T.map(x=>tdRow(x,false)).join(""):""}
 function dayTd(k){return S.td.filter(x=>x.d===k)}
-function dayGrid(L,k){const T=dayTd(k).filter(x=>x.h).map(x=>Object.assign({},x,{u:50,_td:1}));L=L.concat(T);const H=100;let s0=8,e0=20;L.forEach(a=>{s0=Math.min(s0,Math.floor(mins(a.h)/60));e0=Math.max(e0,Math.ceil(mins(endT(a))/60))});e0=Math.min(24,e0);
+function dayGrid(L,k){const T=dayTd(k).filter(x=>x.h).map(x=>Object.assign({},x,{u:+x.u||50,_td:1}));L=L.concat(T);const H=100;let s0=8,e0=20;L.forEach(a=>{s0=Math.min(s0,Math.floor(mins(a.h)/60));e0=Math.max(e0,Math.ceil(mins(endT(a))/60))});e0=Math.min(24,e0);
   let rows="";for(let h=s0;h<e0;h++)rows+=`<div class="hr2" data-slot="${pad(h)}:00" style="top:${(h-s0)*H}px"><span>${pad(h)}:00</span></div>`;
   const A=L.slice().sort(sortAp),pos={};let cl=[],cEnd=0;
   const flush=()=>{cl.forEach(a=>pos[a.id].n=Math.max(...cl.map(x=>pos[x.id].c))+1);cl=[]};
   A.forEach(a=>{const st=mins(a.h),en=st+(+a.u||50);if(cl.length&&st>=cEnd)flush();const used=cl.filter(x=>mins(endT(x))>st).map(x=>pos[x.id].c);let c=0;while(used.includes(c))c++;pos[a.id]={c,n:1};cl.push(a);cEnd=Math.max(cEnd,en)});flush();
   const blocks=A.map(a=>{const p=pos[a.id],st=mins(a.h),du=+a.u||50,top=(st-s0*60)*H/60,ht=Math.max(p.n>1?64:34,du*H/60-3),pd=a._td?false:due(a),cls=(p.n>1?"ov ":"")+(a._td?"td3"+(a.done?" dn":""):a.x?"x":a.paid?"pd":pd?"dp2":"");
-    if(a._td)return `<div class="bk ${cls}" data-te="${a.id}" style="top:${top+1}px;height:${ht}px;left:calc(54px + (100% - 62px) * ${p.c} / ${p.n});width:calc((100% - 62px) / ${p.n} - 4px)"><b>${esc(a.t)}</b><small>${esc(a.h)} · da fare</small><button class="ck ${a.done?"on":""}" data-tk="${a.id}" aria-label="Fatto" style="position:absolute;right:5px;top:5px;width:24px;height:24px">${a.done?"✓":""}</button></div>`;
+    if(a._td)return `<div class="bk ${cls}" data-te="${a.id}" style="top:${top+1}px;height:${ht}px;left:calc(54px + (100% - 62px) * ${p.c} / ${p.n});width:calc((100% - 62px) / ${p.n} - 4px)"><b>${esc(a.t)}</b><small>${esc(a.h)}${a.u?"–"+esc(endT(a)):""} · da fare</small><button class="ck ${a.done?"on":""}" data-tk="${a.id}" aria-label="Fatto" style="position:absolute;right:5px;top:5px;width:24px;height:24px">${a.done?"✓":""}</button></div>`;
     return `<div class="bk ${cls}" data-ap="${a.id}" style="top:${top+1}px;height:${ht}px;left:calc(54px + (100% - 62px) * ${p.c} / ${p.n});width:calc((100% - 62px) / ${p.n} - 4px)"><b>${esc(nameOf(a))}</b><small>${esc(a.h)}–${esc(endT(a))}${a.p>0?" · "+eur(a.p):""}${a.x?" · disdetta":a.paid?" · pagata":pd?" · da pagare":""}</small>${a.x?"":`<button class="sn ${a.sn?"has":""}" data-sn="${a.id}" aria-label="Note della seduta">📝</button>`}</div>`}).join("");
   let now="";if(k===today()){const m=new Date().getHours()*60+new Date().getMinutes();if(m>=s0*60&&m<e0*60)now=`<div class="nw" style="top:${(m-s0*60)*H/60}px"></div>`}
   return `<div class="dg" style="height:${(e0-s0)*H}px">${rows}${blocks}${now}</div>`}
@@ -221,7 +222,7 @@ function rCl(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),f
   <h3 class="hr"><span>${esc(fd(k)[0].toUpperCase()+fd(k).slice(1))}</span></h3>
   ${untimed(k)}${dayGrid(L,k)}`}
 const tdKey=x=>(x.d||"9999-99-99")+(x.h||"99:99");
-function tdRow(x,showD){const w=x.d?(x.d<today()&&!x.done?"late":""):"";return `<div class="td ${x.done?"dn":""}"><button class="ck ${x.done?"on":""}" data-tk="${x.id}" aria-label="Fatto">${x.done?"✓":""}</button><span data-te="${x.id}">${esc(x.t)}${x.d&&showD?`<small class="${w}">${esc(fds(x.d))}${x.h?" · "+esc(x.h):""}</small>`:x.h?`<small>${esc(x.h)}</small>`:""}</span><button class="xx" data-tx="${x.id}" aria-label="Elimina">✕</button></div>`}
+function tdRow(x,showD){const w=x.d?(x.d<today()&&!x.done?"late":""):"";return `<div class="td ${x.done?"dn":""}"><button class="ck ${x.done?"on":""}" data-tk="${x.id}" aria-label="Fatto">${x.done?"✓":""}</button><span data-te="${x.id}">${esc(x.t)}${x.d&&showD?`<small class="${w}">${esc(fds(x.d))}${x.h?" · "+esc(x.h)+(x.u?"–"+esc(endT(x)):""):""}</small>`:x.h?`<small>${esc(x.h)}${x.u?"–"+esc(endT(x)):""}</small>`:""}</span><button class="xx" data-tx="${x.id}" aria-label="Elimina">✕</button></div>`}
 function rAn(){(anSeg==="nt"?rNt:rTd)();const n=S.td.filter(x=>!x.done).length;
   $("#main").insertAdjacentHTML("afterbegin",`<div class="sg"><button data-an="td" class="${anSeg==="td"?"on":""}">Da fare${n?" · "+n:""}</button><button data-an="nt" class="${anSeg==="nt"?"on":""}">Note${S.nt.length?" · "+S.nt.length:""}</button></div>`)}
 function rTd(){const T=S.td.filter(x=>!x.done).sort((a,b)=>tdKey(a).localeCompare(tdKey(b))||a.ts-b.ts),D=S.td.filter(x=>x.done).sort((a,b)=>b.ts-a.ts),k=today();
@@ -234,9 +235,10 @@ function rTd(){const T=S.td.filter(x=>!x.done).sort((a,b)=>tdKey(a).localeCompar
 function todoSheet(id,d,h0){const x=id?S.td.find(y=>y.id===id):null;
   sheet(`<h2>${x?"Cosa da fare":"Nuova cosa da fare"}</h2><label class="f"><span>Cosa</span><textarea id="t-t" rows="3">${esc(x?x.t:"")}</textarea></label>
   <div class="r2"><label class="f"><span>Giorno</span><input id="t-d" type="date" value="${esc(x?x.d||"":d||"")}"></label><label class="f"><span>Ora (facoltativa)</span><input id="t-h" type="time" value="${esc(x?x.h||"":h0||"")}"></label></div>
+  <label class="f"><span>Fino alle (facoltativa, serve l'ora di inizio)</span><input id="t-e" type="time" value="${esc(x&&x.h&&x.u?endT(x):"")}"></label>
   <button class="cta" id="t-s">Salva</button>${x?'<button class="ghost bad" id="t-x">Elimina</button>':""}<button class="ghost" id="t-c">Annulla</button>`);
   $("#t-c").onclick=closeSheet;
-  $("#t-s").onclick=()=>{const v=$("#t-t").value.trim();if(!v){toast("Scrivi cosa devi fare");return}const dd=$("#t-d").value,hh2=$("#t-h").value;const o=x||{id:uid(),done:false,ts:Date.now()};o.t=v;if(dd){o.d=dd;if(hh2)o.h=hh2;else delete o.h}else{delete o.d;delete o.h;delete o.u}if(!x)S.td.push(o);save();closeSheet();render();toast("Salvato")};
+  $("#t-s").onclick=()=>{const v=$("#t-t").value.trim();if(!v){toast("Scrivi cosa devi fare");return}const dd=$("#t-d").value,hh2=$("#t-h").value,ee=$("#t-e").value;if(dd&&hh2&&ee&&mins(ee)<=mins(hh2)){toast("L'ora di fine deve essere dopo l'inizio");return}const o=x||{id:uid(),done:false,ts:Date.now()};o.t=v;if(dd){o.d=dd;if(hh2){o.h=hh2;if(ee)o.u=mins(ee)-mins(hh2);else delete o.u}else{delete o.h;delete o.u}}else{delete o.d;delete o.h;delete o.u}if(!x)S.td.push(o);save();closeSheet();render();toast("Salvato")};
   if(x)$("#t-x").onclick=()=>{S.td=S.td.filter(y=>y.id!==x.id);save();closeSheet();render()}}
 function rPc(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),off=(new Date(y,m,1,12).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),pre=y+"-"+pad(m+1);
   const cnt={};S.td.forEach(x=>{if(x.d&&!x.done&&x.d.slice(0,7)===pre)cnt[x.d]=(cnt[x.d]||0)+1});
