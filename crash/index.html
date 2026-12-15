@@ -84,7 +84,7 @@ function hit(i,imp,x,y,pl){const p=P[i];if(pl===1&&imp>1300&&freezeCD<=0&&freeze
  for(let k=0;k<Math.min(10,3+d/15);k++)part.push({x,y,vx:(Math.random()-.5)*500,vy:-Math.random()*400,t:0})}
 function collide(p,i){
  const L=lvl;
- for(const s of NEAR){const ax=s[0],ay=s[1],bx=s[2],by=s[3];if(p.x<(ax<bx?ax:bx)-p.r||p.x>(ax>bx?ax:bx)+p.r||p.y<(ay<by?ay:by)-p.r||p.y>(ay>by?ay:by)+p.r)continue;const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((p.x-ax)*dx+(p.y-ay)*dy)/l2;t=t<0?0:t>1?1:t;const cx_=ax+t*dx,cy_=ay+t*dy;let nx=p.x-cx_,ny=p.y-cy_,d=Math.hypot(nx,ny);if(d<p.r){
+ for(const s of NEAR){const ax=s[0],ay=s[1],bx=s[2],by=s[3];{const ex=bx-ax,ey=by-ay,mx=p.x-p.px,my=p.y-p.py,den=mx*ey-my*ex;if(den!==0){const qx=ax-p.px,qy=ay-p.py,u=(qx*ey-qy*ex)/den,w=(qx*my-qy*mx)/den;if(u>0&&u<1&&w>=0&&w<=1){let nx=-ey,ny=ex;const q=Math.hypot(nx,ny);nx/=q;ny/=q;if((p.px-ax)*nx+(p.py-ay)*ny<0){nx=-nx;ny=-ny}const ix=p.px+mx*u,iy=p.py+my*u;const vn=mx*nx+my*ny;p.x=ix+nx*(p.r+.5);p.y=iy+ny*(p.r+.5);const imp=-vn/h;if(imp>0)hit(i,imp,ix,iy,s[4]);p.px=p.x-(mx-vn*nx)*.9}}}if(p.x<(ax<bx?ax:bx)-p.r||p.x>(ax>bx?ax:bx)+p.r||p.y<(ay<by?ay:by)-p.r||p.y>(ay>by?ay:by)+p.r)continue;const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((p.x-ax)*dx+(p.y-ay)*dy)/l2;t=t<0?0:t>1?1:t;const cx_=ax+t*dx,cy_=ay+t*dy;let nx=p.x-cx_,ny=p.y-cy_,d=Math.hypot(nx,ny);if(d<p.r){
    if(d<1e-6){nx=-dy;ny=dx;const q=Math.hypot(nx,ny);nx/=q;ny/=q;if(ny>0){nx=-nx;ny=-ny}d=0}else{nx/=d;ny/=d}
    const vx=p.x-p.px,vy=p.y-p.py,vn=vx*nx+vy*ny;p.x+=nx*(p.r-d);p.y+=ny*(p.r-d);
    if(vn<0){const imp=-vn/h;hit(i,imp,cx_,cy_,s[4]);const e=imp>300?.28:0;let wx=vx-(1+e)*vn*nx,wy=vy-(1+e)*vn*ny;const tn=wx*-ny+wy*nx;const fr=lvl.fr||.97;wx=nx*(wx*nx+wy*ny)+(-ny)*tn*fr;wy=ny*(wx*nx+wy*ny)+nx*tn*fr;
