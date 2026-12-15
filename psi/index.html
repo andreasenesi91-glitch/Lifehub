@@ -166,9 +166,10 @@ const HRS0={days:[1,2,3,4,5],f:[["09:00","12:00"],["15:00","19:00"]],step:60};
 const hrs=()=>Object.assign({},HRS0,S.set.hrs||{});
 const offOf=d=>(S.set.off||[]).find(o=>o.a<=d&&d<=o.b)||null;
 const offB=k=>{const o=offOf(k);return o?`<p class="hint" style="text-align:center;background:var(--card2);border-radius:12px;padding:10px;margin:8px 0">🏖️ <b>${esc(o.t||"Chiuso")}</b> · ${esc(fds(o.a))} – ${esc(fds(o.b))}</p>`:""};
+const blocksOf=id=>S.td.filter(x=>x.b&&!x.done&&x.d===id).map(x=>x.h?[mins(x.h),mins(x.h)+(+x.u||60),x]:[0,1440,x]);
 function freeSlots(n,from,dur){const H=hrs(),out=[],now=new Date();let d0=from?new Date(from+"T12:00"):new Date();d0.setHours(12,0,0,0);
   for(let i=0;i<180&&out.length<n;i++){const d=addDays(d0,i),id=ymd(d);if(!H.days.includes(d.getDay())||offOf(id))continue;
-    const busy=S.ap.filter(a=>a.d===id&&live(a)).map(a=>[mins(a.h),mins(a.h)+(+a.u||50)]);
+    const busy=S.ap.filter(a=>a.d===id&&live(a)).map(a=>[mins(a.h),mins(a.h)+(+a.u||50)]).concat(blocksOf(id));
     for(const f of H.f){if(!f||!f[0]||!f[1])continue;const a0=mins(f[0]),a1=mins(f[1]);
       for(let st=a0;st+dur<=a1&&out.length<n;st+=Math.max(10,+H.step||60)){if(id===ymd(now)&&st<now.getHours()*60+now.getMinutes())continue;
         if(busy.some(b=>st<b[1]&&b[0]<st+dur))continue;out.push({d:id,h:hh(st)})}}}
@@ -199,7 +200,7 @@ function dayGrid(L,k){const T=dayTd(k).filter(x=>x.h).map(x=>Object.assign({},x,
   const flush=()=>{cl.forEach(a=>pos[a.id].n=Math.max(...cl.map(x=>pos[x.id].c))+1);cl=[]};
   A.forEach(a=>{const st=mins(a.h),en=st+(+a.u||50);if(cl.length&&st>=cEnd)flush();const used=cl.filter(x=>mins(endT(x))>st).map(x=>pos[x.id].c);let c=0;while(used.includes(c))c++;pos[a.id]={c,n:1};cl.push(a);cEnd=Math.max(cEnd,en)});flush();
   const blocks=A.map(a=>{const p=pos[a.id],st=mins(a.h),du=+a.u||50,top=(st-s0*60)*H/60,ht=Math.max(p.n>1?64:34,du*H/60-3),pd=a._td?false:due(a),cls=(p.n>1?"ov ":"")+(a._td?"td3"+(a.done?" dn":""):a.x?"x":a.paid?"pd":pd?"dp2":"");
-    if(a._td)return `<div class="bk ${cls}" data-te="${a.id}" style="top:${top+1}px;height:${ht}px;left:calc(54px + (100% - 62px) * ${p.c} / ${p.n});width:calc((100% - 62px) / ${p.n} - 4px)"><b>${esc(a.t)}</b><small>${esc(a.h)}${a.u?"–"+esc(endT(a)):""} · da fare</small><button class="ck ${a.done?"on":""}" data-tk="${a.id}" aria-label="Fatto" style="position:absolute;right:5px;top:5px;width:24px;height:24px">${a.done?"✓":""}</button></div>`;
+    if(a._td)return `<div class="bk ${cls}" data-te="${a.id}" style="top:${top+1}px;height:${ht}px;left:calc(54px + (100% - 62px) * ${p.c} / ${p.n});width:calc((100% - 62px) / ${p.n} - 4px)"><b>${a.b?"🚫 ":""}${esc(a.t)}</b><small>${esc(a.h)}${a.u?"–"+esc(endT(a)):""} · ${a.b?"bloccato":"da fare"}</small><button class="ck ${a.done?"on":""}" data-tk="${a.id}" aria-label="Fatto" style="position:absolute;right:5px;top:5px;width:24px;height:24px">${a.done?"✓":""}</button></div>`;
     return `<div class="bk ${cls}" data-ap="${a.id}" style="top:${top+1}px;height:${ht}px;left:calc(54px + (100% - 62px) * ${p.c} / ${p.n});width:calc((100% - 62px) / ${p.n} - 4px)"><b>${esc(nameOf(a))}</b><small>${esc(a.h)}–${esc(endT(a))}${a.p>0?" · "+eur(a.p):""}${a.x?" · disdetta":a.paid?" · pagata":pd?" · da pagare":""}</small>${a.x?"":`<button class="sn ${a.sn?"has":""}" data-sn="${a.id}" aria-label="Note della seduta">📝</button>`}</div>`}).join("");
   let now="";if(k===today()){const m=new Date().getHours()*60+new Date().getMinutes();if(m>=s0*60&&m<e0*60)now=`<div class="nw" style="top:${(m-s0*60)*H/60}px"></div>`}
   return `<div class="dg" style="height:${(e0-s0)*H}px">${rows}${blocks}${now}</div>`}
@@ -223,7 +224,7 @@ function rCl(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),f
   <h3 class="hr"><span>${esc(fd(k)[0].toUpperCase()+fd(k).slice(1))}</span></h3>
   ${untimed(k)}${dayGrid(L,k)}`}
 const tdKey=x=>(x.d||"9999-99-99")+(x.h||"99:99");
-function tdRow(x,showD){const w=x.d?(x.d<today()&&!x.done?"late":""):"";return `<div class="td ${x.done?"dn":""}"><button class="ck ${x.done?"on":""}" data-tk="${x.id}" aria-label="Fatto">${x.done?"✓":""}</button><span data-te="${x.id}">${esc(x.t)}${x.d&&showD?`<small class="${w}">${esc(fds(x.d))}${x.h?" · "+esc(x.h)+(x.u?"–"+esc(endT(x)):""):""}</small>`:x.h?`<small>${esc(x.h)}${x.u?"–"+esc(endT(x)):""}</small>`:""}</span><button class="xx" data-tx="${x.id}" aria-label="Elimina">✕</button></div>`}
+function tdRow(x,showD){const w=x.d?(x.d<today()&&!x.done?"late":""):"";return `<div class="td ${x.done?"dn":""}"><button class="ck ${x.done?"on":""}" data-tk="${x.id}" aria-label="Fatto">${x.done?"✓":""}</button><span data-te="${x.id}">${x.b?"🚫 ":""}${esc(x.t)}${x.d&&showD?`<small class="${w}">${esc(fds(x.d))}${x.h?" · "+esc(x.h)+(x.u?"–"+esc(endT(x)):""):""}</small>`:x.h?`<small>${esc(x.h)}${x.u?"–"+esc(endT(x)):""}</small>`:""}</span><button class="xx" data-tx="${x.id}" aria-label="Elimina">✕</button></div>`}
 function rAn(){(anSeg==="nt"?rNt:rTd)();const n=S.td.filter(x=>!x.done).length;
   $("#main").insertAdjacentHTML("afterbegin",`<div class="sg"><button data-an="td" class="${anSeg==="td"?"on":""}">Da fare${n?" · "+n:""}</button><button data-an="nt" class="${anSeg==="nt"?"on":""}">Note${S.nt.length?" · "+S.nt.length:""}</button></div>`)}
 function rTd(){const T=S.td.filter(x=>!x.done).sort((a,b)=>tdKey(a).localeCompare(tdKey(b))||a.ts-b.ts),D=S.td.filter(x=>x.done).sort((a,b)=>b.ts-a.ts),k=today();
@@ -237,9 +238,10 @@ function todoSheet(id,d,h0){const x=id?S.td.find(y=>y.id===id):null;
   sheet(`<h2>${x?"Cosa da fare":"Nuova cosa da fare"}</h2><label class="f"><span>Cosa</span><textarea id="t-t" rows="3">${esc(x?x.t:"")}</textarea></label>
   <div class="r2"><label class="f"><span>Giorno</span><input id="t-d" type="date" value="${esc(x?x.d||"":d||"")}"></label><label class="f"><span>Ora (facoltativa)</span><input id="t-h" type="time" value="${esc(x?x.h||"":h0||"")}"></label></div>
   <label class="f"><span>Fino alle (facoltativa, serve l'ora di inizio)</span><input id="t-e" type="time" value="${esc(x&&x.h&&x.u?endT(x):"")}"></label>
+  <label class="f" style="display:flex;gap:10px;align-items:center"><input id="t-b" type="checkbox" style="width:24px;height:24px;flex:none"${x&&x.b?" checked":""}><span style="margin:0;font-size:15px;color:var(--ink)">🚫 Blocca questa fascia: niente appuntamenti</span></label><p class="hint" style="margin:-6px 0 10px">Con orario blocca solo quella fascia (senza fine: 1 ora); con solo il giorno blocca tutta la giornata.</p>
   <button class="cta" id="t-s">Salva</button>${x?'<button class="ghost bad" id="t-x">Elimina</button>':""}<button class="ghost" id="t-c">Annulla</button>`);
   $("#t-c").onclick=closeSheet;
-  $("#t-s").onclick=()=>{const v=$("#t-t").value.trim();if(!v){toast("Scrivi cosa devi fare");return}const dd=$("#t-d").value,hh2=$("#t-h").value,ee=$("#t-e").value;if(dd&&hh2&&ee&&mins(ee)<=mins(hh2)){toast("L'ora di fine deve essere dopo l'inizio");return}const o=x||{id:uid(),done:false,ts:Date.now()};o.t=v;if(dd){o.d=dd;if(hh2){o.h=hh2;if(ee)o.u=mins(ee)-mins(hh2);else delete o.u}else{delete o.h;delete o.u}}else{delete o.d;delete o.h;delete o.u}if(!x)S.td.push(o);save();closeSheet();render();toast("Salvato")};
+  $("#t-s").onclick=()=>{const v=$("#t-t").value.trim();if(!v){toast("Scrivi cosa devi fare");return}const dd=$("#t-d").value,hh2=$("#t-h").value,ee=$("#t-e").value;if(dd&&hh2&&ee&&mins(ee)<=mins(hh2)){toast("L'ora di fine deve essere dopo l'inizio");return}const o=x||{id:uid(),done:false,ts:Date.now()};o.t=v;if($("#t-b").checked)o.b=true;else delete o.b;if(dd){o.d=dd;if(hh2){o.h=hh2;if(ee)o.u=mins(ee)-mins(hh2);else delete o.u}else{delete o.h;delete o.u}}else{delete o.d;delete o.h;delete o.u}if(!x)S.td.push(o);save();closeSheet();render();toast("Salvato")};
   if(x)$("#t-x").onclick=()=>{S.td=S.td.filter(y=>y.id!==x.id);save();closeSheet();render()}}
 function rPc(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),off=(new Date(y,m,1,12).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),pre=y+"-"+pad(m+1);
   const cnt={};S.td.forEach(x=>{if(x.d&&!x.done&&x.d.slice(0,7)===pre)cnt[x.d]=(cnt[x.d]||0)+1});
@@ -431,7 +433,8 @@ function form(id,pid,hh0,dd0,u0){const n=id==="_new",a=n?{pid:pid||"",d:dd0||ymd
       if(n){const rid=k>1?uid():undefined;dates.forEach(x=>S.ap.push({id:uid(),pid,pn,d:x,h,u,p:pr,note,rid}))}
       else Object.assign(a,{pid,pn,d,h,u,p:pr,note});
       save();closeSheet();sel=dt(d);if(tab!=="ag")tab="ag";render();toast(n?(k>1?k+" appuntamenti aggiunti":"Appuntamento aggiunto"):"Salvato")};
-    if(clash){if(confirm("Si sovrappone a "+nameOf(clash)+" ("+fds(clash.d)+" alle "+clash.h+"). Salvare lo stesso?"))go()}else go()}}
+    const blk=clash?null:dates.map(x=>blocksOf(x).find(b=>b[0]<mins(h)+u&&mins(h)<b[1])).find(Boolean);
+    if(clash){if(confirm("Si sovrappone a "+nameOf(clash)+" ("+fds(clash.d)+" alle "+clash.h+"). Salvare lo stesso?"))go()}else if(blk){if(confirm("Fascia bloccata: «"+blk[2].t.slice(0,40)+"». Salvare lo stesso?"))go()}else go()}}
 const PK="ps_pin",FK="ps_fail",b64=u=>btoa(String.fromCharCode(...u)),unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const pinData=()=>{try{return JSON.parse(localStorage.getItem(PK)||"null")}catch(e){return null}};
 async function hashPin(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},k,256)))}
