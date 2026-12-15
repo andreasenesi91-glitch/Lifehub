@@ -58,7 +58,7 @@ tr[data-sep] td{border-top:3px solid var(--ac)}
 <header><div class="br"><b>Bike &amp; Scooter Lab</b><small>Riparazioni</small></div><div class="mon"><button class="a" id="mp" aria-label="Mese precedente">‹</button><b id="ml"></b><button class="a" id="mx" aria-label="Mese successivo">›</button></div><button class="ib" id="mn">Backup ⋮</button></header>
 <div id="bkb"></div>
 <div class="sum" id="sum"></div>
-<div class="bar"><div class="sr"><input id="q" type="text" placeholder="Cerca in tutti i mesi: cognome, numero, lavoro…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qx" aria-label="Cancella ricerca" hidden>✕</button></div><div class="os"><button data-o="n">Per numero</button><button data-o="d">Per data consegna</button></div></div>
+<div class="bar"><div class="sr"><input id="q" type="text" placeholder="Cerca per numero bici o cognome (in tutti i mesi)…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qx" aria-label="Cancella ricerca" hidden>✕</button></div><div class="os"><button data-o="n">Per numero</button><button data-o="d">Per data consegna</button></div></div>
 <div class="tw"><table><colgroup><col class="col-n"><col class="col-c"><col class="col-da"><col class="col-dc"><col class="col-p"><col><col class="col-p"><col style="width:76px"><col class="col-ch"><col class="col-ch"><col class="col-x"></colgroup>
 <thead><tr><th>N° bici</th><th>Cognome</th><th>Data arrivo</th><th>Data concordata</th><th>Prev.</th><th>Lavoro</th><th>Spesa</th><th>Acconto</th><th title="Pagamento anticipato">Anticipo</th><th>Ritirata</th><th></th></tr></thead>
 <tbody id="tb"></tbody></table><button class="add" id="add">＋ Aggiungi una riga</button></div>
@@ -85,7 +85,10 @@ const mlab=m=>MN[+m.slice(5,7)-1]+" "+m.slice(0,4);
 const mOf=i=>(i.da||(i.ts?new Date(i.ts).toISOString():todayS())).slice(0,7);
 const shiftM=(m,d)=>{let y=+m.slice(0,4),k=+m.slice(5,7)-1+d;y+=Math.floor(k/12);k=((k%12)+12)%12;return y+"-"+pad(k+1)};
 const nz=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
-const mt=(i,q)=>{const T=nz(q).split(" ").filter(Boolean);if(!T.length)return true;const h=nz(i.n+" "+i.c+" "+i.lv),c=h.replace(/ /g,"");return T.every(w=>{if(/^\d+$/.test(w))return(" "+h).includes(" "+w);if(w.length>=4&&/[aeio]$/.test(w))w=w.slice(0,-1);return h.includes(w)||c.includes(w)})};
+const mt=(i,q)=>{const qn=nz(q),T=qn.split(" ").filter(Boolean);if(!T.length)return true;
+  if(/^\d+$/.test(qn)){const m=/\d+/.exec(i.n||"");if(!m)return false;return m[0].startsWith(qn)||String(parseInt(m[0],10)).startsWith(qn)}
+  if(/^\d+ \d+$/.test(qn)){const a=(i.n||"").match(/\d+/g)||[],b=T;return a.length>=2&&parseInt(a[0],10)===parseInt(b[0],10)&&parseInt(a[1],10)===parseInt(b[1],10)}
+  const h=nz((i.n||"")+" "+(i.c||"")),c=h.replace(/ /g,"");return T.every(w=>{if(/^\d+$/.test(w))return(" "+h).includes(" "+w);if(w.length>=4&&/[aeio]$/.test(w))w=w.slice(0,-1);return h.includes(w)||c.includes(w)})};
 const cost=i=>num(i.sp)>0?num(i.sp):num(i.pv);
 const due=i=>(i.pa||i.rt)?0:Math.max(0,cost(i)-num(i.ac));
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
