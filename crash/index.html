@@ -237,16 +237,17 @@ function draw(){
  cx.restore();const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.28)");cx.fillStyle=vg;cx.fillRect(0,0,W,H);drawPip()}
 /* ---------- ciclo ---------- */
 let last=0,acc=0;
-function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.1,(ts-last)/1000||0);last=ts;
+let vs={x:0,y:0},lsc=-1,fa=16,fpsT=0;
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.1,(ts-last)/1000||0);last=ts;fa+=(dt*1000-fa)*.05;fpsT+=dt;if(fpsT>1){fpsT=0;$('fps').textContent=Math.round(1000/fa)+' fps';if(fa>26&&DPR>1){DPR=1;cv.width=W;cv.height=H}}
  let tt=1;if(state==="fly"&&mode===2){if(slowT<0&&P[2].x>L2.RE[0]-40)slowT=0;if(slowT>=0){slowT+=dt;tt=slowT<1.6?.35:slowT<2.4?.35+.65*(slowT-1.6)/.8:1}}
  if(crackT>0)crackT-=dt;if(freezeT>0){tt=Math.min(tt,.03);freezeT-=dt}if(freezeCD>0)freezeCD-=dt;if(impSlow>0){tt=Math.min(tt,.2);impSlow-=dt}if(impCD>0)impCD-=dt;zp+=(((impSlow>0||freezeT>0)&&state==='fly'?1:0)-zp)*.14;ts_+=(tt-ts_)*Math.min(1,dt*14);
  acc+=dt*ts_;let n=0;
  if(state==="fly"&&steer&&energy>0){ptr=w2(sp.x,sp.y);const cl=(v,m)=>Math.max(-m,Math.min(m,v));const vx_=(P[1].x-P[1].px)/h,vy_=(P[1].y-P[1].py)/h;const dz=40/SC;if(Math.abs(ptr.x-P[1].x)<dz)ptr.x=P[1].x;if(Math.abs(ptr.y-P[1].y)<dz)ptr.y=P[1].y;steerA={x:cl((ptr.x-P[1].x)*6-vx_*3.2,1600),y:cl((ptr.y-P[1].y)*6-vy_*3.2,1300)};energy=Math.max(0,energy-dt/3.5)}else steerA={x:0,y:0};
  while(acc>=STEP&&n<4){acc-=STEP;n++;if(state==="fly"){P.forEach(p=>{p.ox=p.x;p.oy=p.y});sim();flyT+=STEP;if(flyT>1.5){if(speedAvg()<28)calm+=STEP;else calm=0;if(calm>1.1||flyT>30)finish()}}else if(state==="end"){P.forEach(p=>{p.ox=p.x;p.oy=p.y});sim()}}
  const al=Math.min(1,acc/STEP);P.forEach(p=>{p.sx=p.x;p.sy=p.y;if(p.ox!==undefined&&(state==="fly"||state==="end")){p.x=p.ox+(p.sx-p.ox)*al;p.y=p.oy+(p.sy-p.oy)*al}});
- SC+=(zt()-SC)*.08;const vv=state==="fly"||state==="end"?{x:(P[1].x-P[1].px)/h,y:(P[1].y-P[1].py)/h}:{x:0,y:0};const lk=Math.min(1,Math.hypot(vv.x,vv.y)/1500);spdX+=(Math.min(260,Math.hypot(vv.x,vv.y)*.16)-spdX)*.05;const tg=state==="aim"?(mode===1?{x:L1.anchor.x+Math.min(260,W/SC*.22),y:400}:(mode===2&&!zoomIn?{x:(L2.RS[0]+L2.RE[0])/2,y:(L2.RS[1]+L2.RE[1])/2}:{x:P[1].x+120*ox(),y:P[1].y+70})):{x:P[1].x+(mode===1?120*ox():0)+Math.max(-260,Math.min(260,vv.x*.17)),y:P[1].y+Math.max(-260,Math.min(260,vv.y*.17))};
+ SC+=(zt()-SC)*.08;const vv=state==="fly"||state==="end"?{x:(P[1].x-P[1].px)/h,y:(P[1].y-P[1].py)/h}:{x:0,y:0};const ka=1-Math.exp(-dt*3);vs.x+=(vv.x-vs.x)*ka;vs.y+=(vv.y-vs.y)*ka;spdX+=(Math.min(260,Math.hypot(vs.x,vs.y)*.16)-spdX)*(1-Math.exp(-dt*3));const tg=state==="aim"?(mode===1?{x:L1.anchor.x+Math.min(260,W/SC*.22),y:400}:(mode===2&&!zoomIn?{x:(L2.RS[0]+L2.RE[0])/2,y:(L2.RS[1]+L2.RE[1])/2}:{x:P[1].x+120*ox(),y:P[1].y+70})):{x:P[1].x+(mode===1?120*ox():0)+Math.max(-260,Math.min(260,vs.x*.15)),y:P[1].y+Math.max(-260,Math.min(260,vs.y*.15))};
  if(state==="intro"){introT+=dt;const u=Math.min(1,introT/6),e=u*u*(3-2*u);camX=1100;camY=(L2.RE[1]-400)+(5300-(L2.RE[1]-400))*e;SC+=(zt()-SC)*.2;if(introT>6.3)endIntro()}
- const k=state==="aim"?.15:.2;if(state!=="intro")camX+=(tg.x-camX)*k;if(state!=="intro")camY+=(tg.y-camY)*k;if(mode===1&&camY>430)camY=430;
- if(state==="aim"&&mode>=2){pwv=(Math.sin(ts/260)+1)/2;$("pwf").style.width=(pwv*100)+"%"}if(shake>0)shake*=.9;draw();P.forEach(p=>{p.x=p.sx;p.y=p.sy});if(state==="fly"){$("sc").textContent=score;if(((flyT*4)|0)!==(((flyT-dt)*4)|0))upd()}}
+ const k=1-Math.exp(-dt*(state==="aim"?9:5));if(state!=="intro")camX+=(tg.x-camX)*k;if(state!=="intro")camY+=(tg.y-camY)*k;if(mode===1&&camY>430)camY=430;
+ if(state==="aim"&&mode>=2){pwv=(Math.sin(ts/260)+1)/2;$("pwf").style.width=(pwv*100)+"%"}if(shake>0)shake*=.9;draw();P.forEach(p=>{p.x=p.sx;p.y=p.sy});if(state==="fly"){if(score!==lsc){lsc=score;$("sc").textContent=score}if(((flyT*4)|0)!==(((flyT-dt)*4)|0))upd()}}
 reset();requestAnimationFrame(frame);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script><div id="fps" style="position:fixed;left:6px;bottom:4px;font:11px monospace;color:#888;z-index:5;pointer-events:none"></div></body></html>
