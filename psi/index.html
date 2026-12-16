@@ -472,7 +472,7 @@ async function pinMenu(act){if(act==="set"){if(await newPin())toast("Codice atti
   if(act==="change"){if(await newPin())toast("Codice cambiato")}else{localStorage.removeItem(PK);localStorage.removeItem(FK);toast("Codice disattivato")}menu()}
 let hid=0;document.addEventListener("visibilitychange",()=>{if(!pinData())return;const L=$("#lock");
   if(document.hidden){hid=Date.now();if(L.hidden){L.innerHTML='<h2>Agenda</h2>';L.hidden=false;L.dataset.cover="1"}}
-  else if(L.dataset.cover==="1"){delete L.dataset.cover;if(Date.now()-hid>45000){unlockFlow()}else{L.hidden=true;L.innerHTML=""}}});
+  else if(L.dataset.cover==="1"){delete L.dataset.cover;if(Date.now()-hid>14400000){unlockFlow()}else{L.hidden=true;L.innerHTML=""}}});
 if(pinData())unlockFlow();
 const dl=(name,txt,type)=>{const b=new Blob([txt],{type}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()};
 function loginSheet(){sheet(`<h2>Account</h2><p class="hint">Usa lo stesso account delle altre app, oppure creane uno nuovo. Serve solo per il backup online.</p>
