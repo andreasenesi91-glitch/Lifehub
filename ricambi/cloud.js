@@ -16,20 +16,22 @@ const err=e=>{const c=(e&&e.code)||"";
   return"Non ha funzionato ("+(c||(e&&e.message)||"errore")+").";};
 const wrap=p=>p.catch(e=>{throw new Error(err(e))});
 const LU="rc_lu",getLU=()=>+localStorage.getItem(LU)||0;
-let U=null,unsub=null,lastU=0,timer=null,st="non collegato";
+let U=null,unsub=null,unsub2=null,lastU=0,timer=null,st="non collegato";
 const R=()=>window.__rc,path=()=>"owners/"+U.uid+"/ric/main";
 const ping=()=>{try{R()&&R().ui&&R().ui()}catch(e){}};
 async function push(){if(!U||!R())return;const u=Date.now();lastU=u;
-  await setDoc(doc(fs,path()),{j:JSON.stringify(R().get()),u});try{localStorage.setItem(LU,String(u))}catch(e){}st="sincronizzato";ping()}
+  await setDoc(doc(fs,path()),{j:JSON.stringify(R().get()),u});pushCat(u).catch(()=>{});try{localStorage.setItem(LU,String(u))}catch(e){}st="sincronizzato";ping()}
+async function pushCat(u){if(!U||!R()||!R().cat)return;await setDoc(doc(fs,"owners/"+U.uid+"/ric/cat"),{j:JSON.stringify(R().cat()),u:u||Date.now()})}
 const fail=e=>{st="errore di sincronizzazione";console.warn(e);ping()};
 window.__cloudSave=()=>{if(!U)return;st="salvataggio…";clearTimeout(timer);timer=setTimeout(()=>push().catch(fail),1500)};
-function listen(){unsub=onSnapshot(doc(fs,path()),s=>{if(s.metadata.hasPendingWrites)return;
+function listenUse(){unsub2=onSnapshot(doc(fs,"owners/"+U.uid+"/ric/usi"),s=>{if(s.metadata.hasPendingWrites||!s.exists())return;const e=(s.data()||{}).e||{};try{R().usage&&R().usage(e)}catch(x){console.warn(x)}},e=>console.warn(e))}
+function listen(){listenUse();pushCat().catch(()=>{});unsub=onSnapshot(doc(fs,path()),s=>{if(s.metadata.hasPendingWrites)return;
   if(!s.exists()){push().catch(fail);return}
   const d=s.data();if(d.u===lastU){st="sincronizzato";ping();return}
   const l=getLU();
   if(d.u>l){try{R().apply(JSON.parse(d.j),d.u);st="sincronizzato"}catch(e){fail(e)}}
   else if(d.u<l){push().catch(fail)}else st="sincronizzato";ping()},e=>fail(e))}
-onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}U=u;if(u){st="collegamento…";ping();const go=()=>{if(R())listen();else setTimeout(go,200)};go()}else{st="non collegato";ping()}});
+onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}U=u;if(u){st="collegamento…";ping();const go=()=>{if(R())listen();else setTimeout(go,200)};go()}else{st="non collegato";ping()}});
 window.__cloud={user:()=>U,status:()=>st,
   login:(e,p)=>wrap(signInWithEmailAndPassword(auth,e,p)),signup:(e,p)=>wrap(createUserWithEmailAndPassword(auth,e,p)),
   logout:()=>signOut(auth),reset:e=>wrap(sendPasswordResetEmail(auth,e))};
