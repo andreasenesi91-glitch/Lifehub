@@ -31,7 +31,7 @@ td textarea{display:block;width:100%;background:transparent;border:0;color:var(-
 td.n input{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--act);font-weight:700}
 td.dcell{display:table-cell}.dcell{white-space:nowrap}.dcell .wd{display:inline-block;width:34px;text-align:center;font-weight:700;font-size:13px;text-transform:capitalize;color:var(--act);vertical-align:middle}td.dcell.g *{color:#0B7A2F!important}td.dcell.o *{color:#E07800!important}td.dcell.r *{color:#C4001F!important}td.dcell.g input,td.dcell.o input,td.dcell.r input,td.dcell.g select,td.dcell.o select,td.dcell.r select{font-weight:800}.dcell .wd.su{color:#C4001F}.dcell input{width:128px!important;vertical-align:middle}.dcell select{width:78px;vertical-align:middle;background:transparent;border:0;color:var(--ink);font:inherit;font-size:13.5px;padding:10px 0;cursor:pointer}.dcell select:focus{outline:2px solid var(--ac);outline-offset:-2px;background:#FFF2A8}.dcell .wd:empty{visibility:hidden}
 td.c{text-align:center}td.c input{width:20px;height:20px;vertical-align:middle;accent-color:var(--ac)}
-td.num input{text-align:right}
+td.num input{text-align:center}
 tr.rt td{opacity:.55}tr.rt td.n .nb{text-decoration:line-through}
 .x{background:none;border:0;color:var(--mut);width:34px;height:36px;font-size:15px}.x:hover{color:var(--bad)}
 .col-n{width:66px}.col-c{width:96px}.col-da{width:124px}.col-dc{width:262px}.col-p{width:80px}.col-ch{width:70px}.col-x{width:34px}
@@ -43,7 +43,7 @@ tr.rt td{opacity:.55}tr.rt td.n .nb{text-decoration:line-through}
 input::placeholder,textarea::placeholder{color:#8A8578;opacity:1}
 @media print{body>*:not(#ov){display:none!important}#ov{position:static!important;background:#fff!important;padding:0!important;display:block!important}#sh{max-width:none!important;max-height:none!important;overflow:visible!important;border:0!important;background:#fff!important;color:#000!important;padding:0!important}#sh *{color:#000!important;background:#fff!important;border-color:#999!important}.noprint{display:none!important}.po{display:block!important;margin-bottom:6px}.ln textarea,.ln input,.ct input[type=text]{border:0!important;border-bottom:1px solid #999!important;border-radius:0!important}.ln{page-break-inside:avoid}.ct{border:1px solid #999!important;border-radius:0!important}}
 tr[data-sep] td{border-top:3px solid var(--ac)}
-.pvb{display:block;width:100%;min-height:41px;background:transparent;border:0;padding:10px 8px;color:var(--ink);font:inherit;font-size:15px;text-align:right}.pvb:hover{background:#FFF2A8}.pvb.vuoto{color:var(--mut);text-align:center}
+.pvb{display:block;width:100%;min-height:41px;background:transparent;border:0;padding:10px 8px;color:var(--ink);font:inherit;font-size:15px;text-align:center}.pvb:hover{background:#FFF2A8}.pvb.vuoto{color:var(--mut);text-align:center}
 #tip{position:fixed;z-index:40;background:#1C1C1C;color:#fff;border:1px solid var(--ac);border-radius:10px;padding:9px 12px;font-size:14px;max-width:340px;min-width:170px;box-shadow:0 6px 18px #0009;pointer-events:none}#tip[hidden]{display:none}#tip b{display:block;color:#FFD400;margin-bottom:4px}#tip div{display:flex;justify-content:space-between;gap:14px;padding:1px 0}#tip div span:last-child{white-space:nowrap}
 .hb{display:flex;gap:8px}.ib.dp{background:var(--ac);border-color:var(--ac);color:#111;font-weight:700}table.dt{min-width:900px}.dt td.pr input{text-align:right}.dt td.pr.np input{color:#E07800;font-weight:800}.dt td.pr.pg input{color:#0B7A2F;font-weight:700}.dt td.dcell{white-space:nowrap}.dw{max-height:calc(100vh - 250px)}
 .add{display:block;width:100%;background:var(--card2);border:0;border-top:1px dashed var(--ln);padding:13px;font-weight:700;color:var(--act);font-size:15px}
@@ -172,16 +172,17 @@ function pickRc(cb,link){const o=document.createElement("div");o.className="rcp"
     list();o.querySelector("#rcq").oninput=list;o.querySelector("#rcqx").onclick=()=>{o.querySelector("#rcq").value="";list();o.querySelector("#rcq").focus()};o.querySelector("#rcx").onclick=cl;const l2=o.querySelector("#rcl2");if(l2)l2.onclick=()=>{showLogin=true;draw()};
     o.onclick=e=>{if(e.target===o){cl();return}const st=e.target.closest("[data-st]");if(st){const n=st.closest(".rci").querySelector(".qn");n.value=Math.max(1,(parseInt(n.value)||1)+(+st.dataset.st));return}const b=e.target.closest("[data-i]");if(!b)return;const it=D.find(x=>x.id===b.dataset.i);if(!it)return;const q=Math.max(1,parseInt(b.closest(".rci").querySelector(".qn").value)||1),have=parseInt(it.qty)||0;if(link&&q>have&&!confirm("In magazzino ce ne sono "+have+". Aggiungere lo stesso?"))return;const u=b.dataset.k?num(it[b.dataset.k]):0,tot=Math.round(u*q*100)/100;cb((q>1?q+"× ":"")+it.name,tot?fmtN(tot):"",link?{id:it.id,q:q}:null);cl()}};
   const ref=()=>{if(!o.querySelector("#rcq")&&!o.querySelector("#lg-e"))draw()};window.addEventListener("rp-cloud",ref);draw()}
+function splitJobs(lv,price){const P=String(lv).split(/(?<!\d),|,(?!\d)/).map(x=>x.trim()).filter(Boolean);if(P.length<2)return[{d:lv,p:price}];return P.map(d=>({d:d.charAt(0).toUpperCase()+d.slice(1),p:""}))}
 function addRcLine(L,d,p,rc,done){const put=k=>{if(k<0){if(L.length===1&&!L[0].d.trim()&&!num(L[0].p))L.length=0;L.push({d,p,rc});done();return}
     const x=L[k];x.d=x.d.trim()+" – "+d;const e=num(x.p),n=num(p);let t=n;if(e>0&&n>0)t=confirm("La riga ha già "+eur(e)+".\nOK = sommare il ricambio ("+eur(n)+") → "+eur(e+n)+"\nAnnulla = sostituire con "+eur(n))?e+n:n;else if(e>0&&!n)t=e;x.p=t?fmtN(t):"";if(rc)x.rc=rc;done()};
   const cand=[];L.forEach((x,k)=>{if(!x.rc&&x.d.trim())cand.push(k)});
   if(!cand.length)put(-1);else if(cand.length===1)put(cand[0]);else{const o=document.createElement("div");o.className="rcp";o.innerHTML='<div><h3 style="margin:0 0 8px">A quale lavoro lo unisco?</h3>'+cand.map(k=>`<button class="gh" data-k="${k}" style="display:block;width:100%;margin-bottom:7px;text-align:left">${esc(L[k].d.trim().slice(0,60))}${num(L[k].p)?" · "+eur(num(L[k].p)):""}</button>`).join("")+'<button class="gh" data-k="-1" style="display:block;width:100%">Nessuno: riga nuova</button></div>';document.body.appendChild(o);o.onclick=e=>{const b=e.target.closest("[data-k]");if(b){o.remove();put(+b.dataset.k)}else if(e.target===o)o.remove()}}}
 function conto(id){const i=S.items.find(x=>x.id===id);if(!i)return;
-  let L=(i.ln&&i.ln.length)?i.ln.map(x=>({d:x.d||"",p:x.p||"",rc:x.rc})):(i.pl&&i.pl.length)?i.pl.map(x=>({d:x.d||"",p:x.p||""})):((i.lv||i.sp)?[{d:i.lv||"",p:i.sp||""}]:[{d:"",p:""}]);
+  let L=(i.ln&&i.ln.length)?i.ln.map(x=>({d:x.d||"",p:x.p||"",rc:x.rc})):(i.pl&&i.pl.length)?i.pl.map(x=>({d:x.d||"",p:x.p||""})):((i.lv||i.sp)?splitJobs(i.lv||"",i.sp||""):[{d:"",p:""}]);
   const lineH=(x,k)=>`<div class="ln"><textarea data-d="${k}" rows="1" placeholder="Lavoro o ricambio">${esc(x.d)}</textarea><input type="text" inputmode="decimal" data-p="${k}" value="${esc(x.p)}" placeholder="€" autocomplete="off"><button class="x noprint" data-rm="${k}" aria-label="Togli riga">✕</button></div>`;
   const draw=()=>{$("#cl").innerHTML=L.map(lineH).join("");document.querySelectorAll("#cl textarea").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"});tot()};
   const total=()=>L.reduce((a,x)=>a+num(x.p),0);
-  let T=null;{const sm0=total();if(i.sp&&(i.ln&&i.ln.length)&&Math.abs(num(i.sp)-sm0)>.004)T=i.sp}
+  let T=null;{const sm0=total();if(i.sp&&(i.ln&&i.ln.length)&&Math.abs(num(i.sp)-sm0)>.004)T=i.sp;if(i.sp&&!(i.ln&&i.ln.length)&&!(i.pl&&i.pl.length)&&L.length>1&&!L.some(x=>num(x.p)))T=i.sp}
   const tot=()=>{const t=totUI("#c",L,()=>T),a=num($("#c-ac").value),pa=$("#c-pa").value.trim();$("#c-r").textContent=(pa&&!isAmt(pa))?"già pagato":eur(Math.max(0,t-a-(pa?num(pa):0)))};
   sheet(`<div class="po"><b>Bike &amp; Scooter Lab</b><br>Via Fabio Filzi 113/r, Viareggio · Tel. 331 728 7588</div>
   <h2>Conto · bici N° ${esc(i.n||"")}${i.c?" · "+esc(i.c):""}</h2>
@@ -203,9 +204,9 @@ function conto(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   $("#c-s").onclick=()=>{const K=L.filter(x=>x.d.trim()||num(x.p));const oldLn=i.ln;i.ln=K.map(x=>{const o={d:x.d.trim(),p:x.p.trim()};if(x.rc)o.rc=x.rc;return o});const stk=queueUse(oldLn,i.ln);i.n=$("#c-n").value.trim();i.ac=$("#c-ac").value.trim();i.pa=$("#c-pa").value.trim();if(K.length||T!==null){const t=T!==null?num(T):total();i.sp=t?fmtN(t):"";if(!(i.lv||"").trim())i.lv=K.map(x=>x.d.trim()).filter(Boolean).join(", ")}save();closeSheet();render();toast(stk?"Conto salvato · ricambi inviati al magazzino (appena il PC ha Internet)":"Conto salvato")};
   $("#c-p").onclick=()=>window.print();$("#c-x").onclick=closeSheet}
 function prev(id){const i=S.items.find(x=>x.id===id);if(!i)return;
-  let L=(i.pl&&i.pl.length)?i.pl.map(x=>({d:x.d||"",p:x.p||""})):((i.lv||i.pv)?[{d:i.lv||"",p:i.pv||""}]:[{d:"",p:""}]);
+  let L=(i.pl&&i.pl.length)?i.pl.map(x=>({d:x.d||"",p:x.p||""})):((i.lv||i.pv)?splitJobs(i.lv||"",i.pv||""):[{d:"",p:""}]);
   const lineH=(x,k)=>`<div class="ln"><textarea data-d="${k}" rows="1" placeholder="Lavoro o ricambio">${esc(x.d)}</textarea><input type="text" inputmode="decimal" data-p="${k}" value="${esc(x.p)}" placeholder="€" autocomplete="off"><button class="x noprint" data-rm="${k}" aria-label="Togli riga">✕</button></div>`;
-  const total=()=>L.reduce((a,x)=>a+num(x.p),0);let T=null;if(i.pv&&i.pl&&i.pl.length&&Math.abs(num(i.pv)-total())>.004)T=i.pv;
+  const total=()=>L.reduce((a,x)=>a+num(x.p),0);let T=null;if(i.pv&&i.pl&&i.pl.length&&Math.abs(num(i.pv)-total())>.004)T=i.pv;if(i.pv&&!(i.pl&&i.pl.length)&&L.length>1&&!L.some(x=>num(x.p)))T=i.pv;
   const tot=()=>totUI("#p",L,()=>T);
   const draw=()=>{$("#cl").innerHTML=L.map(lineH).join("");document.querySelectorAll("#cl textarea").forEach(t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"});tot()};
   sheet(`<div class="po"><b>Bike &amp; Scooter Lab</b><br>Via Fabio Filzi 113/r, Viareggio · Tel. 331 728 7588</div>
