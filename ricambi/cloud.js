@@ -31,7 +31,7 @@ const fail=e=>{st="errore di sincronizzazione";console.warn(e);ping()};
 window.__cloudSave=()=>{if(!U)return;st="salvataggio…";clearTimeout(timer);timer=setTimeout(()=>push().catch(fail),1500)};
 function listenUse(){if(unsub2)return;unsub2=onSnapshot(doc(fs,"owners/"+U.uid+"/ric/usi"),s=>{if(s.metadata.hasPendingWrites||!s.exists()||!ready)return;const e=(s.data()||{}).e||{};try{R().usage&&R().usage(e)}catch(x){console.warn(x)}},e=>console.warn(e))}
 function goReady(){if(ready)return;ready=true;listenUse();pushCat().catch(()=>{})}
-function listen(){unsub=onSnapshot(doc(fs,path()),s=>{if(s.metadata.hasPendingWrites)return;
+function listen(){unsub=onSnapshot(doc(fs,path()),{includeMetadataChanges:true},s=>{if(s.metadata.hasPendingWrites)return;
   if(!ready&&s.metadata.fromCache)return;
   if(!s.exists()){cloudN=0;goReady();push().catch(fail);return}
   const d=s.data();try{cloudN=nItems(JSON.parse(d.j))}catch(e){}
