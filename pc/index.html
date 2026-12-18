@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17181A">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<title>Bike &amp; Scooter Lab PC</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#17181A;color:#eee;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column}
+nav{display:flex;gap:6px;padding:8px 10px 0;background:#101113;border-bottom:3px solid #E8A33D;align-items:flex-end}
+nav b{padding:0 12px 10px 4px;font-size:15px;color:#E8A33D;white-space:nowrap}
+nav button{background:#222428;color:#bbb;border:0;border-radius:10px 10px 0 0;padding:11px 20px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+nav button:hover{color:#fff}
+nav button.on{background:#E8A33D;color:#111}
+main{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#17181A;display:none}
+iframe.on{display:block}
+</style></head><body>
+<nav id="nv"><b>🚲 Bike &amp; Scooter Lab</b>
+<button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ricambi">📦 Magazzino</button></nav>
+<main id="mn"></main>
+<script>
+const APPS={noleggio:"../bike/",riparazioni:"../riparazioni/",ricambi:"../ricambi/"};
+const nv=document.getElementById("nv"),mn=document.getElementById("mn"),fr={};
+function show(k){
+  if(!APPS[k])k="riparazioni";
+  if(!fr[k]){const f=document.createElement("iframe");f.src=APPS[k];f.title=k;f.allow="clipboard-read; clipboard-write";mn.appendChild(f);fr[k]=f}
+  for(const x in fr)fr[x].classList.toggle("on",x===k);
+  nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+  try{localStorage.setItem("pc_tab",k)}catch(e){}
+  try{history.replaceState(null,"","#"+k)}catch(e){}
+}
+nv.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};
+let k0="";try{k0=location.hash.slice(1)||localStorage.getItem("pc_tab")||""}catch(e){}
+show(k0);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
