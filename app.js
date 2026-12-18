@@ -124,7 +124,7 @@ function renderDl(){
     box.append(r)});
   if(fin.length){box.append(h("div","sub","Completate"));fin.forEach(x=>{
     const r=h("div","row go done"),m=h("div","m");r.onclick=open(x);m.append(h("div","t",x.title));
-    r.append(h("span","em",emo(x)),m,btn("↺","ghost",ev=>{ev.stopPropagation();save("dl",{...x,done:false})}));box.append(r)})}
+    r.append(h("span","em",emo(x)),m,btn("↺","ghost",ev=>{ev.stopPropagation();save("dl",{...x,done:false})}),btn("✕","ghost",ev=>{ev.stopPropagation();del("dl",x.id)}));box.append(r)})}
 }
 const SC=[
  {n:"Surgelati",e:"🧊",re:/\b(?:surgelat|gelat|ghiacci|bastoncin)/},
