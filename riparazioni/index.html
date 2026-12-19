@@ -221,14 +221,14 @@ function conto(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   <button class="cta noprint" id="c-s">Salva il conto</button><button class="gh noprint" id="c-p">Stampa il conto</button><button class="gh noprint" id="c-x">Chiudi</button>`);
   draw();
   $("#cl").oninput=e=>{const t=e.target;if(t.dataset.d!=null){L[+t.dataset.d].d=t.value;t.style.height="auto";t.style.height=t.scrollHeight+"px"}else if(t.dataset.p!=null){L[+t.dataset.p].p=t.value;tot()}};
-  $("#cl").onclick=e=>{const pk=e.target.closest("[data-pk]");if(pk){const k=+pk.dataset.pk;pickRc((d,p,rc)=>{(L[k].rs=L[k].rs||[]).push({id:rc&&rc.id,q:rc?rc.q:1,n:d,pz:p});draw()},true);return}
+  $("#cl").onclick=e=>{const pk=e.target.closest("[data-pk]");if(pk){const k=+pk.dataset.pk;pickRc((d,p,rc)=>{(L[k].rs=L[k].rs||[]).push({id:rc&&rc.id,q:rc?rc.q:1,n:d,pz:p});if(!L[k].d.trim())L[k].d=String(d).replace(/^\d+×\s*/,"");draw()},true);return}
     const rr=e.target.closest("[data-rr]");if(rr){const[k,j]=rr.dataset.rr.split("-").map(Number);L[k].rs.splice(j,1);draw();return}
     const d=e.target.closest("[data-rm]");if(d){const x=L[+d.dataset.rm];if(x&&x.rs&&x.rs.length&&!confirm("Questo lavoro ha dei ricambi collegati: tolgo anche quelli?"))return;L.splice(+d.dataset.rm,1);if(!L.length)L.push({d:"",p:""});draw()}};
   $("#cl").onkeydown=e=>{if(e.key!=="Enter"||e.shiftKey)return;const t=e.target;if(t.dataset.d!=null){e.preventDefault();const p=document.querySelector(`#cl [data-p="${t.dataset.d}"]`);if(p){p.focus();p.select()}}else if(t.dataset.p!=null){e.preventDefault();const k=+t.dataset.p;if(!L[k].d.trim()&&!num(L[k].p))return;L.push({d:"",p:""});draw();const x=document.querySelectorAll("#cl textarea");x[x.length-1].focus()}};
   $("#c-ac").oninput=tot;$("#c-pa").oninput=tot;
   $("#c-t").oninput=e=>{const v=e.target.value.trim();T=v===""||Math.abs(num(v)-total())<.004?null:v;tot()};$("#c-t").onblur=()=>{if(T===null){$("#c-t").value=total()?fmtN(total()):""}};$("#c-rs").onclick=()=>{T=null;$("#c-t").value="";tot()};
   $("#c-add").onclick=()=>{L.push({d:"",p:""});draw();const t=document.querySelectorAll("#cl textarea");t[t.length-1].focus()};
-  $("#c-s").onclick=()=>{const K=L.filter(x=>x.d.trim()||num(x.p)||(x.rs&&x.rs.length));const oldLn=i.ln;i.ln=K.map(x=>{const o={d:x.d.trim(),p:x.p.trim()};if(x.rc)o.rc=x.rc;if(x.rs&&x.rs.length)o.rs=x.rs;return o});const stk=queueUse(oldLn,i.ln);i.n=$("#c-n").value.trim();i.ac=$("#c-ac").value.trim();i.pa=$("#c-pa").value.trim();if(K.length||T!==null){const t=T!==null?num(T):total();i.sp=t?fmtN(t):"";{const J=K.map(x=>x.d.trim()).filter(Boolean);if(J.length)i.lv=J.join(", ")}}save();closeSheet();render();toast(stk?"Conto salvato · ricambi inviati al magazzino (appena il PC ha Internet)":"Conto salvato")};
+  $("#c-s").onclick=()=>{L.forEach(x=>{if(!x.d.trim()&&x.rs&&x.rs.length)x.d=x.rs.map(r=>String(r.n||"").replace(/^\d+×\s*/,"")).join(" + ")});const K=L.filter(x=>x.d.trim()||num(x.p)||(x.rs&&x.rs.length));const oldLn=i.ln;i.ln=K.map(x=>{const o={d:x.d.trim(),p:x.p.trim()};if(x.rc)o.rc=x.rc;if(x.rs&&x.rs.length)o.rs=x.rs;return o});const stk=queueUse(oldLn,i.ln);i.n=$("#c-n").value.trim();i.ac=$("#c-ac").value.trim();i.pa=$("#c-pa").value.trim();if(K.length||T!==null){const t=T!==null?num(T):total();i.sp=t?fmtN(t):"";{const J=K.map(x=>x.d.trim()||(x.rs||[]).map(r=>String(r.n||"").replace(/^\d+×\s*/,"")).join(" + ")).filter(Boolean);if(J.length)i.lv=J.join(", ")}}save();closeSheet();render();toast(stk?"Conto salvato · ricambi inviati al magazzino (appena il PC ha Internet)":"Conto salvato")};
   $("#c-p").onclick=()=>window.print();$("#c-x").onclick=closeSheet}
 function prev(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   let L=(i.pl&&i.pl.length)?i.pl.map(x=>({d:x.d||"",p:x.p||"",rs:(x.rs||[]).map(r=>Object.assign({},r))})):((i.lv||i.pv)?splitJobs(i.lv||"",i.pv||""):[{d:"",p:""}]);
@@ -246,7 +246,7 @@ function prev(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   <button class="cta noprint" id="p-s">Salva il preventivo</button><button class="gh noprint" id="p-p">Stampa il preventivo</button><button class="gh noprint" id="p-x">Chiudi</button>`);
   draw();
   $("#cl").oninput=e=>{const t=e.target;if(t.dataset.d!=null){L[+t.dataset.d].d=t.value;t.style.height="auto";t.style.height=t.scrollHeight+"px"}else if(t.dataset.p!=null){L[+t.dataset.p].p=t.value;tot()}};
-  $("#cl").onclick=e=>{const pk=e.target.closest("[data-pk]");if(pk){const k=+pk.dataset.pk;pickRc((d,p,rc)=>{(L[k].rs=L[k].rs||[]).push({id:rc&&rc.id,q:rc?rc.q:1,n:d,pz:p});draw()},true);return}
+  $("#cl").onclick=e=>{const pk=e.target.closest("[data-pk]");if(pk){const k=+pk.dataset.pk;pickRc((d,p,rc)=>{(L[k].rs=L[k].rs||[]).push({id:rc&&rc.id,q:rc?rc.q:1,n:d,pz:p});if(!L[k].d.trim())L[k].d=String(d).replace(/^\d+×\s*/,"");draw()},true);return}
     const rr=e.target.closest("[data-rr]");if(rr){const[k,j]=rr.dataset.rr.split("-").map(Number);L[k].rs.splice(j,1);draw();return}
     const d=e.target.closest("[data-rm]");if(d){L.splice(+d.dataset.rm,1);if(!L.length)L.push({d:"",p:""});draw()}};
   $("#p-ac").oninput=tot;$("#p-pa").oninput=tot;
