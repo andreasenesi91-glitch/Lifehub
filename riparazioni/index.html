@@ -158,6 +158,10 @@ window.addEventListener("resize",()=>fit())
 function nextN(){const m=cm||curM(),mm=m.slice(5,7);const mx=S.items.filter(i=>mOf(i)===m).reduce((a,i)=>Math.max(a,parseInt(i.n)||0),0);return pad(mx+1)+" "+mm}
 function addRow(){if(q.trim()){q="";$("#q").value="";$("#qx").hidden=true}if(!cm)cm=curM();const d=cm===curM()?todayS():cm+"-01";const i={id:uid(),n:nextN(),c:"",da:d,dc:"",pv:"",lv:"",sp:"",ac:"",pa:"",rt:false,ts:Date.now()};S.items.push(i);save();render();const r=document.querySelector(`tr[data-id="${i.id}"] [data-k=c]`);if(r){r.focus();r.scrollIntoView({block:"nearest"})}}
 document.addEventListener("input",e=>{const el=e.target,tr=el.closest("tr[data-id]");if(!tr||!el.dataset.k)return;if(el.tagName==="TEXTAREA")fit(el);const i=S.items.find(x=>x.id===tr.dataset.id);if(!i)return;let k=el.dataset.k;if(k==="dcd"||k==="dct"){const c=tr.children[3],d=c.querySelector("[data-k=dcd]").value,t=c.querySelector("[data-k=dct]");if(d&&!t.value)t.value="12:00";i.dc=d?d+"T"+t.value:"";k="dc"}else i[k]=el.type==="checkbox"?el.checked:el.value;if(k==="rt")tr.classList.toggle("rt",i.rt);if(k==="dc"||k==="rt"||k==="sp"){paint();if(k==="dc"){const w=tr.children[3].querySelector(".wd");w.textContent=wd(i.dc);w.className="wd "+wdc(i.dc)}}save();sums()});
+/* Rotella del mouse: muove sempre la lista visibile, ovunque sia il cursore (non quando c'è una finestra aperta) */
+document.addEventListener("wheel",e=>{if(e.ctrlKey||!$("#ov").hidden||document.querySelector(".rcp"))return;const w=[...document.querySelectorAll(".tw")].find(x=>x.offsetParent);if(!w||w.contains(e.target))return;
+  const t=e.target.closest&&e.target.closest("textarea,select");if(t&&t.scrollHeight>t.clientHeight)return;
+  e.preventDefault();w.scrollTop+=e.deltaMode===1?e.deltaY*40:e.deltaMode===2?e.deltaY*w.clientHeight:e.deltaY},{passive:false});
 /* La colonna Lavoro e il conto restano allineati: la virgola separa i lavori */
 const jobsOf=lv=>String(lv||"").split(/(?<!\d),|,(?!\d)/).map(x=>x.trim()).filter(Boolean).map(d=>d.charAt(0).toUpperCase()+d.slice(1));
 const nzJ=t=>String(t||"").toLowerCase().replace(/\s+/g," ").trim();
