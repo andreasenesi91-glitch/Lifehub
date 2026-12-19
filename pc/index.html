@@ -34,5 +34,8 @@ function show(k){
 nv.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};
 let k0="";try{k0=location.hash.slice(1)||localStorage.getItem("pc_tab")||""}catch(e){}
 show(k0);
+/* Rotella sulla barra in alto: muove la lista dell'app aperta */
+nv.addEventListener("wheel",e=>{const f=Object.values(fr).find(x=>x.classList.contains("on"));if(!f)return;e.preventDefault();const dy=e.deltaMode===1?e.deltaY*40:e.deltaY;
+  try{const d=f.contentDocument,w=d&&[...d.querySelectorAll(".tw")].find(x=>x.offsetParent);if(d&&d.querySelector("#ov:not([hidden]),.rcp"))return;if(w)w.scrollTop+=dy;else f.contentWindow.scrollBy(0,dy)}catch(x){}},{passive:false});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
