@@ -49,6 +49,19 @@ nav button{flex:1;background:none;border:0;color:var(--mut);padding:8px 0 10px;f
 .tot{background:var(--card2);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin:10px 0}.tot b{font:700 22px var(--fs)}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;border:1px solid var(--ac);border-radius:10px;padding:10px 16px;z-index:50}#toast[hidden]{display:none}
 .tag.arr{background:#E3EEFB;color:#2d5a9c}
+/* ===== Vista PC (schermo largo) ===== */
+body.pc main{padding:0 92px 0 24px}body.pc header{padding:14px 24px 8px}
+body.pc .pch,body.pc .it.pcr{display:grid;grid-template-columns:minmax(230px,2.4fr) 120px 105px 125px minmax(170px,1.8fr) 80px 150px 96px;gap:12px;align-items:center}
+body.pc .pch{position:sticky;top:62px;z-index:4;background:var(--bg);padding:6px 12px 6px 16px;font:700 11px var(--fs);letter-spacing:1px;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--ln);margin-bottom:6px}
+body.pc .it.pcr{padding:8px 12px;margin-bottom:4px;border-radius:10px}
+body.pc .it.pcr:hover{background:var(--card2)}body.pc .it.pcr.zero:hover{background:#352a3b}
+.pcr .nm b{font-size:15px;line-height:1.25;word-break:break-word}.pcr .nm small{display:block;color:var(--mut);font-size:12px}.pcr .nm .tag{margin:2px 0 0 8px}
+.pcr .c{font-size:14px;white-space:nowrap}.pcr .c.m{color:var(--mut)}.pcr .cd{font-size:12px}
+.pcr .op{display:flex;flex-wrap:wrap;gap:4px}.pcr .op span{background:var(--card2);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--mut);white-space:nowrap}.pcr .op b{color:var(--ink)}
+.pcr .stp button{width:32px;height:32px;font-size:18px}.pcr .stp span{min-width:30px;font-size:18px}
+.pcr .ed{margin:0;width:100%}
+body.pc h3.hr{margin:16px 0 6px 4px}
+body.pc .sum,body.pc .sw,body.pc .chips{max-width:none}
 </style></head><body>
 <header><div><b id="ttl">Magazzino</b><small id="sub"></small></div><button id="gear" aria-label="Altro">⋮</button></header>
 <main id="main"></main>
@@ -63,6 +76,8 @@ let S={items:[]},tab="mag",flt="cat",q="",qb="",bsort="std",bo=0;const PRI={a:["
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&j.items)S=j}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem("rc_lu",String(Date.now()))}catch(e){toast("Memoria piena: esporta un backup")}if(window.__cloudSave)window.__cloudSave()};
 let menuOpen=false;
+const isPC=()=>window.innerWidth>=900&&!!(window.matchMedia&&matchMedia("(pointer:fine)").matches);let wasPC=isPC();document.body.classList.toggle("pc",wasPC);
+window.addEventListener("resize",()=>{const p=isPC();if(p!==wasPC){wasPC=p;document.body.classList.toggle("pc",p);render()}});
 const uid=()=>Math.random().toString(36).slice(2,9);
 const eur=n=>(Math.round(n*100)/100).toLocaleString("it-IT",{minimumFractionDigits:Number.isInteger(Math.round(n*100)/100)?0:2,maximumFractionDigits:2})+" €";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,7 +105,8 @@ function render(){
 function rMag(L,val,part){
   let list=S.items.slice();
   if(q)list=list.filter(i=>mt(i,q));
-  const row=i=>`<div class="it ${(+i.qty||0)<=0?"zero":low(i)?"low":""}" data-pr="${i.id}"><div class="tx"><b>${esc(i.name)}${low(i)||(+i.qty||0)<=0?`<br><span class="tag ${(+i.qty||0)<=0?"z":""}">${(+i.qty||0)<=0?"Esaurito":"Sta finendo"}</span>`:""}${i.ord?`<br><span class="tag arr">📦 In arrivo: ${toBuy(i)}</span>`:""}</b>${shown.has(i.id)?`<div class="pz"><span>In mano <b>${eur(+i.price||0)}</b></span>${+i.pm?`<span>Con manodopera <b>${eur(+i.pm)}</b></span>`:""}${+i.pr?`<span>Solo ruota <b>${eur(+i.pr)}</b></span>`:""}${+i.pc?`<span>Camera + copertone <b>${eur(+i.pc)}</b></span>`:""}${+i.pe?`<span>E-bike <b>${eur(+i.pe)}</b></span>`:""}${+i.pce?`<span>Camera + copertone e-bike <b>${eur(+i.pce)}</b></span>`:""}</div>`:""}<small>${trk(i)?"Minimo "+(+i.min||0):"Senza minimo"}${i.note?" · "+esc(i.note):""}</small>${shown.has(i.id)?`<button class="ed" data-open="${i.id}">Modifica</button>`:""}</div><div class="stp"><button data-d="-1" data-id="${i.id}">−</button><span data-qn="${i.id}">${+i.qty||0}</span><button data-d="1" data-id="${i.id}">+</button></div></div>`;
+  let row=i=>`<div class="it ${(+i.qty||0)<=0?"zero":low(i)?"low":""}" data-pr="${i.id}"><div class="tx"><b>${esc(i.name)}${low(i)||(+i.qty||0)<=0?`<br><span class="tag ${(+i.qty||0)<=0?"z":""}">${(+i.qty||0)<=0?"Esaurito":"Sta finendo"}</span>`:""}${i.ord?`<br><span class="tag arr">📦 In arrivo: ${toBuy(i)}</span>`:""}</b>${shown.has(i.id)?`<div class="pz"><span>In mano <b>${eur(+i.price||0)}</b></span>${+i.pm?`<span>Con manodopera <b>${eur(+i.pm)}</b></span>`:""}${+i.pr?`<span>Solo ruota <b>${eur(+i.pr)}</b></span>`:""}${+i.pc?`<span>Camera + copertone <b>${eur(+i.pc)}</b></span>`:""}${+i.pe?`<span>E-bike <b>${eur(+i.pe)}</b></span>`:""}${+i.pce?`<span>Camera + copertone e-bike <b>${eur(+i.pce)}</b></span>`:""}</div>`:""}<small>${trk(i)?"Minimo "+(+i.min||0):"Senza minimo"}${i.note?" · "+esc(i.note):""}</small>${shown.has(i.id)?`<button class="ed" data-open="${i.id}">Modifica</button>`:""}</div><div class="stp"><button data-d="-1" data-id="${i.id}">−</button><span data-qn="${i.id}">${+i.qty||0}</span><button data-d="1" data-id="${i.id}">+</button></div></div>`;
+  if(isPC()){const sp=(l,v)=>+v?`<span>${l} <b>${eur(+v)}</b></span>`:"";const R=row;row=i=>{const z=(+i.qty||0)<=0,lw=low(i);return `<div class="it pcr ${z?"zero":lw?"low":""}"><div class="nm"><b>${esc(i.name)}</b>${z||lw?`<span class="tag ${z?"z":""}">${z?"Esaurito":"Sta finendo"}</span>`:""}${i.ord?`<span class="tag arr">📦 In arrivo: ${toBuy(i)}</span>`:""}${i.note?`<small>${esc(i.note)}</small>`:""}</div><div class="cd">${esc(i.code||"")}</div><div class="c">${eur(+i.price||0)}</div><div class="c ${+i.pm?"":"m"}">${+i.pm?eur(+i.pm):"—"}</div><div class="op">${sp("Solo ruota",i.pr)}${sp("Cam.+cop.",i.pc)}${sp("E-bike",i.pe)}${sp("Cam.+cop. e-bike",i.pce)}</div><div class="c ${trk(i)?"":"m"}">${trk(i)?(+i.min||0):"—"}</div><div class="stp"><button data-d="-1" data-id="${i.id}">−</button><span data-qn="${i.id}">${+i.qty||0}</span><button data-d="1" data-id="${i.id}">+</button></div><button class="ed" data-open="${i.id}">Modifica</button></div>`}}
   let body="";
   if(flt==="urg"){list.sort(byUrg);body=list.map(row).join("")}
   else{const g={};list.forEach(i=>{const c=(i.cat||"").trim()||"Senza categoria";(g[c]=g[c]||[]).push(i)});
@@ -99,7 +115,7 @@ function rMag(L,val,part){
   const H=`<section class="sum"><div class="k"><b>${S.items.length}</b><small>Articoli</small></div><div class="k"><b>${eur(val)}</b><small>Valore</small></div><div class="k ${L.length?"warn":""}"><b>${L.length}</b><small>Da riordinare</small></div></section>
   <div class="sw"><input class="srch" id="q" type="text" placeholder="Cerca per nome o codice…" value="${esc(q)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="qx" class="qx" aria-label="Cancella ricerca" ${q?"":"hidden"}>✕</button></div>
   <div class="chips"><button data-f="cat" class="${flt==="cat"?"on":""}">Per categoria</button><button data-f="urg" class="${flt==="urg"?"on":""}">Stanno per finire</button></div>
-  <div id="ml">${body||`<p class="em">${S.items.length?"Nessun articolo trovato.":"Il magazzino è vuoto. Tocca ＋ per aggiungere il primo articolo."}</p>`}</div>`;
+  ${isPC()&&body?`<div class="pch"><span>Articolo</span><span>Codice</span><span>In mano</span><span>Con manodopera</span><span>Altri prezzi</span><span>Minimo</span><span>Quantità</span><span></span></div>`:""}<div id="ml">${body||`<p class="em">${S.items.length?"Nessun articolo trovato.":"Il magazzino è vuoto. Tocca ＋ per aggiungere il primo articolo."}</p>`}</div>`;
   if(part&&$("#ml")){const t=document.createElement("div");t.innerHTML=H;$("#ml").innerHTML=t.querySelector("#ml").innerHTML}else $("#main").innerHTML=H;
   const qi=$("#q"),xb=$("#qx");qi.oninput=e=>{q=e.target.value;xb.hidden=!q;rMag(L,val,1)};xb.onclick=()=>{q="";qi.value="";xb.hidden=true;rMag(L,val,1);qi.focus()}}
 function rBuy(L0,part){let L=L0.slice().sort((a,b)=>(a.ord?1:0)-(b.ord?1:0));if(bo)L=L.filter(i=>i.ord);if(qb.trim())L=L.filter(i=>mt(i,qb));if(bsort==="pri")L=L.slice().sort((a,b)=>(a.ord?1:0)-(b.ord?1:0)||pri(a)-pri(b)||(a.qty-a.min)-(b.qty-b.min)||a.name.localeCompare(b.name));
