@@ -96,3 +96,22 @@ html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:10
 .cd.mid s{background:var(--ac)}.cd.full{border-color:var(--bad)}.cd.full s{background:var(--bad)}.cd.full span{color:var(--bad);font-weight:700}.cd.mid span{color:var(--ac)}
 .cd.today{outline:2px solid var(--ac);outline-offset:-2px}.cd u{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--ac)}
 .calk{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin:12px 0 6px;font-size:12px;color:var(--mut)}.calk i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--ok)}.calk i.mid{background:var(--ac)}.calk i.full{background:var(--bad)}.calk i.rq{border-radius:50%;background:var(--ac)}
+/* ===== Vista PC (schermo largo con mouse): il telefono non cambia ===== */
+body.pc{padding:0 0 0 200px}
+body.pc header{padding:16px 28px 8px}
+body.pc main{padding:4px 28px 28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+body.pc main>*{grid-column:1/-1}
+body.pc main>section.card,body.pc main>.card{grid-column:auto}
+body.pc .lst2{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}
+body.pc nav{top:0;bottom:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;gap:4px;padding:18px 10px;border-top:0;border-right:2px solid var(--ac)}
+body.pc nav button{flex:none;display:flex;flex-direction:row;letter-spacing:1px;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:8px;font-size:13px;position:relative}
+body.pc nav button i{display:inline;font-size:20px;margin:0}
+body.pc nav button.on{background:var(--card)}
+body.pc nav .bd{position:static;margin-left:auto}
+body.pc #fab{bottom:24px;right:28px}
+body.pc #ov{align-items:center;justify-content:center}
+body.pc #sh{max-width:680px;max-height:88vh;border-radius:14px;padding:6px 24px 24px}
+body.pc #sh .grab{display:none}
+body.pc #mn{left:210px;right:auto;bottom:16px}
+body.pc [data-a],body.pc button{cursor:pointer}
+body.pc .rc:hover,body.pc .ic:hover{filter:brightness(1.12)}

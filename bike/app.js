@@ -1,5 +1,6 @@
 /* Gestionale Noleggio Bici - v1 (dati sul telefono, backup JSON) */
 (()=>{
+{const pc=()=>window.innerWidth>=900&&!!(window.matchMedia&&matchMedia("(pointer:fine)").matches);const t=()=>document.body.classList.toggle("pc",pc());t();window.addEventListener("resize",t)}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
