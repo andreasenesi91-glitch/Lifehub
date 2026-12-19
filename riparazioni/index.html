@@ -293,7 +293,7 @@ $("#ml").onclick=()=>{if(!q.trim()){cm=curM();render()}};
 $("#fab").onclick=()=>view==="dep"?addDep():addRow();$("#add").onclick=addRow;$("#mn").onclick=menu;
 $("#ov").onclick=e=>{if(e.target.id==="ov")tryClose()};
 if(location.search.includes("demo")&&!S.items.length){const m=curM(),mm=m.slice(5,7),T=nowL().slice(0,10);S.items=[["Bianchi","01","Cambio camera e freni","60","","20",false,false,"12:00"],["","02","Forata","","8","",false,false,"18:00"],["Verdi","03","Gomma anteriore","45","","",true,false,"12:00"],["","04","Tacchetti ant","","7","",false,true,"12:00"],["Neri","05","Cavo cambio e deragliatore","80","75","30",false,false,"18:00"]].map((a,k)=>({id:uid(),n:a[1]+" "+mm,c:a[0],da:m+"-"+pad(2+k),dc:m+"-"+pad(3+k)+"T"+a[8],pv:a[3],lv:a[2],sp:a[4],ac:a[5],pa:a[6],rt:a[7]}))}
-render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();{const toEnd=()=>{const w=document.querySelector(".tw");if(w)w.scrollTop=w.scrollHeight};toEnd();requestAnimationFrame(toEnd);setTimeout(toEnd,300)}if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 /* ===== Deposito bici ===== */
 const dNorm=v=>nz(v||"");
