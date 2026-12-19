@@ -226,14 +226,16 @@ function conto(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   draw();
   $("#cl").oninput=e=>{const t=e.target;if(t.dataset.d!=null){L[+t.dataset.d].d=t.value;t.style.height="auto";t.style.height=t.scrollHeight+"px"}else if(t.dataset.p!=null){L[+t.dataset.p].p=t.value;tot()}};
   $("#cl").onclick=e=>{const pk=e.target.closest("[data-pk]");if(pk){const k=+pk.dataset.pk;pickRc((d,p,rc)=>{(L[k].rs=L[k].rs||[]).push({id:rc&&rc.id,q:rc?rc.q:1,n:d,pz:p});if(!L[k].d.trim())L[k].d=String(d).replace(/^\d+×\s*/,"");draw()},true);return}
-    const rr=e.target.closest("[data-rr]");if(rr){const[k,j]=rr.dataset.rr.split("-").map(Number);L[k].rs.splice(j,1);draw();return}
+    const rr=e.target.closest("[data-rr]");if(rr){const[k,j]=rr.dataset.rr.split("-").map(Number);L[k].rs.splice(j,1);draw();toast("Ricambio tolto: torna in magazzino quando salvi il conto");return}
     const d=e.target.closest("[data-rm]");if(d){const x=L[+d.dataset.rm];if(x&&x.rs&&x.rs.length&&!confirm("Questo lavoro ha dei ricambi collegati: tolgo anche quelli?"))return;L.splice(+d.dataset.rm,1);if(!L.length)L.push({d:"",p:""});draw()}};
   $("#cl").onkeydown=e=>{if(e.key!=="Enter"||e.shiftKey)return;const t=e.target;if(t.dataset.d!=null){e.preventDefault();const p=document.querySelector(`#cl [data-p="${t.dataset.d}"]`);if(p){p.focus();p.select()}}else if(t.dataset.p!=null){e.preventDefault();const k=+t.dataset.p;if(!L[k].d.trim()&&!num(L[k].p))return;L.push({d:"",p:""});draw();const x=document.querySelectorAll("#cl textarea");x[x.length-1].focus()}};
   $("#c-ac").oninput=tot;$("#c-pa").oninput=tot;
   $("#c-t").oninput=e=>{const v=e.target.value.trim();T=v===""||Math.abs(num(v)-total())<.004?null:v;tot()};$("#c-t").onblur=()=>{if(T===null){$("#c-t").value=total()?fmtN(total()):""}};$("#c-rs").onclick=()=>{T=null;$("#c-t").value="";tot()};
   $("#c-add").onclick=()=>{L.push({d:"",p:""});draw();const t=document.querySelectorAll("#cl textarea");t[t.length-1].focus()};
   $("#c-s").onclick=()=>{L.forEach(x=>{if(!x.d.trim()&&x.rs&&x.rs.length)x.d=x.rs.map(r=>String(r.n||"").replace(/^\d+×\s*/,"")).join(" + ")});const K=L.filter(x=>x.d.trim()||num(x.p)||(x.rs&&x.rs.length));const oldLn=i.ln;i.ln=K.map(x=>{const o={d:x.d.trim(),p:x.p.trim()};if(x.rc)o.rc=x.rc;if(x.rs&&x.rs.length)o.rs=x.rs;return o});const stk=queueUse(oldLn,i.ln);i.n=$("#c-n").value.trim();i.ac=$("#c-ac").value.trim();i.pa=$("#c-pa").value.trim();if(K.length||T!==null){const t=T!==null?num(T):total();i.sp=t?fmtN(t):"";{const J=K.map(x=>x.d.trim()||(x.rs||[]).map(r=>String(r.n||"").replace(/^\d+×\s*/,"")).join(" + ")).filter(Boolean);if(J.length)i.lv=J.join(", ")}}save();closeSheet();render();toast(stk?"Conto salvato · ricambi inviati al magazzino (appena il PC ha Internet)":"Conto salvato")};
-  $("#c-p").onclick=()=>window.print();$("#c-x").onclick=closeSheet}
+  const snap=()=>JSON.stringify([L.filter(x=>x.d.trim()||num(x.p)||(x.rs&&x.rs.length)),$("#c-ac").value,$("#c-pa").value,$("#c-n").value,T]),s0=snap();
+  onClose=()=>{if(snap()===s0)return true;if(confirm("Hai modificato il conto e non l'hai salvato.\n\nOK = salva le modifiche\nAnnulla = esci senza salvare (i ricambi tolti o aggiunti non cambiano il magazzino)")){$("#c-s").click();return false}return true};
+  $("#c-p").onclick=()=>window.print();$("#c-x").onclick=tryClose}
 function prev(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   let L=(i.pl&&i.pl.length)?i.pl.map(x=>({d:x.d||"",p:x.p||"",rs:(x.rs||[]).map(r=>Object.assign({},r))})):((i.lv||i.pv)?splitJobs(i.lv||"",i.pv||""):[{d:"",p:""}]);
   const lineH=(x,k)=>`<div class="ln"><textarea data-d="${k}" rows="1" placeholder="Lavoro o ricambio">${esc(x.d)}</textarea><input type="text" inputmode="decimal" data-p="${k}" value="${esc(x.p)}" placeholder="€" autocomplete="off"><button class="pk noprint" data-pk="${k}" title="Aggiungi i ricambi previsti per questo lavoro">📦</button><button class="x noprint" data-rm="${k}" aria-label="Togli riga">✕</button></div>${(x.rs&&x.rs.length)?`<div class="rsl">${x.rs.map((r,j)=>`<span class="rsc">↳ ${esc(r.n)}${num(r.pz)?` <b>${eur(num(r.pz))}</b>`:""}<button class="noprint" data-rr="${k}-${j}" aria-label="Togli ricambio">✕</button></span>`).join("")}</div>`:""}`;
@@ -258,7 +260,9 @@ function prev(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   $("#p-t").oninput=e=>{const v=e.target.value.trim();T=v===""||Math.abs(num(v)-total())<.004?null:v;tot()};$("#p-t").onblur=()=>{if(T===null){$("#p-t").value=total()?fmtN(total()):""}};$("#p-rs").onclick=()=>{T=null;$("#p-t").value="";tot()};
   $("#p-add").onclick=()=>{L.push({d:"",p:""});draw();const t=document.querySelectorAll("#cl textarea");t[t.length-1].focus()};
   $("#p-s").onclick=()=>{const K=L.filter(x=>x.d.trim()||num(x.p)||(x.rs&&x.rs.length));i.pl=K.map(x=>{const o={d:x.d.trim(),p:x.p.trim()};if(x.rs&&x.rs.length)o.rs=x.rs;return o});i.ac=$("#p-ac").value.trim();i.pa=$("#p-pa").value.trim();const t=T!==null?num(T):total();i.pv=t?fmtN(t):"";if(K.length&&!(i.lv||"").trim())i.lv=K.map(x=>x.d.trim()).filter(Boolean).join(", ");save();closeSheet();render();toast("Preventivo salvato")};
-  $("#p-p").onclick=()=>window.print();$("#p-x").onclick=closeSheet}
+  const snap=()=>JSON.stringify([L.filter(x=>x.d.trim()||num(x.p)||(x.rs&&x.rs.length)),$("#p-ac").value,$("#p-pa").value,T]),s0=snap();
+  onClose=()=>{if(snap()===s0)return true;if(confirm("Hai modificato il preventivo e non l'hai salvato.\n\nOK = salva le modifiche\nAnnulla = esci senza salvare")){$("#p-s").click();return false}return true};
+  $("#p-p").onclick=()=>window.print();$("#p-x").onclick=tryClose}
 function hideTip(){const t=document.getElementById("tip");if(t)t.hidden=true}
 function showTip(b){const i=S.items.find(x=>x.id===b.dataset.prev);if(!i)return;let h;
   if(i.pl&&i.pl.length){h=`<b>Preventivo salvato: ${eur(num(i.pv))}</b>`+i.pl.filter(x=>x.d||num(x.p)).map(x=>`<div><span>${esc(x.d||"—")}</span><span>${num(x.p)?eur(num(x.p)):""}</span></div>`).join("")}
@@ -269,7 +273,7 @@ document.addEventListener("mouseover",e=>{const b=e.target.closest&&e.target.clo
 document.addEventListener("mouseout",e=>{if(e.target.closest&&e.target.closest("[data-prev]"))hideTip()});
 document.addEventListener("focusin",e=>{const b=e.target.closest&&e.target.closest("[data-prev]");if(b)showTip(b)});
 document.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("[data-prev]"))hideTip()});
-function sheet(h){$("#sh").innerHTML=h;$("#ov").hidden=false}function closeSheet(){$("#ov").hidden=true;$("#sh").innerHTML=""}
+function sheet(h){$("#sh").innerHTML=h;$("#ov").hidden=false}let onClose=null;function tryClose(){if(onClose&&!onClose())return;closeSheet()}function closeSheet(){onClose=null;$("#ov").hidden=true;$("#sh").innerHTML=""}
 function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 function doBackup(){dl("riparazioni-backup-"+todayS()+".json",JSON.stringify(S),"application/json");try{localStorage.setItem(BK,String(Date.now()))}catch(e){}toast("Backup salvato (cartella Download)");render()}
 function doCsv(){const qq=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',m=v=>String(v||"").replace(".",","),f=d=>d?d.replace("T"," "):"";const R=S.items.slice().sort((a,b)=>(a.da||"").localeCompare(b.da||"")||nn(a)-nn(b));
@@ -282,7 +286,7 @@ $("#qx").onclick=()=>{q="";$("#q").value="";$("#qx").hidden=true;render();$("#q"
 $("#mp").onclick=()=>{cm=shiftM(cm||curM(),-1);render()};$("#mx").onclick=()=>{cm=shiftM(cm||curM(),1);render()};
 $("#ml").onclick=()=>{if(!q.trim()){cm=curM();render()}};
 $("#fab").onclick=()=>view==="dep"?addDep():addRow();$("#add").onclick=addRow;$("#mn").onclick=menu;
-$("#ov").onclick=e=>{if(e.target.id==="ov")closeSheet()};
+$("#ov").onclick=e=>{if(e.target.id==="ov")tryClose()};
 if(location.search.includes("demo")&&!S.items.length){const m=curM(),mm=m.slice(5,7),T=nowL().slice(0,10);S.items=[["Bianchi","01","Cambio camera e freni","60","","20",false,false,"12:00"],["","02","Forata","","8","",false,false,"18:00"],["Verdi","03","Gomma anteriore","45","","",true,false,"12:00"],["","04","Tacchetti ant","","7","",false,true,"12:00"],["Neri","05","Cavo cambio e deragliatore","80","75","30",false,false,"18:00"]].map((a,k)=>({id:uid(),n:a[1]+" "+mm,c:a[0],da:m+"-"+pad(2+k),dc:m+"-"+pad(3+k)+"T"+a[8],pv:a[3],lv:a[2],sp:a[4],ac:a[5],pa:a[6],rt:a[7]}))}
 render();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
