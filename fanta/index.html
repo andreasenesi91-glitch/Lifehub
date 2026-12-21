@@ -31,6 +31,10 @@ main{padding:0 16px;max-width:900px;margin:0 auto}
 .pl .nm b{display:block;font-size:15.5px}.pl .nm small{color:var(--mut);font-size:12.5px}
 .pl .v{text-align:right;min-width:44px}.pl .v b{display:block;font-size:16px}.pl .v small{color:var(--mut);font-size:10.5px;letter-spacing:.5px}
 .gh3{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:14px 2px 8px}
+.rtag{display:block;font-style:normal;color:#F5D7A1;font-size:12px;margin-top:2px}
+.fl{display:block;font-size:13px;color:var(--mut);margin-top:10px}.fl select,.fl input{display:block;width:100%;margin-top:5px;background:var(--card2);border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:12px;font:16px inherit;font-family:inherit}
+.rl{display:flex;align-items:center;gap:10px;border-top:1px solid var(--ln);padding:10px 0}.rl div{flex:1}.rl b{display:block}.rl small{color:var(--mut);font-size:12.5px}
+.rl button{border:1px solid var(--ln);background:var(--card2);color:var(--ink);border-radius:9px;width:40px;height:36px;font-size:17px;cursor:pointer}
 .empty{color:var(--mut);text-align:center;padding:40px 10px;line-height:1.5}
 .card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
 .card h3{font-size:15px;margin-bottom:8px}
@@ -56,13 +60,13 @@ nav button.on{color:var(--ac)}
 </style></head><body>
 <header><h1>SVINCOLATI <b>⚽</b></h1><p id="sub"></p></header>
 <main id="main"></main>
-<nav id="nav"><button data-t="list" class="on"><i>📋</i>SVINCOLATI</button><button data-t="set"><i>⚙️</i>FILE E LEGHE</button></nav>
+<nav id="nav"><button data-t="list" class="on"><i>📋</i>SVINCOLATI</button><button data-t="rel"><i>✂️</i>SVINCOLA</button><button data-t="set"><i>⚙️</i>FILE E LEGHE</button></nav>
 <input type="file" id="fi" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
 <script>
 "use strict";
 const $=(q,r=document)=>r.querySelector(q),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="fs_v1";let D;try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){D={}}
-D.leagues=D.leagues||[1,2,3,4].map(n=>({name:"Lega "+n,teams:[]}));
+D.leagues=D.leagues||[1,2,3,4].map(n=>({name:"Lega "+n,teams:[]}));D.rel=D.rel||[];
 /* Divisione delle leghe di Fantapatty (si applica da sola se non hai ancora assegnato nessuna squadra) */
 const DEF=[["Serie A",["Real Targaryen","Spellacapretti","Mushroom Rangers","fc torpedine","Moba srl","FC Chiavo Veronica","Zeus JR","Atletico Madrink","Atletico La JoYa","A.C. Inghiale"]],
  ["Serie B",["NMTiraggir","CR Fiasco da Gama","AC TUA","Attento Che Gyasi","BOBQ TEAM","Dunder Mifflin INC","Gotham City","REAL ALCOLIZZATI","Real Panin","Venturas ac"]],
@@ -126,14 +130,17 @@ function xlsx(sheets){const x=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;
   return zip(F)}
 const RN={P:"Portieri",D:"Difensori",C:"Centrocampisti",A:"Attaccanti"};
 function sheetFor(L,name){const all=svinc(L),rows=[[`Svincolati ${name}`],[`Aggiornato al ${new Date().toLocaleDateString("it-IT")} · ${all.length} giocatori`]],st={0:2};
-  "PDCA".split("").forEach((r,k)=>{const g=all.filter(p=>p.r===r).sort(byName);rows.push([]);st[rows.length]=3+k;rows.push([`${RN[r].toUpperCase()} (${g.length})`," "," "]);st[rows.length]=7;rows.push(["Giocatore","Squadra","Quot."]);g.forEach(p=>rows.push([p.n,p.sq,p.qa]))});
-  return{name,rows,st,cols:[26,14,8]}}
+  "PDCA".split("").forEach((r,k)=>{const g=all.filter(p=>p.r===r).sort(byName);rows.push([]);st[rows.length]=3+k;rows.push([`${RN[r].toUpperCase()} (${g.length})`," "," "," "]);st[rows.length]=7;rows.push(["Giocatore","Squadra","Quot.","Note"]);g.forEach(p=>{const x=relInfo(L,p.n);rows.push([p.n,p.sq,p.qa,x?`${x.blk?"blocco ":""}svincolato da ${x.team}${x.pz!==""?" a "+x.pz+" crediti":""}`:""])})});
+  return{name,rows,st,cols:[26,14,8,34]}}
 async function exportX(){const name=lg===-1?"Tutte le leghe":D.leagues[lg].name,blob=xlsx([sheetFor(lg,name)]),fn=`Svincolati ${name} ${new Date().toLocaleDateString("it-IT").replace(/\//g,"-")}.xlsx`,file=new File([blob],fn,{type:blob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Svincolati "+name});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("File Excel creato")}
 
 /* ---------- calcolo ---------- */
-function owned(L){const s=new Set();(D.rose?.teams||[]).forEach(t=>{if(L===-1||D.leagues[L].teams.includes(t.name))t.pl.forEach(p=>s.add(nz(p.n)))});return s}
+const isRel=(team,n)=>D.rel.some(r=>r.team===team&&nz(r.n)===nz(n));
+function owned(L){const s=new Set();(D.rose?.teams||[]).forEach(t=>{if(L===-1||D.leagues[L].teams.includes(t.name))t.pl.forEach(p=>{if(!isRel(t.name,p.n))s.add(nz(p.n))})});return s}
+const relInfo=(L,n)=>D.rel.filter(r=>nz(r.n)===nz(n)&&(L===-1||D.leagues[L].teams.includes(r.team))).slice(-1)[0];
+const inRose=r=>{const t=(D.rose?.teams||[]).find(x=>x.name===r.team);return !!(t&&t.pl.some(p=>nz(p.n)===nz(r.n)))};
 /* Portieri a blocco: se una squadra ha un portiere di un club, tutti i portieri di quel club sono presi */
 function svinc(L){if(!D.list)return[];const o=owned(L),info=new Map([...D.list.ced,...D.list.pl].map(p=>[nz(p.n),p])),blk=new Set();
   o.forEach(k=>{const p=info.get(k);if(p&&p.r==="P"&&p.sq)blk.add(p.sq)});
@@ -147,7 +154,7 @@ function rList(){if(!D.list||!D.rose)return`<div class="card"><h3>Per iniziare</
   let all=svinc(lg);const nR={"":all.length};"PDCA".split("").forEach(r=>nR[r]=all.filter(p=>p.r===r).length);
   let L=all.filter(p=>(!role||p.r===role)&&(!q||nz(p.n+" "+p.sq).includes(nz(q))));
   L.sort(sort==="fvm"?(a,b)=>b.fvm-a.fvm||b.qa-a.qa:sort==="n"?byName:(a,b)=>b.qa-a.qa||b.fvm-a.fvm);
-  const ced=cedutiInRosa(lg),row=p=>`<div class="pl"><span class="rb ${p.r}">${p.r}</span><span class="nm"><b>${esc(p.n)}</b><small>${esc(p.sq)}${p.rm?" · "+esc(p.rm):""}</small></span><span class="sq">${esc(p.sq)}</span><span class="v"><b>${p.qa}</b><small>QUOT.</small></span><span class="v"><b>${p.fvm}</b><small>FVM</small></span></div>`;
+  const ced=cedutiInRosa(lg),row=p=>`<div class="pl"><span class="rb ${p.r}">${p.r}</span><span class="nm"><b>${esc(p.n)}</b><small>${esc(p.sq)}${p.rm?" · "+esc(p.rm):""}</small>${(x=>x?`<em class="rtag">✂️ ${x.blk?"blocco ":""}svincolato da ${esc(x.team)}${x.pz!==""?" a "+esc(x.pz)+" crediti":""}</em>`:"")(relInfo(lg,p.n))}</span><span class="sq">${esc(p.sq)}</span><span class="v"><b>${p.qa}</b><small>QUOT.</small></span><span class="v"><b>${p.fvm}</b><small>FVM</small></span></div>`;
   const body=role?L.map(row).join(""):"PDCA".split("").map(r=>{const g=L.filter(p=>p.r===r);return g.length?`<h3 class="gh3">${RN[r]} · ${g.length}</h3>${g.map(row).join("")}`:""}).join("");
   return`${conf.length?"":`<div class="warn">Leghe non ancora impostate: ora vedi chi non è in <b>nessuna</b> squadra. Imposta le leghe in <b>File e leghe</b>.</div>`}${chips}
   <div class="roles">${[["","Tutti"],["P","P"],["D","D"],["C","C"],["A","A"]].map(([r,l])=>`<button data-r="${r}" class="${role===r?"on":""}">${l}<br><small style="font-weight:600;font-size:11px">${nR[r]}</small></button>`).join("")}</div>
@@ -161,11 +168,28 @@ function rSet(){const d=t=>t?new Date(t).toLocaleDateString("it-IT",{day:"numeri
   return`<div class="card"><h3>File</h3><p>Rose: ${D.rose?`<span class="ok">${D.rose.teams.length} squadre</span> · ${d(D.rose.at)}`:"non caricate"}</p><p>Listone: ${D.list?`<span class="ok">${D.list.pl.length} giocatori</span> · ${d(D.list.at)}`:"non caricato"}</p>
   <p style="margin-top:6px">Quando cambiano le rose o le quotazioni, ricarica i file: le leghe restano impostate.</p><button class="btn" data-up>📂 Carica o aggiorna i file</button></div>
   <div class="card"><h3>Leghe</h3><p>Tocca le squadre per metterle nella lega (ogni squadra può stare in una sola lega).</p>${D.rose?`<button class="btn gh" data-def>↺ Rimetti la divisione Serie A, B, C, D</button>`:""}${T.length?D.leagues.map((L,i)=>`<div class="lg"><input data-ln="${i}" value="${esc(L.name)}"><div class="tm">${T.map(n=>{const w=where(n);return`<label class="${w===i?"on":w>=0?"dis":""}"><input type="checkbox" data-lt="${i}" value="${esc(n)}" ${w===i?"checked":""} ${w>=0&&w!==i?"disabled":""}>${esc(n)}${(D.rose.teams.find(t=>t.name===n)||{pl:[]}).pl.length?"":" (vuota)"}</label>`}).join("")}</div><p style="margin-top:6px">${L.teams.length} squadre</p></div>`).join(""):`<p style="margin-top:8px">Prima carica il file delle rose.</p>`}</div>`}
+function rRel(){if(!D.rose)return`<div class="card"><p>Prima carica il file delle rose in <b>File e leghe</b>.</p></div>`;
+  const opt=D.leagues.map(L=>L.teams.length?`<optgroup label="${esc(L.name)}">${L.teams.map(n=>`<option ${n===relTeam?"selected":""}>${esc(n)}</option>`).join("")}</optgroup>`:"").join("")||D.rose.teams.map(t=>`<option ${t.name===relTeam?"selected":""}>${esc(t.name)}</option>`).join("");
+  const T=D.rose.teams.find(t=>t.name===relTeam),pls=T?T.pl.filter(p=>!isRel(T.name,p.n)):[],info=new Map((D.list?.pl||[]).concat(D.list?.ced||[]).map(p=>[nz(p.n),p]));
+  const R=[],seen=new Set();D.rel.forEach((r,i)=>{if(r.blk){const k=r.team+"|"+r.blk+"|"+r.at;if(seen.has(k))return;seen.add(k);const g=D.rel.filter(x=>x.blk===r.blk&&x.team===r.team&&x.at===r.at);R.push([{...r,lab:`Blocco portieri ${r.blk} (${g.map(x=>x.n).join(", ")})`},i])}else R.push([r,i])});R.reverse();
+  return`<div class="card"><h3>Svincola un giocatore</h3><p>Il giocatore esce dalla squadra e finisce subito tra gli svincolati della sua lega.</p>
+  <label class="fl">Squadra<select id="rt"><option value="">— scegli la squadra —</option>${opt}</select></label>
+  ${T?`<label class="fl">Giocatore<select id="rp"><option value="">— scegli il giocatore —</option>${(()=>{const gk=pls.filter(p=>(info.get(nz(p.n))||{}).r==="P"),cl=[...new Set(gk.map(p=>info.get(nz(p.n)).sq))];return cl.length?`<optgroup label="Portieri (a blocco)">${cl.map(c=>{const g=gk.filter(p=>info.get(nz(p.n)).sq===c);return`<option value="BLK:${esc(c)}">Blocco ${esc(c)}: ${esc(g.map(p=>p.n).join(", "))} · pagato ${g.reduce((a,p)=>a+p.c,0)}</option>`}).join("")}</optgroup>`:""})()}${"DCA".split("").map(r=>{const g=pls.filter(p=>(info.get(nz(p.n))||{}).r===r);return g.length?`<optgroup label="${RN[r]}">${g.map(p=>`<option value="${esc(p.n)}">${esc(p.n)}${(info.get(nz(p.n))||{}).sq?" ("+esc(info.get(nz(p.n)).sq)+")":""} · pagato ${p.c}</option>`).join("")}</optgroup>`:""}).join("")}${(g=>g.length?`<optgroup label="Altri">${g.map(p=>`<option value="${esc(p.n)}">${esc(p.n)}</option>`).join("")}</optgroup>`:"")(pls.filter(p=>!info.get(nz(p.n))))}</select></label>
+  <label class="fl">Prezzo di svincolo (crediti)<input id="rz" type="text" inputmode="decimal" placeholder="es. 5" autocomplete="off"></label>
+  <button class="btn" data-rel>✂️ Svincola</button>`:""}</div>
+  <div class="card"><h3>Svincoli fatti (${R.length})</h3>${R.length?R.map(([r,i])=>`<div class="rl"><div><b>${esc(r.lab||r.n)}</b><small>${esc(r.team)} · ${r.pz!==""?esc(r.pz)+" crediti · ":""}${new Date(r.at).toLocaleDateString("it-IT")}${inRose(r)?"":" · già tolto anche nel file delle rose"}</small></div><button data-unrel="${i}" title="Annulla lo svincolo">↩︎</button></div>`).join(""):`<p>Nessuno svincolo inserito.</p>`}</div>`}
+let relTeam="";
 function render(){$("#sub").textContent=D.list&&D.rose?`${D.rose.teams.length} squadre · ${D.list.pl.length} giocatori nel listone`:"Carica rose e listone per iniziare";
-  $("#main").innerHTML=tab==="list"?rList():rSet();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  $("#main").innerHTML=tab==="list"?rList():tab==="rel"?rRel():rSet();const rt=$("#rt");if(rt)rt.onchange=()=>{relTeam=rt.value;render()};document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   const qi=$("#q");if(qi){qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(p,p)}}
   const so=$("#so");if(so)so.onchange=()=>{sort=D.sort=so.value;save();render()}}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-t],[data-up],[data-lg],[data-r],[data-ex],[data-def]");if(!t)return;if(t.hasAttribute("data-def")){if(confirm("Rimettere le 4 leghe come all'inizio (Serie A, B, C, D)?")){applyDef(true);render();toast("Leghe ripristinate")}return}if(t.hasAttribute("data-ex")){exportX();return}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-t],[data-up],[data-lg],[data-r],[data-ex],[data-def],[data-rel],[data-unrel]");if(!t)return;
+  if(t.hasAttribute("data-rel")){const n=$("#rp").value,z=$("#rz").value.trim().replace(",",".");if(!n){toast("Scegli il giocatore");return}if(z!==""&&isNaN(+z)){toast("Prezzo non valido");return}
+    const pz=z===""?"":String(+z),at=Date.now();
+    if(n.startsWith("BLK:")){const c=n.slice(4),T=D.rose.teams.find(t=>t.name===relTeam),info=new Map((D.list?.pl||[]).concat(D.list?.ced||[]).map(p=>[nz(p.n),p])),g=T.pl.filter(p=>!isRel(T.name,p.n)&&(info.get(nz(p.n))||{}).r==="P"&&info.get(nz(p.n)).sq===c);
+      g.forEach(p=>D.rel.push({team:relTeam,n:p.n,pz,at,blk:c}));save();render();toast(`Blocco portieri ${c} svincolato da ${relTeam}`);return}
+    D.rel.push({team:relTeam,n,pz,at});save();render();toast(`${n} svincolato da ${relTeam}`);return}
+  if(t.dataset.unrel!=null){const r=D.rel[+t.dataset.unrel];if(!r)return;const lab=r.blk?"del blocco portieri "+r.blk:"di "+r.n;if(confirm(`Annullare lo svincolo ${lab} (${r.team})? Torna nella sua squadra.`)){D.rel=D.rel.filter((x,i)=>r.blk?!(x.blk===r.blk&&x.team===r.team&&x.at===r.at):i!==+t.dataset.unrel);save();render()}return}if(t.hasAttribute("data-def")){if(confirm("Rimettere le 4 leghe come all'inizio (Serie A, B, C, D)?")){applyDef(true);render();toast("Leghe ripristinate")}return}if(t.hasAttribute("data-ex")){exportX();return}
   if(t.dataset.t){tab=t.dataset.t;render();scrollTo(0,0)}else if(t.hasAttribute("data-up"))$("#fi").click();
   else if(t.dataset.lg!=null){lg=D.lg=+t.dataset.lg;save();render()}else if(t.dataset.r!=null){role=t.dataset.r;render()}});
 document.addEventListener("change",e=>{const c=e.target;if(c.dataset.lt!=null){const L=D.leagues[+c.dataset.lt];L.teams=L.teams.filter(n=>n!==c.value);if(c.checked)L.teams.push(c.value);if(lg>=0&&!D.leagues[lg].teams.length)lg=D.lg=-1;save();render()}
