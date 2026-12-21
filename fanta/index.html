@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1A14">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Svincolati">
+<title>Svincolati</title>
+<style>
+:root{--bg:#0E1A14;--card:#16261D;--card2:#1D3226;--ln:#2A4334;--ink:#EEF5F0;--mut:#93AA9C;--ac:#3DDC84;--P:#F2B33D;--D:#3D9BF2;--C:#38C97A;--A:#F2564B}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+header{padding:16px 16px 6px}
+header h1{font-size:24px;letter-spacing:.5px}header h1 b{color:var(--ac)}
+header p{color:var(--mut);font-size:13px;margin-top:2px}
+main{padding:0 16px;max-width:900px;margin:0 auto}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:20px;padding:8px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#06140C}
+.roles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 8px}
+.roles button{border:1px solid var(--ln);background:var(--card);color:var(--mut);border-radius:10px;padding:9px 0;font:800 15px inherit;font-family:inherit;cursor:pointer}
+.roles button.on{color:#06140C}.roles button[data-r=""].on{background:var(--ink)}
+.roles button[data-r=P].on{background:var(--P)}.roles button[data-r=D].on{background:var(--D)}.roles button[data-r=C].on{background:var(--C)}.roles button[data-r=A].on{background:var(--A)}
+.bar{display:flex;gap:8px;position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0}
+.bar input,.bar select{background:var(--card);border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:11px 12px;font:15px inherit;font-family:inherit}
+.bar input{flex:1;min-width:0}
+.cnt{color:var(--mut);font-size:13px;margin:2px 2px 8px}
+.pl{display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.rb{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:800 14px inherit;font-family:inherit;color:#06140C}
+.rb.P{background:var(--P)}.rb.D{background:var(--D)}.rb.C{background:var(--C)}.rb.A{background:var(--A)}
+.pl .nm b{display:block;font-size:15.5px}.pl .nm small{color:var(--mut);font-size:12.5px}
+.pl .v{text-align:right;min-width:44px}.pl .v b{display:block;font-size:16px}.pl .v small{color:var(--mut);font-size:10.5px;letter-spacing:.5px}
+.gh3{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin:14px 2px 8px}
+.empty{color:var(--mut);text-align:center;padding:40px 10px;line-height:1.5}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.card h3{font-size:15px;margin-bottom:8px}
+.card p{color:var(--mut);font-size:13.5px;line-height:1.45}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:700 15px inherit;font-family:inherit;cursor:pointer;margin-top:10px;background:var(--ac);color:#06140C;text-align:center}
+.btn.gh{background:var(--card2);color:var(--ink);border:1px solid var(--ln)}
+.ok{color:var(--ac);font-weight:700}
+.lg{border-top:1px solid var(--ln);padding-top:10px;margin-top:10px}
+.lg input{width:100%;background:var(--card2);border:1px solid var(--ln);color:var(--ink);border-radius:9px;padding:9px 10px;font:700 15px inherit;font-family:inherit}
+.tm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tm label{display:inline-flex;align-items:center;gap:7px;text-align:left;line-height:1.2;background:var(--card2);border:1px solid var(--ln);border-radius:9px;padding:7px 10px;font-size:13.5px;cursor:pointer}
+.tm label.on{border-color:var(--ac);background:#1F4A31}
+.tm label.dis{opacity:.35}
+.tm input{accent-color:var(--ac)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0A140F;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0 12px;font:700 11px inherit;font-family:inherit;letter-spacing:.8px;cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:21px;margin-bottom:2px}
+nav button.on{color:var(--ac)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#06140C;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;z-index:9;max-width:90vw}
+.warn{background:#3A2A12;border:1px solid #6B4A16;color:#F5D7A1;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:6px 0 10px}
+@media (min-width:760px){.pl{grid-template-columns:30px 1fr 150px 60px 60px}.pl .sq{display:block!important;color:var(--mut);font-size:14px}}
+.pl .sq{display:none}
+</style></head><body>
+<header><h1>SVINCOLATI <b>⚽</b></h1><p id="sub"></p></header>
+<main id="main"></main>
+<nav id="nav"><button data-t="list" class="on"><i>📋</i>SVINCOLATI</button><button data-t="set"><i>⚙️</i>FILE E LEGHE</button></nav>
+<input type="file" id="fi" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
+<script>
+"use strict";
+const $=(q,r=document)=>r.querySelector(q),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY="fs_v1";let D;try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){D={}}
+D.leagues=D.leagues||[1,2,3,4].map(n=>({name:"Lega "+n,teams:[]}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Memoria piena: non salvato")}};
+let tab="list",lg=D.lg??-1,role="",sort=D.sort||"n",q="";
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
+const nz=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[*.'’]/g," ").replace(/\s+/g," ").trim();
+
+/* ---------- lettura file .xlsx (senza librerie, funziona anche offline) ---------- */
+async function unzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error("Non è un file Excel (.xlsx)");const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const out={},td=new TextDecoder();
+  for(let k=0;k<n;k++){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),fl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=td.decode(u8.subarray(p+46,p+46+fl));
+    out[name]={m,cs,lo};p+=46+fl+xl+cl}
+  const get=async name=>{const f=out[name];if(!f)return null;const ln=v.getUint16(f.lo+26,true),lx=v.getUint16(f.lo+28,true),st=f.lo+30+ln+lx,data=u8.slice(st,st+f.cs);
+    if(f.m===0)return td.decode(data);const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return await new Response(ds).text()};
+  return {names:Object.keys(out),get}}
+async function readXlsx(file){const z=await unzip(await file.arrayBuffer()),P=new DOMParser(),X=s=>P.parseFromString(s,"application/xml");
+  const ss=[],sx=await z.get("xl/sharedStrings.xml");if(sx)X(sx).querySelectorAll("si").forEach(si=>ss.push([...si.getElementsByTagName("t")].map(t=>t.textContent).join("")));
+  const wb=X(await z.get("xl/workbook.xml")),rel=X(await z.get("xl/_rels/workbook.xml.rels")),rm={};rel.querySelectorAll("Relationship").forEach(r=>rm[r.getAttribute("Id")]=r.getAttribute("Target"));
+  const sheets=[];for(const s of wb.querySelectorAll("sheet")){const rid=s.getAttribute("r:id")||s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");let t=rm[rid]||"";t=t.replace(/^\//,"");if(!t.startsWith("xl/"))t="xl/"+t;
+    const xml=await z.get(t);if(!xml)continue;const rows=[];X(xml).querySelectorAll("sheetData row").forEach(r=>{const ri=(+r.getAttribute("r")||rows.length+1)-1,row=rows[ri]=rows[ri]||[];let ci=0;
+      r.querySelectorAll("c").forEach(c=>{const ref=c.getAttribute("r");if(ref){const L=ref.replace(/\d+/g,"");ci=0;for(const ch of L)ci=ci*26+ch.charCodeAt(0)-64;ci--}
+        const ty=c.getAttribute("t"),vv=c.querySelector("v");let val=null;if(ty==="s")val=ss[+(vv&&vv.textContent)];else if(ty==="inlineStr")val=[...c.getElementsByTagName("t")].map(t=>t.textContent).join("");else if(vv){val=vv.textContent;if(ty!=="str"&&ty!=="b"&&val!==""&&!isNaN(val))val=+val}
+        row[ci++]=val})});sheets.push({name:s.getAttribute("name"),rows})}
+  return sheets}
+/* rose: ogni squadra = cella con il nome e a destra "costo", sotto i giocatori fino a "totale" */
+function parseRose(sheets){const teams=[];for(const sh of sheets){const R=sh.rows;for(let ri=0;ri<R.length;ri++){const r=R[ri]||[];for(let ci=0;ci<r.length;ci++){if(String(r[ci+1]??"").trim().toLowerCase()!=="costo"||r[ci]==null)continue;
+  const pl=[];for(let k=ri+1;k<R.length;k++){const x=(R[k]||[])[ci];if(x==null||String(x).trim()===""||String(x).trim().toLowerCase()==="totale")break;pl.push({n:String(x).trim(),c:+((R[k]||[])[ci+1])||0})}
+  teams.push({name:String(r[ci]).trim(),pl})}}}return teams}
+function parseList(sheets){const pick=(rows)=>{const hi=rows.findIndex(r=>r&&r.some(x=>x==="Nome")&&r.some(x=>x==="R"));if(hi<0)return null;const h=rows[hi],ix=k=>h.indexOf(k);
+  return rows.slice(hi+1).filter(r=>r&&r[ix("Nome")]).map(r=>({id:r[ix("Id")],r:r[ix("R")],rm:r[ix("RM")]||"",n:String(r[ix("Nome")]).trim(),sq:r[ix("Squadra")]||"",qa:+r[ix("Qt.A")]||0,qi:+r[ix("Qt.I")]||0,fvm:+r[ix("FVM")]||0}))};
+  let tutti=null,parts=[],ced=[];for(const sh of sheets){const p=pick(sh.rows);if(!p)continue;if(/ceduti/i.test(sh.name))ced=p;else if(/tutti/i.test(sh.name))tutti=p;else parts.push(...p)}
+  const all=tutti||(parts.length?parts:null);return all?{pl:all,ced}:null}
+async function loadFiles(files){let msg=[];for(const f of files){try{const sh=await readXlsx(f),t=parseRose(sh);
+  if(t.length){D.rose={teams:t,file:f.name,at:Date.now()};msg.push(`Rose: ${t.length} squadre`);continue}
+  const l=parseList(sh);if(l){D.list={...l,file:f.name,at:Date.now()};msg.push(`Listone: ${l.pl.length} giocatori`);continue}
+  msg.push(`${f.name}: non riconosciuto`)}catch(e){msg.push(`${f.name}: ${e.message}`)}}
+  const names=new Set((D.rose?.teams||[]).map(t=>t.name));D.leagues.forEach(L=>L.teams=L.teams.filter(n=>names.has(n)));save();toast(msg.join(" · "));render()}
+$("#fi").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)loadFiles(f)};
+
+/* ---------- creazione file Excel ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zip(files){const te=new TextEncoder(),parts=[],cd=[];let off=0;for(const[name,str]of files){const nb=te.encode(name),db=te.encode(str),crc=CRC(db),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cd.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length}
+  const cdl=cd.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+function xlsx(sheets){const x=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),col=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+  const F=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+   ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s.name.replace(/[\\/?*\[\]:]/g," ").slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+   ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+   ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" applyFont="1"/></cellXfs></styleSheet>`]];
+  sheets.forEach((s,i)=>{const rows=s.rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>v==null||v===""?"":typeof v==="number"?`<c r="${col(ci)}${ri+1}"${s.st&&s.st[ri]?` s="${s.st[ri]}"`:""}><v>${v}</v></c>`:`<c r="${col(ci)}${ri+1}" t="inlineStr"${s.st&&s.st[ri]?` s="${s.st[ri]}"`:""}><is><t xml:space="preserve">${x(v)}</t></is></c>`).join("")}</row>`).join("");
+    F.push([`xl/worksheets/sheet${i+1}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${s.cols?`<cols>${s.cols.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`:""}<sheetData>${rows}</sheetData></worksheet>`])});
+  return zip(F)}
+const RN={P:"Portieri",D:"Difensori",C:"Centrocampisti",A:"Attaccanti"};
+function sheetFor(L,name){const by=r=>svinc(L).filter(p=>p.r===r).sort((a,b)=>a.n.localeCompare(b.n,"it"));const G="PDCA".split("").map(by),n=Math.max(...G.map(g=>g.length));
+  const rows=[[`Svincolati · ${name}`],[`Aggiornato al ${new Date().toLocaleDateString("it-IT")}`],[],G.flatMap((g,k)=>[`${RN["PDCA"[k]]} (${g.length})`,"Squadra","Quot.",""])];
+  for(let i=0;i<n;i++)rows.push(G.flatMap(g=>g[i]?[g[i].n,g[i].sq,g[i].qa,""]:["","","",""]));
+  return{name,rows,st:{0:2,3:1},cols:[22,12,7,3,22,12,7,3,22,12,7,3,22,12,7]}}
+async function exportX(){const conf=D.leagues.map((L,i)=>[L,i]).filter(([L])=>L.teams.length),S=conf.length?conf.map(([L,i])=>sheetFor(i,L.name)):[sheetFor(-1,"Tutte le leghe")];
+  const blob=xlsx(S),fn=`Svincolati ${new Date().toLocaleDateString("it-IT").replace(/\//g,"-")}.xlsx`,file=new File([blob],fn,{type:blob.type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Svincolati"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("File Excel creato")}
+
+/* ---------- calcolo ---------- */
+function owned(L){const s=new Set();(D.rose?.teams||[]).forEach(t=>{if(L===-1||D.leagues[L].teams.includes(t.name))t.pl.forEach(p=>s.add(nz(p.n)))});return s}
+function svinc(L){if(!D.list)return[];const o=owned(L);return D.list.pl.filter(p=>!o.has(nz(p.n)))}
+function cedutiInRosa(L){if(!D.list||!D.rose)return[];const c=new Map(D.list.ced.map(p=>[nz(p.n),p])),out=[];(D.rose.teams||[]).forEach(t=>{if(L!==-1&&!D.leagues[L].teams.includes(t.name))return;t.pl.forEach(p=>{const x=c.get(nz(p.n));if(x)out.push({...x,team:t.name})})});return out}
+
+/* ---------- schermate ---------- */
+function rList(){if(!D.list||!D.rose)return`<div class="card"><h3>Per iniziare</h3><p>Carica i 2 file Excel: le <b>rose</b> delle squadre e il <b>listone</b> delle quotazioni. Puoi sceglierli insieme.</p><button class="btn" data-up>📂 Carica i file</button>${D.rose?`<p style="margin-top:8px">✔ Rose caricate</p>`:""}${D.list?`<p style="margin-top:8px">✔ Listone caricato</p>`:""}</div>`;
+  const conf=D.leagues.filter(L=>L.teams.length);const chips=`<div class="chips">${D.leagues.map((L,i)=>L.teams.length?`<button class="chip ${lg===i?"on":""}" data-lg="${i}">${esc(L.name)}</button>`:"").join("")}<button class="chip ${lg===-1?"on":""}" data-lg="-1">Tutte le leghe</button></div>`;
+  let all=svinc(lg);const nR={"":all.length};"PDCA".split("").forEach(r=>nR[r]=all.filter(p=>p.r===r).length);
+  let L=all.filter(p=>(!role||p.r===role)&&(!q||nz(p.n+" "+p.sq).includes(nz(q))));
+  L.sort(sort==="fvm"?(a,b)=>b.fvm-a.fvm||b.qa-a.qa:sort==="n"?(a,b)=>a.n.localeCompare(b.n,"it"):(a,b)=>b.qa-a.qa||b.fvm-a.fvm);
+  const ced=cedutiInRosa(lg),row=p=>`<div class="pl"><span class="rb ${p.r}">${p.r}</span><span class="nm"><b>${esc(p.n)}</b><small>${esc(p.sq)}${p.rm?" · "+esc(p.rm):""}</small></span><span class="sq">${esc(p.sq)}</span><span class="v"><b>${p.qa}</b><small>QUOT.</small></span><span class="v"><b>${p.fvm}</b><small>FVM</small></span></div>`;
+  const body=role?L.map(row).join(""):"PDCA".split("").map(r=>{const g=L.filter(p=>p.r===r);return g.length?`<h3 class="gh3">${RN[r]} · ${g.length}</h3>${g.map(row).join("")}`:""}).join("");
+  return`${conf.length?"":`<div class="warn">Leghe non ancora impostate: ora vedi chi non è in <b>nessuna</b> squadra. Imposta le leghe in <b>File e leghe</b>.</div>`}${chips}
+  <div class="roles">${[["","Tutti"],["P","P"],["D","D"],["C","C"],["A","A"]].map(([r,l])=>`<button data-r="${r}" class="${role===r?"on":""}">${l}<br><small style="font-weight:600;font-size:11px">${nR[r]}</small></button>`).join("")}</div>
+  <div class="bar"><input id="q" type="search" placeholder="Cerca giocatore o squadra…" value="${esc(q)}" autocomplete="off"><select id="so"><option value="n" ${sort==="n"?"selected":""}>A → Z</option><option value="qa" ${sort==="qa"?"selected":""}>Quotazione</option><option value="fvm" ${sort==="fvm"?"selected":""}>FVM</option></select></div>
+  <div class="cnt">${L.length} svincolati ${lg===-1?"(in nessuna delle squadre)":"in "+esc(D.leagues[lg].name)}</div>
+  <button class="btn" data-ex>📤 Crea il file Excel degli svincolati</button>
+  <div id="pl" style="margin-top:12px">${body||`<div class="empty">Nessun svincolato con questi filtri.</div>`}</div>
+  ${ced.length?`<div class="card"><h3>⚠️ In rosa ma ceduti (non più in Serie A)</h3>${ced.map(p=>`<p>• <b style="color:var(--ink)">${esc(p.n)}</b> (${esc(p.r)}) — ${esc(p.team)}</p>`).join("")}</div>`:""}`}
+function rSet(){const d=t=>t?new Date(t).toLocaleDateString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";const T=(D.rose?.teams||[]).map(t=>t.name);
+  const where=n=>D.leagues.findIndex(L=>L.teams.includes(n));
+  return`<div class="card"><h3>File</h3><p>Rose: ${D.rose?`<span class="ok">${D.rose.teams.length} squadre</span> · ${d(D.rose.at)}`:"non caricate"}</p><p>Listone: ${D.list?`<span class="ok">${D.list.pl.length} giocatori</span> · ${d(D.list.at)}`:"non caricato"}</p>
+  <p style="margin-top:6px">Quando cambiano le rose o le quotazioni, ricarica i file: le leghe restano impostate.</p><button class="btn" data-up>📂 Carica o aggiorna i file</button></div>
+  <div class="card"><h3>Leghe</h3><p>Tocca le squadre per metterle nella lega (ogni squadra può stare in una sola lega).</p>${T.length?D.leagues.map((L,i)=>`<div class="lg"><input data-ln="${i}" value="${esc(L.name)}"><div class="tm">${T.map(n=>{const w=where(n);return`<label class="${w===i?"on":w>=0?"dis":""}"><input type="checkbox" data-lt="${i}" value="${esc(n)}" ${w===i?"checked":""} ${w>=0&&w!==i?"disabled":""}>${esc(n)}${(D.rose.teams.find(t=>t.name===n)||{pl:[]}).pl.length?"":" (vuota)"}</label>`}).join("")}</div><p style="margin-top:6px">${L.teams.length} squadre</p></div>`).join(""):`<p style="margin-top:8px">Prima carica il file delle rose.</p>`}</div>`}
+function render(){$("#sub").textContent=D.list&&D.rose?`${D.rose.teams.length} squadre · ${D.list.pl.length} giocatori nel listone`:"Carica rose e listone per iniziare";
+  $("#main").innerHTML=tab==="list"?rList():rSet();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  const qi=$("#q");if(qi){qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(p,p)}}
+  const so=$("#so");if(so)so.onchange=()=>{sort=D.sort=so.value;save();render()}}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-t],[data-up],[data-lg],[data-r],[data-ex]");if(!t)return;if(t.hasAttribute("data-ex")){exportX();return}
+  if(t.dataset.t){tab=t.dataset.t;render();scrollTo(0,0)}else if(t.hasAttribute("data-up"))$("#fi").click();
+  else if(t.dataset.lg!=null){lg=D.lg=+t.dataset.lg;save();render()}else if(t.dataset.r!=null){role=t.dataset.r;render()}});
+document.addEventListener("change",e=>{const c=e.target;if(c.dataset.lt!=null){const L=D.leagues[+c.dataset.lt];L.teams=L.teams.filter(n=>n!==c.value);if(c.checked)L.teams.push(c.value);if(lg>=0&&!D.leagues[lg].teams.length)lg=D.lg=-1;save();render()}
+  else if(c.dataset.ln!=null){D.leagues[+c.dataset.ln].name=c.value.trim()||"Lega "+(+c.dataset.ln+1);save()}});
+if(lg>=0&&!(D.leagues[lg]&&D.leagues[lg].teams.length)){const f=D.leagues.findIndex(L=>L.teams.length);lg=f}
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
