@@ -231,11 +231,12 @@ const cliBikes=c=>S.items.filter(i=>i.cl===c.id).sort((a,b)=>(b.da||"").localeCo
 function cliMatches(cg,tel,nm){const a=nz(cg),t=telD(tel),n=nz(nm||"");if(!a&&t.length<3)return[];return S.cl.filter(c=>(t.length>=3&&telD(c.tel).includes(t))||(a&&nz(c.cg).startsWith(a)&&(!n||nz(c.nm).startsWith(n)))).slice(0,6)}
 function readyMsg(i,c){const d=due(i),tot=cost(i);return `Buongiorno ${cliName(c)||""}, ${i.tp==="ruota"?"la sua ruota è pronta":i.tp==="carr"?"la sua carrozzella è pronta":"la sua bici è pronta"} per il ritiro${d>0?". Da pagare: "+eur(d):tot>0?". Totale: "+eur(tot):""}. Bike & Scooter Lab`}
 const WA_ICO='<svg class="wai" viewBox="0 0 24 24" width="15" height="15" aria-label="WhatsApp"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.1-.2.3 0 .5.5.9 1.2 1.7 2 2.2.4.3.9.5 1.2.6.2.1.4.1.5-.1l.7-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.4.1.3 0 1-.3 1.4-.4.5-1.2 1-1.9 1-.6 0-1.4-.1-3-.9-2-1-3.3-3-3.5-3.2-.2-.2-1-1.4-1-2.6 0-1.3.6-1.9.9-2.2z"/></svg>';
-const avIco=c=>c.av==="tel"?'<small title="Vuole essere chiamato">📞</small>':c.av==="sms"?'<small title="Vuole un SMS">✉️</small>':'<small title="Vuole un messaggio WhatsApp">'+WA_ICO+'</small>';
+const SMS_ICO='<svg class="wai" viewBox="0 0 24 24" width="15" height="15" aria-label="SMS"><path fill="#1E6FD9" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><circle cx="8" cy="10.5" r="1.5" fill="#fff"/><circle cx="12" cy="10.5" r="1.5" fill="#fff"/><circle cx="16" cy="10.5" r="1.5" fill="#fff"/></svg>';
+const avIco=c=>c.av==="tel"?'<small title="Vuole essere chiamato">📞</small>':c.av==="sms"?'<small title="Vuole un SMS">'+SMS_ICO+'</small>':'<small title="Vuole un messaggio WhatsApp">'+WA_ICO+'</small>';
 /* Come vuole essere avvisato: WhatsApp, telefono o SMS (il preferito è il tasto giallo) */
-const avLab=c=>({tel:"📞 Telefono",sms:"✉️ SMS"})[c.av]||"💬 WhatsApp";
+const avLab=c=>({tel:"📞 Telefono",sms:SMS_ICO+" SMS"})[c.av]||WA_ICO+" WhatsApp";
 function smsLink(tel,msg){return "sms:+"+waNum(tel)+(msg?"?body="+encodeURIComponent(msg):"")}
-function avBtns(c,msg){const av=c.av||"wa",B={wa:`<a class="${av==="wa"?"cta":"gh"}" target="whatsapp" rel="noopener" href="${waLink(c.tel,msg)}">💬 ${msg?"Pronta su ":""}WhatsApp</a>`,tel:`<a class="${av==="tel"?"cta":"gh"}" href="tel:${esc(telD(c.tel))}">📞 Chiama</a>`,sms:`<a class="${av==="sms"?"cta":"gh"}" href="${smsLink(c.tel,msg)}">✉️ ${msg?"Pronta via ":""}SMS</a>`};return `<div class="k2 k3">${[av,...["wa","tel","sms"].filter(x=>x!==av)].map(k=>B[k]).join("")}</div>`}
+function avBtns(c,msg){const av=c.av||"wa",B={wa:`<a class="${av==="wa"?"cta":"gh"}" target="whatsapp" rel="noopener" href="${waLink(c.tel,msg)}">${WA_ICO} ${msg?"Pronta su ":""}WhatsApp</a>`,tel:`<a class="${av==="tel"?"cta":"gh"}" href="tel:${esc(telD(c.tel))}">📞 Chiama</a>`,sms:`<a class="${av==="sms"?"cta":"gh"}" href="${smsLink(c.tel,msg)}">${SMS_ICO} ${msg?"Pronta via ":""}SMS</a>`};return `<div class="k2 k3">${[av,...["wa","tel","sms"].filter(x=>x!==av)].map(k=>B[k]).join("")}</div>`}
 function openCli(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c0=cliOf(i);let sel=c0?c0.id:null;
   const legacy=!c0&&i.c?i.c:"";
   sheet(`<h2>Cliente · bici N° ${esc(i.n||"")}</h2>
@@ -243,7 +244,7 @@ function openCli(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c0=cl
   <label class="cf">Cognome<input id="k-cg" value="${esc(c0?c0.cg:legacy)}" autocomplete="off"></label>
   <label class="cf">Nome <small>(facoltativo)</small><input id="k-nm" value="${esc(c0?c0.nm||"":"")}" autocomplete="off"></label>
   <label class="cf">Telefono<input id="k-tel" type="tel" inputmode="tel" value="${esc(c0?c0.tel||"":"")}" autocomplete="off"></label>
-  <div class="cf">Come vuole essere avvisato<div class="tpg avg">${[["wa","💬 WhatsApp"],["tel","📞 Telefono"],["sms","✉️ SMS"]].map(([k,l])=>`<button type="button" data-av="${k}" class="${((c0&&c0.av)||"wa")===k?"on":""}">${l}</button>`).join("")}</div></div>
+  <div class="cf">Come vuole essere avvisato<div class="tpg avg">${[["wa",WA_ICO+" WhatsApp"],["tel","📞 Telefono"],["sms",SMS_ICO+" SMS"]].map(([k,l])=>`<button type="button" data-av="${k}" class="${((c0&&c0.av)||"wa")===k?"on":""}">${l}</button>`).join("")}</div></div>
   <label class="ck"><input type="checkbox" id="k-ok" ${!c0||c0.ok!==false?"checked":""}> Acconsente a essere avvisato quando la bici è pronta</label>
   <div id="k-sg"></div>
   <button class="cta" id="k-s">Salva</button>
@@ -273,7 +274,7 @@ function renderCli(){const f=cvQ,L=S.cl.filter(c=>!f||nz(cliName(c)+" "+(c.tel||
   if(!c){$("#cvd").innerHTML=`<div class="cve">👤<p>Scegli un cliente dall'elenco per vedere i suoi dati e lo storico delle riparazioni.</p></div>`;return}
   const B=cliBikes(c),tot=B.reduce((a,i)=>a+cost(i),0);
   $("#cvd").innerHTML=`<div class="cvh"><h2>${esc(cliName(c))}</h2>${c.tel?`<p class="avp">Preferisce: <b>${avLab(c)}</b></p>`+avBtns(c,""):""}</div>
-  <div class="cvf"><label class="cf">Cognome<input id="cv-cg" value="${esc(c.cg)}" autocomplete="off"></label><label class="cf">Nome <small>(facoltativo)</small><input id="cv-nm" value="${esc(c.nm||"")}" autocomplete="off"></label><label class="cf">Telefono<input id="cv-tel" type="tel" value="${esc(c.tel||"")}" autocomplete="off"></label><div class="cf cfa">Come vuole essere avvisato<div class="tpg avg">${[["wa","💬 WhatsApp"],["tel","📞 Telefono"],["sms","✉️ SMS"]].map(([k,l])=>`<button type="button" data-av="${k}" class="${(c.av||"wa")===k?"on":""}">${l}</button>`).join("")}</div></div>
+  <div class="cvf"><label class="cf">Cognome<input id="cv-cg" value="${esc(c.cg)}" autocomplete="off"></label><label class="cf">Nome <small>(facoltativo)</small><input id="cv-nm" value="${esc(c.nm||"")}" autocomplete="off"></label><label class="cf">Telefono<input id="cv-tel" type="tel" value="${esc(c.tel||"")}" autocomplete="off"></label><div class="cf cfa">Come vuole essere avvisato<div class="tpg avg">${[["wa",WA_ICO+" WhatsApp"],["tel","📞 Telefono"],["sms",SMS_ICO+" SMS"]].map(([k,l])=>`<button type="button" data-av="${k}" class="${(c.av||"wa")===k?"on":""}">${l}</button>`).join("")}</div></div>
   <label class="ck"><input type="checkbox" id="cv-ok" ${c.ok!==false?"checked":""}> Acconsente a essere avvisato quando la bici è pronta</label>
   <div class="cvb"><button class="cta" id="cv-s">Salva modifiche</button><button class="gh" id="cv-d">🗑 Elimina cliente</button></div></div>
   <h3 class="sth">Storico riparazioni · ${B.length} bici · ${eur(tot)}</h3>
