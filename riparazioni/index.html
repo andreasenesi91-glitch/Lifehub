@@ -77,6 +77,7 @@ tr[data-sep] td{border-top:3px solid var(--ac)}
 .add{display:block;width:100%;background:var(--card2);border:0;border-top:1px dashed var(--ln);padding:13px;font-weight:700;color:var(--act);font-size:15px}
 .em{text-align:center;color:var(--mut);padding:26px 10px}
 #fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--ac);color:#111;border:0;border-radius:30px;padding:14px 20px;font-weight:800;font-size:16px;box-shadow:0 6px 20px #0008;z-index:8}
+@media(min-width:900px){#fab{width:46px;height:46px;padding:0;border-radius:50%;font-size:26px;line-height:46px;right:max(6px,calc((100vw - 1252px)/2 - 52px));bottom:18px}#fab .fbt{display:none}.w{padding-right:max(14px,calc(66px - (100vw - 1280px)/2))}}
 #ov{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}#ov[hidden]{display:none}
 #sh{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:20px;padding:18px;border:1px solid var(--ln)}
 #sh h2{font-size:20px;margin-bottom:10px}#sh p{color:var(--mut);font-size:14px;margin-bottom:8px}
@@ -113,7 +114,7 @@ tr[data-sep] td{border-top:3px solid var(--ac)}
 <thead><tr><th>Cognome e nome</th><th>Dal</th><th>Al</th><th>Prezzo €</th><th>Pagato</th><th>Note</th><th></th></tr></thead>
 <tbody id="dtb"></tbody></table><button class="add" id="dadd">＋ Aggiungi un deposito</button></div>
 </div>
-<button id="fab">＋ Nuova bici</button>
+<button id="fab" title="Nuova bici">＋<span class="fbt"> Nuova bici</span></button>
 <div id="ov" hidden><div id="sh"></div></div>
 <div id="toast" hidden></div>
 <input type="file" id="imp" accept=".json,application/json" hidden>
@@ -284,7 +285,7 @@ const dayLoad=(d,ex)=>S.items.filter(x=>x.id!==ex&&!x.rt&&(x.dc||"").slice(0,10)
 const dLab=d=>{const k=wdn(d);return(["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][k]||"")+" "+fmtD(d)};
 document.addEventListener("focusin",e=>{const el=e.target;if(el.dataset&&el.dataset.k==="dcd")el.dataset.prev=el.value});
 /* Data scritta da tastiera: 23 → 23 di questo mese (o del prossimo se è passato), 23/12, 2312, 23/12/26 */
-function normD(v){v=(v||"").trim().toLowerCase();if(!v)return "";let g,m=null,y=null;const MN=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"],w=v.match(/^(\d{1,2})\s*([a-zà]{3,})\.?\s*(\d{2}|\d{4})?$/);if(w){const k=MN.indexOf(w[2].slice(0,3));if(k<0)return null;v=w[1]+"/"+(k+1)+(w[3]?"/"+w[3]:"")}const p=v.split(/[\/.\-\s]+/).filter(Boolean);
+function normD(v){v=(v||"").trim().toLowerCase();if(!v)return "";if(v==="oggi"||v==="domani"){const D=new Date();if(v==="domani")D.setDate(D.getDate()+1);return D.getFullYear()+"-"+String(D.getMonth()+1).padStart(2,"0")+"-"+String(D.getDate()).padStart(2,"0")}let g,m=null,y=null;const MN=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"],w=v.match(/^(\d{1,2})\s*([a-zà]{3,})\.?\s*(\d{2}|\d{4})?$/);if(w){const k=MN.indexOf(w[2].slice(0,3));if(k<0)return null;v=w[1]+"/"+(k+1)+(w[3]?"/"+w[3]:"")}const p=v.split(/[\/.\-\s]+/).filter(Boolean);
   if(p.length>1){if(p.some(x=>!/^\d+$/.test(x)))return null;g=+p[0];m=+p[1];if(p[2])y=+p[2]}else if(/^\d+$/.test(v)){if(v.length<=2)g=+v;else if(v.length<=4){g=+v.slice(0,v.length-2);m=+v.slice(-2)}else if(v.length===6||v.length===8){g=+v.slice(0,2);m=+v.slice(2,4);y=+v.slice(4)}else return null}else return null;
   if(y!=null&&y<100)y+=2000;const T=new Date(),t0=new Date(T.getFullYear(),T.getMonth(),T.getDate());
   let D;if(m==null){D=new Date(T.getFullYear(),T.getMonth(),g);if(D<t0)D=new Date(T.getFullYear(),T.getMonth()+1,g)}else if(y==null){D=new Date(T.getFullYear(),m-1,g);if(D.getMonth()===m-1&&(t0-D)>60*864e5)D=new Date(T.getFullYear()+1,m-1,g)}else D=new Date(y,m-1,g);
