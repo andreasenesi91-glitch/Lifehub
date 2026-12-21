@@ -139,10 +139,10 @@ const BONUS=50,half=v=>Math.floor((+v||0)/2);
 function relGroups(team){const out=[],seen=new Set(),info=new Map((D.list?.pl||[]).concat(D.list?.ced||[]).map(p=>[nz(p.n),p]));
   D.rel.forEach(r=>{if(r.team!==team)return;if(r.blk){const k=r.blk+"|"+r.at;if(seen.has(k))return;seen.add(k);const g=D.rel.filter(x=>x.team===team&&x.blk===r.blk&&x.at===r.at);out.push({r:"P",n:`Blocco portieri ${r.blk} (${g.map(x=>x.n).join(", ")})`,pz:+r.pz||0})}
     else out.push({r:(info.get(nz(r.n))||{}).r||"",n:r.n,pz:+r.pz||0})});return out.sort((a,b)=>"PDCA".indexOf(a.r)-"PDCA".indexOf(b.r))}
-function teamTot(team){const c=+D.cred[team]||0,g=relGroups(team),rim=g.reduce((a,x)=>a+half(x.pz),0);return{c,g,rim,tot:c+rim+BONUS}}
-function summarySheet(L,name){const teams=L===-1?D.rose.teams.map(t=>t.name):D.leagues[L].teams,rows=[[`Riepilogo svincoli · ${name}`],[`Totale = crediti rimasti + 50% degli svincoli (per difetto) + ${BONUS} a squadra`]],st={0:2};
+function teamTot(team){const c=+D.cred[team]||0,g=relGroups(team),sv=g.reduce((a,x)=>a+(+x.pz||0),0),rim=half(sv);return{c,g,sv,rim,tot:c+rim+BONUS}}
+function summarySheet(L,name){const teams=L===-1?D.rose.teams.map(t=>t.name):D.leagues[L].teams,rows=[[`Riepilogo svincoli · ${name}`],[`Totale = crediti rimasti + 50% del totale svincoli (per difetto) + ${BONUS} a squadra`]],st={0:2};
   teams.forEach(t=>{const T=teamTot(t);rows.push([]);st[rows.length]=12;rows.push([t," "," "," "]);rows.push(["Crediti rimasti","","",T.c]);
-    if(T.g.length){st[rows.length]=7;rows.push(["Svincolato","Ruolo","Prezzo","Rimborso 50%"]);T.g.forEach(x=>{if("PDCA".includes(x.r)&&x.r)st[rows.length]=8+"PDCA".indexOf(x.r);rows.push([x.n,x.r,x.pz,half(x.pz)])})}
+    if(T.g.length){st[rows.length]=7;rows.push(["Svincolato","Ruolo","","Prezzo"]);T.g.forEach(x=>{if("PDCA".includes(x.r)&&x.r)st[rows.length]=8+"PDCA".indexOf(x.r);rows.push([x.n,x.r,"",x.pz])});rows.push(["Totale svincoli","","",T.sv]);rows.push(["50% del totale (per difetto)","","",T.rim])}
     else rows.push(["Nessuno svincolo"]);
     rows.push(["Bonus","","",BONUS]);st[rows.length]=1;rows.push(["TOTALE","","",T.tot])});
   return{name:"Riepilogo svincoli",rows,st,cols:[50,7,9,13]}}
@@ -219,7 +219,7 @@ function rRel(){if(!D.rose)return`<div class="card"><p>Prima carica il file dell
   return`<div class="card"><h3>Svincola un giocatore</h3><p>Il giocatore esce dalla squadra e finisce subito tra gli svincolati della sua lega.</p>
   <label class="fl">Squadra<select id="rt"><option value="">— scegli la squadra —</option>${opt}</select></label>
   ${T?`<label class="fl">Crediti rimasti di ${esc(T.name)}<input id="rc" type="text" inputmode="numeric" value="${esc(D.cred[T.name]??"")}" placeholder="es. 30" autocomplete="off"></label>
-  ${(x=>`<div class="tot"><span>Crediti ${x.c}</span><span>+ svincoli 50% ${x.rim}</span><span>+ bonus ${BONUS}</span><b>= ${x.tot}</b></div>`)(teamTot(T.name))}
+  ${(x=>`<div class="tot"><span>Crediti ${x.c}</span><span>+ 50% di ${x.sv} svincoli = ${x.rim}</span><span>+ bonus ${BONUS}</span><b>= ${x.tot}</b></div>`)(teamTot(T.name))}
   <label class="fl">Giocatore<select id="rp"><option value="">— scegli il giocatore —</option>${(()=>{const gk=pls.filter(p=>(info.get(nz(p.n))||{}).r==="P"),cl=[...new Set(gk.map(p=>info.get(nz(p.n)).sq))];return cl.length?`<optgroup label="Portieri (a blocco)">${cl.map(c=>{const g=gk.filter(p=>info.get(nz(p.n)).sq===c);return`<option value="BLK:${esc(c)}">Blocco ${esc(c)}: ${esc(g.map(p=>p.n).join(", "))} · pagato ${g.reduce((a,p)=>a+p.c,0)}</option>`}).join("")}</optgroup>`:""})()}${"DCA".split("").map(r=>{const g=pls.filter(p=>(info.get(nz(p.n))||{}).r===r);return g.length?`<optgroup label="${RN[r]}">${g.map(p=>`<option value="${esc(p.n)}">${esc(p.n)}${(info.get(nz(p.n))||{}).sq?" ("+esc(info.get(nz(p.n)).sq)+")":""} · pagato ${p.c}</option>`).join("")}</optgroup>`:""}).join("")}${(g=>g.length?`<optgroup label="Altri">${g.map(p=>`<option value="${esc(p.n)}">${esc(p.n)}</option>`).join("")}</optgroup>`:"")(pls.filter(p=>!info.get(nz(p.n))))}</select></label>
   <label class="fl">Prezzo dello svincolo (crediti)<input id="rz" type="text" inputmode="numeric" placeholder="si compila con quanto è stato pagato" autocomplete="off"></label>
   <button class="btn" data-rel>✂️ Svincola</button>`:""}</div>
