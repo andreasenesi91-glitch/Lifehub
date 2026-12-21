@@ -63,6 +63,13 @@ nav button.on{color:var(--ac)}
 const $=(q,r=document)=>r.querySelector(q),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY="fs_v1";let D;try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){D={}}
 D.leagues=D.leagues||[1,2,3,4].map(n=>({name:"Lega "+n,teams:[]}));
+/* Divisione delle leghe di Fantapatty (si applica da sola se non hai ancora assegnato nessuna squadra) */
+const DEF=[["Serie A",["Real Targaryen","Spellacapretti","Mushroom Rangers","fc torpedine","Moba srl","FC Chiavo Veronica","Zeus JR","Atletico Madrink","Atletico La JoYa","A.C. Inghiale"]],
+ ["Serie B",["NMTiraggir","CR Fiasco da Gama","AC TUA","Attento Che Gyasi","BOBQ TEAM","Dunder Mifflin INC","Gotham City","REAL ALCOLIZZATI","Real Panin","Venturas ac"]],
+ ["Serie C",["Alexa Bliss United","AS Sporting Floris","Compagni di merende","Deportivo la Scarogna","Fantapuelpo","I MURATORI","mai una gioia","Pro Secco","Sbronzi di Riace","TETTENHAM"]],
+ ["Serie D",["Bayer Neverlosen","Boh","Cigno di Zenica","DEPORTIVO PDM","Goebbels di NotreDame","I Maestri","Pirati della Versilia","ROONEY TUNES","timmyteam","TRONO DI SPIAZE"]]];
+function applyDef(force){if(!D.rose)return false;if(!force&&D.leagues.some(L=>L.teams.length))return false;const have=new Map(D.rose.teams.map(t=>[nz(t.name),t.name]));
+  D.leagues=DEF.map(([name,T])=>({name,teams:T.map(n=>have.get(nz(n))).filter(Boolean)}));D.lg=lg=0;save();return true}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Memoria piena: non salvato")}};
 let tab="list",lg=D.lg??-1,role="",sort=D.sort||"n",q="";
 const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
@@ -97,7 +104,7 @@ async function loadFiles(files){let msg=[];for(const f of files){try{const sh=aw
   if(t.length){D.rose={teams:t,file:f.name,at:Date.now()};msg.push(`Rose: ${t.length} squadre`);continue}
   const l=parseList(sh);if(l){D.list={...l,file:f.name,at:Date.now()};msg.push(`Listone: ${l.pl.length} giocatori`);continue}
   msg.push(`${f.name}: non riconosciuto`)}catch(e){msg.push(`${f.name}: ${e.message}`)}}
-  const names=new Set((D.rose?.teams||[]).map(t=>t.name));D.leagues.forEach(L=>L.teams=L.teams.filter(n=>names.has(n)));save();toast(msg.join(" · "));render()}
+  const names=new Set((D.rose?.teams||[]).map(t=>t.name));D.leagues.forEach(L=>L.teams=L.teams.filter(n=>names.has(n)));applyDef(false);save();toast(msg.join(" · "));render()}
 $("#fi").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)loadFiles(f)};
 
 /* ---------- creazione file Excel ---------- */
@@ -151,17 +158,17 @@ function rSet(){const d=t=>t?new Date(t).toLocaleDateString("it-IT",{day:"numeri
   const where=n=>D.leagues.findIndex(L=>L.teams.includes(n));
   return`<div class="card"><h3>File</h3><p>Rose: ${D.rose?`<span class="ok">${D.rose.teams.length} squadre</span> · ${d(D.rose.at)}`:"non caricate"}</p><p>Listone: ${D.list?`<span class="ok">${D.list.pl.length} giocatori</span> · ${d(D.list.at)}`:"non caricato"}</p>
   <p style="margin-top:6px">Quando cambiano le rose o le quotazioni, ricarica i file: le leghe restano impostate.</p><button class="btn" data-up>📂 Carica o aggiorna i file</button></div>
-  <div class="card"><h3>Leghe</h3><p>Tocca le squadre per metterle nella lega (ogni squadra può stare in una sola lega).</p>${T.length?D.leagues.map((L,i)=>`<div class="lg"><input data-ln="${i}" value="${esc(L.name)}"><div class="tm">${T.map(n=>{const w=where(n);return`<label class="${w===i?"on":w>=0?"dis":""}"><input type="checkbox" data-lt="${i}" value="${esc(n)}" ${w===i?"checked":""} ${w>=0&&w!==i?"disabled":""}>${esc(n)}${(D.rose.teams.find(t=>t.name===n)||{pl:[]}).pl.length?"":" (vuota)"}</label>`}).join("")}</div><p style="margin-top:6px">${L.teams.length} squadre</p></div>`).join(""):`<p style="margin-top:8px">Prima carica il file delle rose.</p>`}</div>`}
+  <div class="card"><h3>Leghe</h3><p>Tocca le squadre per metterle nella lega (ogni squadra può stare in una sola lega).</p>${D.rose?`<button class="btn gh" data-def>↺ Rimetti la divisione Serie A, B, C, D</button>`:""}${T.length?D.leagues.map((L,i)=>`<div class="lg"><input data-ln="${i}" value="${esc(L.name)}"><div class="tm">${T.map(n=>{const w=where(n);return`<label class="${w===i?"on":w>=0?"dis":""}"><input type="checkbox" data-lt="${i}" value="${esc(n)}" ${w===i?"checked":""} ${w>=0&&w!==i?"disabled":""}>${esc(n)}${(D.rose.teams.find(t=>t.name===n)||{pl:[]}).pl.length?"":" (vuota)"}</label>`}).join("")}</div><p style="margin-top:6px">${L.teams.length} squadre</p></div>`).join(""):`<p style="margin-top:8px">Prima carica il file delle rose.</p>`}</div>`}
 function render(){$("#sub").textContent=D.list&&D.rose?`${D.rose.teams.length} squadre · ${D.list.pl.length} giocatori nel listone`:"Carica rose e listone per iniziare";
   $("#main").innerHTML=tab==="list"?rList():rSet();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   const qi=$("#q");if(qi){qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const n=$("#q");n.focus();n.setSelectionRange(p,p)}}
   const so=$("#so");if(so)so.onchange=()=>{sort=D.sort=so.value;save();render()}}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-t],[data-up],[data-lg],[data-r],[data-ex]");if(!t)return;if(t.hasAttribute("data-ex")){exportX();return}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-t],[data-up],[data-lg],[data-r],[data-ex],[data-def]");if(!t)return;if(t.hasAttribute("data-def")){if(confirm("Rimettere le 4 leghe come all'inizio (Serie A, B, C, D)?")){applyDef(true);render();toast("Leghe ripristinate")}return}if(t.hasAttribute("data-ex")){exportX();return}
   if(t.dataset.t){tab=t.dataset.t;render();scrollTo(0,0)}else if(t.hasAttribute("data-up"))$("#fi").click();
   else if(t.dataset.lg!=null){lg=D.lg=+t.dataset.lg;save();render()}else if(t.dataset.r!=null){role=t.dataset.r;render()}});
 document.addEventListener("change",e=>{const c=e.target;if(c.dataset.lt!=null){const L=D.leagues[+c.dataset.lt];L.teams=L.teams.filter(n=>n!==c.value);if(c.checked)L.teams.push(c.value);if(lg>=0&&!D.leagues[lg].teams.length)lg=D.lg=-1;save();render()}
   else if(c.dataset.ln!=null){D.leagues[+c.dataset.ln].name=c.value.trim()||"Lega "+(+c.dataset.ln+1);save()}});
-if(lg>=0&&!(D.leagues[lg]&&D.leagues[lg].teams.length)){const f=D.leagues.findIndex(L=>L.teams.length);lg=f}
+applyDef(false);if(lg>=0&&!(D.leagues[lg]&&D.leagues[lg].teams.length)){const f=D.leagues.findIndex(L=>L.teams.length);lg=f}
 render();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
