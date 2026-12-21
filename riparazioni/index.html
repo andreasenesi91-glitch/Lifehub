@@ -56,10 +56,11 @@ td.clc{padding:0}.clb{display:block;width:100%;min-height:44px;text-align:left;b
 .cvd{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:18px 22px;height:calc(100vh - 110px);overflow:auto}
 .cve{height:100%;display:grid;place-content:center;text-align:center;color:var(--mut);font-size:40px}.cve p{font-size:15px;margin-top:8px}
 .cvh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.cvh h2{font-size:24px}.cvh .k2{margin:0;min-width:260px}
-.cvf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px;margin-top:6px}.cvf .ck,.cvf .cvb{grid-column:1/-1}.cvb{display:flex;gap:10px}.cvb button{margin:0!important;width:auto!important;padding:10px 22px}
+.cvf .cfa{grid-column:1/-1;max-width:560px}.cvf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px;margin-top:6px}.cvf .ck,.cvf .cvb{grid-column:1/-1}.cvb{display:flex;gap:10px}.cvb button{margin:0!important;width:auto!important;padding:10px 22px}
 .cvt{width:100%;border-collapse:collapse;font-size:14px}.cvt th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);border-bottom:1px solid var(--ln);padding:6px 8px}.cvt td{border-bottom:1px solid var(--ln);padding:8px;vertical-align:top}.cvt td.r{text-align:right;font-weight:700;white-space:nowrap}
 .gh.sm{padding:4px 10px!important;margin:0!important;width:auto!important;font-size:12.5px}
 tr.hl td{background:#FFF2A8!important;transition:background .3s}
+.k3{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:8px}.k3 a{text-align:center;text-decoration:none;display:block;color:var(--ink)}.avp{margin:4px 0 8px;color:var(--mut)}.avg{margin-top:6px}
 .tpg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 4px}.tpg button{border:2px solid var(--ln);background:var(--card);border-radius:12px;padding:12px;font:700 16px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}.tpg button.on{border-color:#E0B800;background:#FFE45C}
 .rtg{display:block;font-style:normal;font-size:11px;font-weight:700;color:#9A6A00;text-transform:uppercase;letter-spacing:.3px}
 .gp{text-align:center}.gpi{font-size:44px}.gp h2{margin:4px 0 8px}.gp p{font-size:16px;line-height:1.45}.gp details{margin:10px 0 4px;text-align:left;font-size:14px}.gp summary{cursor:pointer;color:var(--mut);text-align:center}
@@ -229,6 +230,10 @@ const waLink=(t,msg)=>isPCw()?`https://web.whatsapp.com/send?phone=${waNum(t)}${
 const cliBikes=c=>S.items.filter(i=>i.cl===c.id).sort((a,b)=>(b.da||"").localeCompare(a.da||"")||(b.ts||0)-(a.ts||0));
 function cliMatches(cg,tel,nm){const a=nz(cg),t=telD(tel),n=nz(nm||"");if(!a&&t.length<3)return[];return S.cl.filter(c=>(t.length>=3&&telD(c.tel).includes(t))||(a&&nz(c.cg).startsWith(a)&&(!n||nz(c.nm).startsWith(n)))).slice(0,6)}
 function readyMsg(i,c){const d=due(i),tot=cost(i);return `Buongiorno ${cliName(c)||""}, ${i.tp==="ruota"?"la sua ruota è pronta":i.tp==="carr"?"la sua carrozzella è pronta":"la sua bici è pronta"} per il ritiro${d>0?". Da pagare: "+eur(d):tot>0?". Totale: "+eur(tot):""}. Bike & Scooter Lab`}
+/* Come vuole essere avvisato: WhatsApp, telefono o SMS (il preferito è il tasto giallo) */
+const avLab=c=>({tel:"📞 Telefono",sms:"✉️ SMS"})[c.av]||"💬 WhatsApp";
+function smsLink(tel,msg){return "sms:+"+waNum(tel)+(msg?"?body="+encodeURIComponent(msg):"")}
+function avBtns(c,msg){const av=c.av||"wa",B={wa:`<a class="${av==="wa"?"cta":"gh"}" target="whatsapp" rel="noopener" href="${waLink(c.tel,msg)}">💬 ${msg?"Pronta su ":""}WhatsApp</a>`,tel:`<a class="${av==="tel"?"cta":"gh"}" href="tel:${esc(telD(c.tel))}">📞 Chiama</a>`,sms:`<a class="${av==="sms"?"cta":"gh"}" href="${smsLink(c.tel,msg)}">✉️ ${msg?"Pronta via ":""}SMS</a>`};return `<div class="k2 k3">${[av,...["wa","tel","sms"].filter(x=>x!==av)].map(k=>B[k]).join("")}</div>`}
 function openCli(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c0=cliOf(i);let sel=c0?c0.id:null;
   const legacy=!c0&&i.c?i.c:"";
   sheet(`<h2>Cliente · bici N° ${esc(i.n||"")}</h2>
@@ -236,23 +241,24 @@ function openCli(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c0=cl
   <label class="cf">Cognome<input id="k-cg" value="${esc(c0?c0.cg:legacy)}" autocomplete="off"></label>
   <label class="cf">Nome <small>(facoltativo)</small><input id="k-nm" value="${esc(c0?c0.nm||"":"")}" autocomplete="off"></label>
   <label class="cf">Telefono<input id="k-tel" type="tel" inputmode="tel" value="${esc(c0?c0.tel||"":"")}" autocomplete="off"></label>
+  <div class="cf">Come vuole essere avvisato<div class="tpg avg">${[["wa","💬 WhatsApp"],["tel","📞 Telefono"],["sms","✉️ SMS"]].map(([k,l])=>`<button type="button" data-av="${k}" class="${((c0&&c0.av)||"wa")===k?"on":""}">${l}</button>`).join("")}</div></div>
   <label class="ck"><input type="checkbox" id="k-ok" ${!c0||c0.ok!==false?"checked":""}> Acconsente a essere avvisato quando la bici è pronta</label>
   <div id="k-sg"></div>
   <button class="cta" id="k-s">Salva</button>
-  ${c0&&c0.tel?`<div class="k2"><a class="gh" target="whatsapp" rel="noopener" href="${waLink(c0.tel,readyMsg(i,c0))}">📲 Bici pronta su WhatsApp</a><a class="gh" href="tel:${esc(telD(c0.tel))}">📞 Chiama</a></div>`:""}
+  ${c0&&c0.tel?avBtns(c0,readyMsg(i,c0)):""}
   ${c0?`<button class="gh" id="k-st">📋 Storico di ${esc(cliName(c0))} (${cliBikes(c0).length})</button><button class="gh" id="k-un">Togli il cliente da questa bici</button>`:""}
   <button class="gh" id="k-x">Chiudi</button>`);
   const sg=()=>{const L=cliMatches($("#k-cg").value,$("#k-tel").value,$("#k-nm").value).filter(c=>c.id!==sel);
     $("#k-sg").innerHTML=L.length?`<p class="mu" style="margin:8px 0 4px">Clienti già registrati:</p>${L.map(c=>`<button class="sgb" data-sg="${c.id}"><b>${esc(cliName(c))}</b><small>${esc(c.tel||"senza telefono")} · ${cliBikes(c).length} bici</small></button>`).join("")}`:""};
   ["#k-cg","#k-nm","#k-tel"].forEach(q=>$(q).addEventListener("input",()=>{if(sel&&q!=="#k-tel"){const c=S.cl.find(x=>x.id===sel);if(c&&nz(c.cg)!==nz($("#k-cg").value))sel=null}sg()}));sg();
-  $("#k-sg").onclick=e=>{const b=e.target.closest("[data-sg]");if(!b)return;const c=S.cl.find(x=>x.id===b.dataset.sg);if(!c)return;sel=c.id;$("#k-cg").value=c.cg;$("#k-nm").value=c.nm||"";$("#k-tel").value=c.tel||"";$("#k-ok").checked=c.ok!==false;sg()};
+  $("#k-sg").onclick=e=>{const b=e.target.closest("[data-sg]");if(!b)return;const c=S.cl.find(x=>x.id===b.dataset.sg);if(!c)return;sel=c.id;$("#k-cg").value=c.cg;$("#k-nm").value=c.nm||"";$("#k-tel").value=c.tel||"";$("#k-ok").checked=c.ok!==false;document.querySelectorAll(".avg button").forEach(x=>x.classList.toggle("on",x.dataset.av===(c.av||"wa")));sg()};
   const st0=JSON.stringify([$("#k-cg").value,$("#k-nm").value,$("#k-tel").value]);onClose=()=>JSON.stringify([$("#k-cg").value,$("#k-nm").value,$("#k-tel").value])===st0||confirm("Chiudere senza salvare i dati del cliente?");
   $("#k-x").onclick=tryClose;$("#k-cg").focus();
-  let tp=i.tp==="ruota"||i.tp==="carr"?i.tp:"";document.querySelector(".tpg").onclick=e=>{const b=e.target.closest("[data-tp]");if(!b)return;tp=b.dataset.tp;document.querySelectorAll(".tpg button").forEach(x=>x.classList.toggle("on",x===b))};
-  $("#k-s").onclick=()=>{const cg=$("#k-cg").value.trim(),nm=$("#k-nm").value.trim(),tel=$("#k-tel").value.trim(),ok=$("#k-ok").checked;
+  document.querySelector(".avg").onclick=e=>{const b=e.target.closest("[data-av]");if(!b)return;document.querySelectorAll(".avg button").forEach(x=>x.classList.toggle("on",x===b))};let tp=i.tp==="ruota"||i.tp==="carr"?i.tp:"";document.querySelector(".tpg").onclick=e=>{const b=e.target.closest("[data-tp]");if(!b)return;tp=b.dataset.tp;document.querySelectorAll(".tpg button").forEach(x=>x.classList.toggle("on",x===b))};
+  $("#k-s").onclick=()=>{const av=(document.querySelector(".avg .on")||{}).dataset?.av||"wa",cg=$("#k-cg").value.trim(),nm=$("#k-nm").value.trim(),tel=$("#k-tel").value.trim(),ok=$("#k-ok").checked;
     if(tp)i.tp=tp;else delete i.tp;if(!cg){if(!i.cl){save();closeSheet();render();toast(tp==="ruota"?"Segnata come solo ruota":tp==="carr"?"Segnata come carrozzella":"Segnata come bici");return}toast("Scrivi almeno il cognome");$("#k-cg").focus();return}
     let c=sel?S.cl.find(x=>x.id===sel):null;if(!c&&telD(tel).length>=6)c=S.cl.find(x=>telD(x.tel)===telD(tel));
-    if(c){Object.assign(c,{cg,nm,tel,ok})}else{c={id:uid(),cg,nm,tel,ok,ts:Date.now()};S.cl.push(c)}
+    if(c){Object.assign(c,{cg,nm,tel,ok,av})}else{c={id:uid(),cg,nm,tel,ok,av,ts:Date.now()};S.cl.push(c)}
     i.cl=c.id;S.items.forEach(x=>{if(x.cl===c.id)x.c=cliName(c)});save();closeSheet();render();toast("Cliente salvato")};
   const st=$("#k-st");if(st)st.onclick=()=>{closeSheet();openCliCard(c0.id)};
   const un=$("#k-un");if(un)un.onclick=()=>{if(!confirm("Togliere il cliente da questa bici? Il cliente resta nella sezione Clienti."))return;delete i.cl;i.c="";save();closeSheet();render()}}
@@ -264,13 +270,14 @@ function renderCli(){const f=cvQ,L=S.cl.filter(c=>!f||nz(cliName(c)+" "+(c.tel||
   const c=S.cl.find(x=>x.id===cvSel);
   if(!c){$("#cvd").innerHTML=`<div class="cve">👤<p>Scegli un cliente dall'elenco per vedere i suoi dati e lo storico delle riparazioni.</p></div>`;return}
   const B=cliBikes(c),tot=B.reduce((a,i)=>a+cost(i),0);
-  $("#cvd").innerHTML=`<div class="cvh"><h2>${esc(cliName(c))}</h2><div class="k2">${c.tel?`<a class="gh" target="whatsapp" rel="noopener" href="${waLink(c.tel)}">💬 WhatsApp</a><a class="gh" href="tel:${esc(telD(c.tel))}">📞 Chiama</a>`:""}</div></div>
-  <div class="cvf"><label class="cf">Cognome<input id="cv-cg" value="${esc(c.cg)}" autocomplete="off"></label><label class="cf">Nome <small>(facoltativo)</small><input id="cv-nm" value="${esc(c.nm||"")}" autocomplete="off"></label><label class="cf">Telefono<input id="cv-tel" type="tel" value="${esc(c.tel||"")}" autocomplete="off"></label>
+  $("#cvd").innerHTML=`<div class="cvh"><h2>${esc(cliName(c))}</h2>${c.tel?`<p class="avp">Preferisce: <b>${avLab(c)}</b></p>`+avBtns(c,""):""}</div>
+  <div class="cvf"><label class="cf">Cognome<input id="cv-cg" value="${esc(c.cg)}" autocomplete="off"></label><label class="cf">Nome <small>(facoltativo)</small><input id="cv-nm" value="${esc(c.nm||"")}" autocomplete="off"></label><label class="cf">Telefono<input id="cv-tel" type="tel" value="${esc(c.tel||"")}" autocomplete="off"></label><div class="cf cfa">Come vuole essere avvisato<div class="tpg avg">${[["wa","💬 WhatsApp"],["tel","📞 Telefono"],["sms","✉️ SMS"]].map(([k,l])=>`<button type="button" data-av="${k}" class="${(c.av||"wa")===k?"on":""}">${l}</button>`).join("")}</div></div>
   <label class="ck"><input type="checkbox" id="cv-ok" ${c.ok!==false?"checked":""}> Acconsente a essere avvisato quando la bici è pronta</label>
   <div class="cvb"><button class="cta" id="cv-s">Salva modifiche</button><button class="gh" id="cv-d">🗑 Elimina cliente</button></div></div>
   <h3 class="sth">Storico riparazioni · ${B.length} bici · ${eur(tot)}</h3>
   <table class="cvt"><thead><tr><th>N° bici</th><th>Arrivo</th><th>Lavori</th><th>Spesa</th><th>Stato</th><th></th></tr></thead><tbody>${B.map(i=>`<tr><td><b>${esc(i.n||"")}</b>${i.tp==="ruota"?" <small>⭕ ruota</small>":i.tp==="carr"?" <small>♿ carrozzella</small>":""}</td><td>${esc(fmtD(i.da))}</td><td>${esc(i.lv||"—")}</td><td class="r">${cost(i)?eur(cost(i)):""}</td><td>${i.rt?"Ritirata":due(i)>0?"Da incassare":"In negozio"}</td><td><button class="gh sm" data-go="${i.id}">Apri</button></td></tr>`).join("")||`<tr><td colspan="6" class="mu" style="padding:14px">Nessuna bici.</td></tr>`}</tbody></table>`;
-  $("#cv-s").onclick=()=>{const cg=$("#cv-cg").value.trim();if(!cg){toast("Il cognome serve");return}Object.assign(c,{cg,nm:$("#cv-nm").value.trim(),tel:$("#cv-tel").value.trim(),ok:$("#cv-ok").checked});S.items.forEach(x=>{if(x.cl===c.id)x.c=cliName(c)});save();renderCli();toast("Cliente salvato")};
+  document.querySelector("#cvd .avg").onclick=e=>{const b=e.target.closest("[data-av]");if(!b)return;document.querySelectorAll("#cvd .avg button").forEach(x=>x.classList.toggle("on",x===b))};
+  $("#cv-s").onclick=()=>{const cg=$("#cv-cg").value.trim();if(!cg){toast("Il cognome serve");return}Object.assign(c,{cg,nm:$("#cv-nm").value.trim(),tel:$("#cv-tel").value.trim(),ok:$("#cv-ok").checked,av:(document.querySelector("#cvd .avg .on")||{}).dataset?.av||"wa"});S.items.forEach(x=>{if(x.cl===c.id)x.c=cliName(c)});save();renderCli();toast("Cliente salvato")};
   $("#cv-d").onclick=()=>{if(!confirm(`Eliminare ${cliName(c)} dai clienti? Le bici restano, ma senza il collegamento al cliente.`))return;S.items.forEach(x=>{if(x.cl===c.id)delete x.cl});S.cl=S.cl.filter(x=>x.id!==c.id);cvSel=null;save();renderCli()}}
 function openClients(){setView("cli")}
 function openCliCard(id){cvSel=id;setView("cli")}
