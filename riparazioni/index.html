@@ -213,6 +213,9 @@ const cliOf=i=>i&&i.cl?S.cl.find(c=>c.id===i.cl):null;
 const cliName=c=>c?[c.cg,c.nm].filter(Boolean).join(" "):"";
 const telD=t=>String(t||"").replace(/\D/g,"");
 const waNum=t=>{let d=telD(t);if(d.startsWith("00"))d=d.slice(2);else if(d.length<=10&&d[0]==="3")d="39"+d;return d};
+const isPCw=()=>window.matchMedia&&matchMedia("(pointer:fine)").matches&&window.innerWidth>=900;
+/* Sul PC apre WhatsApp Web (sempre nella stessa scheda), sul telefono l'app */
+const waLink=(t,msg)=>isPCw()?`https://web.whatsapp.com/send?phone=${waNum(t)}${msg?"&text="+encodeURIComponent(msg):""}`:`https://wa.me/${waNum(t)}${msg?"?text="+encodeURIComponent(msg):""}`;
 const cliBikes=c=>S.items.filter(i=>i.cl===c.id).sort((a,b)=>(b.da||"").localeCompare(a.da||"")||(b.ts||0)-(a.ts||0));
 function cliMatches(cg,tel,nm){const a=nz(cg),t=telD(tel),n=nz(nm||"");if(!a&&t.length<3)return[];return S.cl.filter(c=>(t.length>=3&&telD(c.tel).includes(t))||(a&&nz(c.cg).startsWith(a)&&(!n||nz(c.nm).startsWith(n)))).slice(0,6)}
 function readyMsg(i,c){const d=due(i),tot=cost(i);return `Buongiorno ${cliName(c)||""}, la sua ${i.tp==="ruota"?"ruota":"bici"} (N° ${i.n||""}) è pronta per il ritiro${d>0?". Da pagare: "+eur(d):tot>0?". Totale: "+eur(tot):""}. Bike & Scooter Lab`}
@@ -226,7 +229,7 @@ function openCli(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c0=cl
   <label class="ck"><input type="checkbox" id="k-ok" ${!c0||c0.ok!==false?"checked":""}> Acconsente a essere avvisato quando la bici è pronta</label>
   <div id="k-sg"></div>
   <button class="cta" id="k-s">Salva</button>
-  ${c0&&c0.tel?`<div class="k2"><a class="gh" target="_blank" rel="noopener" href="https://wa.me/${waNum(c0.tel)}?text=${encodeURIComponent(readyMsg(i,c0))}">📲 Bici pronta su WhatsApp</a><a class="gh" href="tel:${esc(telD(c0.tel))}">📞 Chiama</a></div>`:""}
+  ${c0&&c0.tel?`<div class="k2"><a class="gh" target="whatsapp" rel="noopener" href="${waLink(c0.tel,readyMsg(i,c0))}">📲 Bici pronta su WhatsApp</a><a class="gh" href="tel:${esc(telD(c0.tel))}">📞 Chiama</a></div>`:""}
   ${c0?`<button class="gh" id="k-st">📋 Storico di ${esc(cliName(c0))} (${cliBikes(c0).length})</button><button class="gh" id="k-un">Togli il cliente da questa bici</button>`:""}
   <button class="gh" id="k-x">Chiudi</button>`);
   const sg=()=>{const L=cliMatches($("#k-cg").value,$("#k-tel").value,$("#k-nm").value).filter(c=>c.id!==sel);
@@ -251,7 +254,7 @@ function renderCli(){const f=cvQ,L=S.cl.filter(c=>!f||nz(cliName(c)+" "+(c.tel||
   const c=S.cl.find(x=>x.id===cvSel);
   if(!c){$("#cvd").innerHTML=`<div class="cve">👤<p>Scegli un cliente dall'elenco per vedere i suoi dati e lo storico delle riparazioni.</p></div>`;return}
   const B=cliBikes(c),tot=B.reduce((a,i)=>a+cost(i),0);
-  $("#cvd").innerHTML=`<div class="cvh"><h2>${esc(cliName(c))}</h2><div class="k2">${c.tel?`<a class="gh" target="_blank" rel="noopener" href="https://wa.me/${waNum(c.tel)}">💬 WhatsApp</a><a class="gh" href="tel:${esc(telD(c.tel))}">📞 Chiama</a>`:""}</div></div>
+  $("#cvd").innerHTML=`<div class="cvh"><h2>${esc(cliName(c))}</h2><div class="k2">${c.tel?`<a class="gh" target="whatsapp" rel="noopener" href="${waLink(c.tel)}">💬 WhatsApp</a><a class="gh" href="tel:${esc(telD(c.tel))}">📞 Chiama</a>`:""}</div></div>
   <div class="cvf"><label class="cf">Cognome<input id="cv-cg" value="${esc(c.cg)}" autocomplete="off"></label><label class="cf">Nome <small>(facoltativo)</small><input id="cv-nm" value="${esc(c.nm||"")}" autocomplete="off"></label><label class="cf">Telefono<input id="cv-tel" type="tel" value="${esc(c.tel||"")}" autocomplete="off"></label>
   <label class="ck"><input type="checkbox" id="cv-ok" ${c.ok!==false?"checked":""}> Acconsente a essere avvisato quando la bici è pronta</label>
   <div class="cvb"><button class="cta" id="cv-s">Salva modifiche</button><button class="gh" id="cv-d">🗑 Elimina cliente</button></div></div>
