@@ -231,7 +231,7 @@ function tdRow(x,showD){const w=x.d?(x.d<today()&&!x.done?"late":""):"";return `
 function rAn(){(anSeg==="nt"?rNt:rTd)();const n=S.td.filter(x=>!x.done).length;
   $("#main").insertAdjacentHTML("afterbegin",`<div class="sg"><button data-an="td" class="${anSeg==="td"?"on":""}">Da fare${n?" · "+n:""}</button><button data-an="nt" class="${anSeg==="nt"?"on":""}">Note${S.nt.length?" · "+S.nt.length:""}</button></div>`)}
 function rTd(){const T=S.td.filter(x=>!x.done).sort((a,b)=>tdKey(a).localeCompare(tdKey(b))||a.ts-b.ts),D=S.td.filter(x=>x.done).sort((a,b)=>b.ts-a.ts),k=today();
-  const G=[["Scadute",T.filter(x=>x.d&&x.d<k)],["Oggi",T.filter(x=>x.d===k)],["Prossime",T.filter(x=>x.d&&x.d>k)],["Senza data",T.filter(x=>!x.d)]];
+  const G=[["Senza data",T.filter(x=>!x.d)],["Scadute",T.filter(x=>x.d&&x.d<k)],["Oggi",T.filter(x=>x.d===k)],["Prossime",T.filter(x=>x.d&&x.d>k)]];
   $("#main").innerHTML=`<div class="ad2"><input id="td-i" placeholder="Cosa devi fare?" autocomplete="off" maxlength="200"><div class="r2"><label class="f"><span>Giorno (facoltativo)</span><input id="td-d" type="date"></label><label class="f"><span>Ora (facoltativa)</span><input id="td-h" type="time"></label></div><button class="cta" id="td-a" style="margin-top:0">＋ Aggiungi</button></div>`+
   (T.length?G.filter(g=>g[1].length).map(g=>`<h3 class="hr"><span class="${g[0]==="Scadute"?"late":""}">${g[0]} (${g[1].length})</span></h3>`+g[1].map(x=>tdRow(x,g[0]!=="Oggi"||x.h)).join("")).join(""):'<p class="em" style="padding:22px">Niente da fare. 🎉</p>')+
   (D.length?`<h3 class="hr"><span>Completate (${D.length})</span><span data-tclr style="color:var(--bad);cursor:pointer">Cancella</span></h3>`+D.map(x=>tdRow(x,true)).join(""):"");
