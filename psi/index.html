@@ -55,7 +55,8 @@ main{padding:0 16px}
 .dn-w{display:flex;justify-content:center;margin:6px 0 16px}.dn{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center}.dn>div{width:118px;height:118px;border-radius:50%;background:var(--bg,#FFFBF8);display:flex;flex-direction:column;align-items:center;justify-content:center}.dn b{font-size:30px;font-weight:600}.dn small{font-size:13px;color:var(--mut)}
 .pv{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--sh)}.pv .t{display:flex;justify-content:space-between;align-items:center;font-size:15px}.pv .t i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}.pv .t b{font-weight:600}.pv .t small{font-weight:400;color:var(--mut)}.pv .bar{height:10px;border-radius:6px;background:#F3EAE4;margin-top:8px;overflow:hidden}.pv .bar u{display:block;height:100%;border-radius:6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cw{text-align:center;font:600 11px var(--fs);color:var(--mut);padding:2px 0}
-.cd{background:#fff;border:0;border-radius:14px;padding:8px 0 6px;box-shadow:var(--sh);color:var(--ink);text-align:center;min-height:54px}.cd b{display:block;font:500 16px var(--fs)}.cd i{display:block;font:600 11px var(--fs);font-style:normal;height:15px;margin-top:3px}.cd.has i{background:#F6DADD;color:#B3466A;border-radius:8px;width:22px;margin:3px auto 0;line-height:15px}.cd.today:not(.on) b{color:#C0577B;text-decoration:underline}.cd.on{background:#DDF0E7;outline:2px solid #9FD3B8}
+.cd{background:#fff;border:0;border-radius:14px;padding:8px 0 6px;box-shadow:var(--sh);color:var(--ink);text-align:center;min-height:54px}.cd b{display:block;font:500 16px var(--fs)}.cd i{display:block;font:600 11px var(--fs);font-style:normal;height:15px;margin-top:3px}.cd.has i{background:#F6DADD;color:#B3466A;border-radius:8px;width:22px;margin:3px auto 0;line-height:15px}.cd.today:not(.on) b{color:#C0577B;text-decoration:underline}.offb{background:#E6F1FA;border:1.5px solid #A9CDEB;border-radius:16px;padding:12px 14px;margin:8px 0 12px;text-align:center;font-size:16px}.offb small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.cd.off,.dp.off{background:#E6F1FA}.cd.off i,.dp.off i{font-style:normal;font-size:13px}.cd.off.on{outline:2px solid #7FB3DF}
+.cd.on{background:#DDF0E7;outline:2px solid #9FD3B8}
 .pzb{flex:none;border:0;border-radius:12px;background:#E8F0FB;color:#2d5a9c;font:700 13px var(--fs);padding:9px 11px}.sch-n{background:var(--card2);border-radius:14px;padding:11px 13px;margin-bottom:9px}.sch-n h4{margin:0 0 6px;font-size:14px}.sch-n h4 small{display:block;font-weight:500;color:var(--mut);margin-top:2px}.sch-n .nb{font-size:15px;line-height:1.5}.sch-n .nb p,.sch-n .nb div{margin:0 0 .5em}.sch-n table{border-collapse:collapse;width:100%;table-layout:fixed;margin:4px 0}.sch-n td{border:1px solid #8a8a8a;padding:5px;word-break:break-word}.sch-n span[style*=background]{background:#fff176;color:#111;border-radius:3px}.pz{background:#fff;border-radius:18px;padding:11px 14px 11px 11px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh)}.pz .in{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FBE1E9;color:#C0577B;font:600 18px var(--fs)}.pz .tx{flex:1;min-width:0}.pz .tx b{display:block;font-size:15.5px}.pz .tx small{display:block;color:var(--mut);font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pz .dv{font:600 14px var(--fs);color:#B3466A;white-space:nowrap}
 .sr{width:100%;background:#fff;border:2px solid transparent;border-radius:16px;padding:13px 16px;font-size:16px;color:var(--ink);box-shadow:var(--sh);margin-bottom:12px;font-family:inherit}.sr:focus{outline:0;border-color:var(--ac)}
 h3.hr{display:flex;justify-content:space-between;font:700 13px var(--fs);color:var(--mut);margin:16px 4px 8px}
@@ -167,7 +168,7 @@ function card(a){const x=a.x,pd=due(a),tg=x?'<span class="tg no">Disdetta</span>
 const HRS0={days:[1,2,3,4,5],f:[["09:00","12:00"],["15:00","19:00"]],step:60};
 const hrs=()=>Object.assign({},HRS0,S.set.hrs||{});
 const offOf=d=>(S.set.off||[]).find(o=>o.a<=d&&d<=o.b)||null;
-const offB=k=>{const o=offOf(k);return o?`<p class="hint" style="text-align:center;background:var(--card2);border-radius:12px;padding:10px;margin:8px 0">🏖️ <b>${esc(o.t||"Chiuso")}</b> · ${esc(fds(o.a))} – ${esc(fds(o.b))}</p>`:""};
+const offB=k=>{const o=offOf(k);return o?`<div class="offb">🏖️ <b>${esc(o.t||"Ferie / chiusura")}</b><small>${o.a===o.b?"Solo "+esc(fds(o.a)):"Dal "+esc(fds(o.a))+" al "+esc(fds(o.b))} · niente appuntamenti</small></div>`:""};
 const blocksOf=id=>S.td.filter(x=>x.b&&!x.done&&x.d===id).map(x=>x.h?[mins(x.h),mins(x.h)+(+x.u||60),x]:[0,1440,x]);
 function freeSlots(n,from,dur){const H=hrs(),out=[],now=new Date();let d0=from?new Date(from+"T12:00"):new Date();d0.setHours(12,0,0,0);
   for(let i=0;i<180&&out.length<n;i++){const d=addDays(d0,i),id=ymd(d);if(!H.days.includes(d.getDay())||offOf(id))continue;
@@ -208,23 +209,23 @@ function dayGrid(L,k){const T=dayTd(k).filter(x=>x.h).map(x=>Object.assign({},x,
   return `<div class="dg" style="height:${(e0-s0)*H}px">${rows}${blocks}${now}</div>`}
 function rAg(){const k=ymd(sel),mon=addDays(sel,-((sel.getDay()+6)%7)),T=today();
   const cnt=d=>S.ap.filter(a=>a.d===d&&live(a)).length;
-  let days="";for(let i=0;i<7;i++){const d=addDays(mon,i),id=ymd(d),n=cnt(id);days+=`<button class="dp ${id===k?"on":""} ${id===T?"today":""}" data-day="${id}"><small>${GS[d.getDay()]}</small><b>${d.getDate()}</b><i>${"<s></s>".repeat(Math.min(n,4))}</i></button>`}
+  let days="";for(let i=0;i<7;i++){const d=addDays(mon,i),id=ymd(d),n=cnt(id);days+=`<button class="dp ${id===k?"on":""} ${id===T?"today":""} ${offOf(id)?"off":""}" data-day="${id}"><small>${GS[d.getDay()]}</small><b>${d.getDate()}</b><i>${offOf(id)?"🏖️":"<s></s>".repeat(Math.min(n,4))}</i></button>`}
   const L=S.ap.filter(a=>a.d===k).sort(sortAp),V=L.filter(live);
   const tot=V.reduce((s,a)=>s+(+a.p||0),0);
   const lab=k===T?"Oggi":fd(k);
   $("#main").innerHTML=`<div class="wk"><b>${MESI[sel.getMonth()][0].toUpperCase()+MESI[sel.getMonth()].slice(1)} ${sel.getFullYear()}</b><div><button data-wk="-7">‹</button><button class="td" data-wk="0">Oggi</button><button data-wk="7">›</button></div></div>
   <div class="days">${days}</div>
-  <div class="hero"><small>${esc(lab[0].toUpperCase()+lab.slice(1))}</small><b>${V.length?V.length+(V.length===1?" seduta":" sedute"):"Nessuna seduta"}</b>${V.length?`<div class="pl"><span>Primo<b>${esc(V[0].h)}</b></span><span>Ultimo finisce<b>${esc(endT(V[V.length-1]))}</b></span><span>Incasso<b>${eur(tot)}</b></span></div>`:""}</div>
+  <div class="hero"><small>${esc(lab[0].toUpperCase()+lab.slice(1))}</small><b>${V.length?V.length+(V.length===1?" seduta":" sedute"):offOf(k)?"🏖️ "+esc(offOf(k).t||"Ferie"):"Nessuna seduta"}</b>${V.length?`<div class="pl"><span>Primo<b>${esc(V[0].h)}</b></span><span>Ultimo finisce<b>${esc(endT(V[V.length-1]))}</b></span><span>Incasso<b>${eur(tot)}</b></span></div>`:""}</div>
   ${offB(k)}<button class="ghost fb" id="fr-b">🔎 Primo appuntamento libero</button>${untimed(k)}${dayGrid(L,k)}<p class="hint" style="text-align:center">${L.length?"":"Giornata libera. "}Tocca un'ora per aggiungere un appuntamento.</p>`;$("#fr-b").onclick=()=>freeSheet()}
 function rCl(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),first=new Date(y,m,1,12),off=(first.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
   const cnt={};S.ap.forEach(a=>{if(live(a)&&a.d.slice(0,7)===y+"-"+pad(m+1))cnt[a.d]=(cnt[a.d]||0)+1});
   let g=["L","M","M","G","V","S","D"].map(x=>`<small class="cw">${x}</small>`).join("");for(let i=0;i<off;i++)g+="<span></span>";
-  for(let d=1;d<=nd;d++){const id=y+"-"+pad(m+1)+"-"+pad(d),n=cnt[id]||0;g+=`<button class="cd ${id===k?"on":""} ${id===T?"today":""} ${n?"has":""}" data-day2="${id}"><b>${d}</b><i>${n?n:""}</i></button>`}
+  for(let d=1;d<=nd;d++){const id=y+"-"+pad(m+1)+"-"+pad(d),n=cnt[id]||0;g+=`<button class="cd ${id===k?"on":""} ${id===T?"today":""} ${n?"has":""} ${offOf(id)?"off":""}" data-day2="${id}"><b>${d}</b><i>${offOf(id)&&!n?"🏖️":n?n:""}</i></button>`}
   const L=S.ap.filter(a=>a.d===k).sort(sortAp),tm=Object.values(cnt).reduce((a,b)=>a+b,0);
   $("#main").innerHTML=`<div class="wk"><b>${MESI[m][0].toUpperCase()+MESI[m].slice(1)} ${y}</b><div><button data-mo="-1">‹</button><button class="td" data-mo="0">Oggi</button><button data-mo="1">›</button></div></div>
   <div class="cal">${g}</div><p class="hint" style="text-align:center;margin-top:8px">${tm?tm+(tm===1?" seduta":" sedute")+" in questo mese":"Nessuna seduta in questo mese"}</p>
   <h3 class="hr"><span>${esc(fd(k)[0].toUpperCase()+fd(k).slice(1))}</span></h3>
-  ${untimed(k)}${dayGrid(L,k)}`}
+  ${offB(k)}${untimed(k)}${dayGrid(L,k)}`}
 const tdKey=x=>(x.d||"9999-99-99")+(x.h||"99:99");
 function tdRow(x,showD){const w=x.d?(x.d<today()&&!x.done?"late":""):"";return `<div class="td ${x.done?"dn":""}"><button class="ck ${x.done?"on":""}" data-tk="${x.id}" aria-label="Fatto">${x.done?"✓":""}</button><span data-te="${x.id}">${x.b?"🚫 ":""}${esc(x.t)}${x.d&&showD?`<small class="${w}">${esc(fds(x.d))}${x.h?" · "+esc(x.h)+(x.u?"–"+esc(endT(x)):""):""}</small>`:x.h?`<small>${esc(x.h)}${x.u?"–"+esc(endT(x)):""}</small>`:""}</span><button class="xx" data-tx="${x.id}" aria-label="Elimina">✕</button></div>`}
 function rAn(){(anSeg==="nt"?rNt:rTd)();const n=S.td.filter(x=>!x.done).length;
@@ -248,7 +249,7 @@ function todoSheet(id,d,h0){const x=id?S.td.find(y=>y.id===id):null;
 function rPc(){const y=sel.getFullYear(),m=sel.getMonth(),k=ymd(sel),T=today(),off=(new Date(y,m,1,12).getDay()+6)%7,nd=new Date(y,m+1,0).getDate(),pre=y+"-"+pad(m+1);
   const cnt={};S.td.forEach(x=>{if(x.d&&!x.done&&x.d.slice(0,7)===pre)cnt[x.d]=(cnt[x.d]||0)+1});
   let g=["L","M","M","G","V","S","D"].map(x=>`<small class="cw">${x}</small>`).join("");for(let i=0;i<off;i++)g+="<span></span>";
-  for(let d=1;d<=nd;d++){const id=pre+"-"+pad(d),n=cnt[id]||0;g+=`<button class="cd ${id===k?"on":""} ${id===T?"today":""} ${n?"has":""}" data-day2="${id}"><b>${d}</b><i>${n?n:""}</i></button>`}
+  for(let d=1;d<=nd;d++){const id=pre+"-"+pad(d),n=cnt[id]||0;g+=`<button class="cd ${id===k?"on":""} ${id===T?"today":""} ${n?"has":""} ${offOf(id)?"off":""}" data-day2="${id}"><b>${d}</b><i>${offOf(id)&&!n?"🏖️":n?n:""}</i></button>`}
   const L=S.td.filter(x=>x.d===k).sort((a,b)=>tdKey(a).localeCompare(tdKey(b)));
   $("#main").innerHTML=`<div class="wk"><b>${MESI[m][0].toUpperCase()+MESI[m].slice(1)} ${y}</b><div><button data-mo="-1">‹</button><button class="td2" data-mo="0">Oggi</button><button data-mo="1">›</button></div></div><div class="cal">${g}</div>
   <h3 class="hr"><span>${esc(fd(k)[0].toUpperCase()+fd(k).slice(1))}</span></h3>${L.length?L.map(x=>tdRow(x,false)).join(""):'<p class="em" style="padding:18px">Niente in programma.</p>'}
