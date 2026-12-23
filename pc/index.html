@@ -90,7 +90,7 @@ function rDash(){const D=data(),el=document.getElementById("dash");
     ${D.ritN.length?`<h3>In ritardo</h3>`+list(D.ritN,r=>row("noleggio",dd(r.end),D.cn(r.cust),D.ln(r),"bad"),""):""}</div>
   <div class="dc" style="--c:#E8A33D"><h2>🔧 Officina <button data-go="riparazioni">Apri</button></h2>
     <h3>Da consegnare oggi</h3>${list(D.cons,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||""),"Nessuna consegna oggi")}
-    ${D.ritR.length?`<h3>In ritardo</h3>`+list(D.ritR,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","bad"),""):""}
+    ${D.ritR.length?`<h3>In ritardo da aggiustare</h3>`+list(D.ritR,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","bad"),""):""}
     <h3>Pronte da ritirare</h3>${list(D.pronte,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","ok"),"Nessuna bici da ritirare oggi")}${D.nonRit.length?`<h3>Pronte, non ancora ritirate</h3>`+list(D.nonRit,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","late"),""):""}</div>
   <div class="dc" style="--c:#B07CE8"><h2>📦 Ordini clienti <button data-go="riparazioni">Apri</button></h2>
     <h3>Arrivati, da avvisare</h3>${list(D.ordA,o=>row("riparazioni","✓",o.c||"Cliente",o.co||"","ok"),"Nessun ordine arrivato")}
