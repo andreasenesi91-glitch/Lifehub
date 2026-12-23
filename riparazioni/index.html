@@ -100,7 +100,9 @@ tr[data-sep] td{border-top:3px solid var(--ac)}
 .rci .pb{margin:0;justify-content:flex-end;gap:5px}.rci .pb button{padding:6px 9px;font-size:12.5px;cursor:pointer}.rci .pb button:hover{filter:brightness(.93)}
 .rcp h4{margin:10px 0 4px!important}
 }
-body.inpc #orv,body.inpc #clv,body.inpc #dpb{display:none!important}</style></head><body>
+body.inpc #orv,body.inpc #clv,body.inpc #dpb{display:none!important}.nsg{position:absolute;z-index:60;background:#fff;border:1px solid #E2DccA;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:5px;min-width:260px;max-height:300px;overflow:auto}
+.nsg button{display:flex;justify-content:space-between;gap:14px;width:100%;border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;font:15px inherit;font-family:inherit;cursor:pointer;color:#2b2618}
+.nsg button small{color:#8a836f;font-size:12.5px;white-space:nowrap}.nsg button.on,.nsg button:hover{background:#FFF2A8}.nsg p{margin:4px 8px 6px;font-size:12px;color:#8a836f}</style></head><body>
 <div class="w">
 <header><div class="br"><b>Bike &amp; Scooter Lab</b><small>Riparazioni</small></div><div class="mon"><button class="a" id="mp" aria-label="Mese precedente">‹</button><b id="ml"></b><button class="a" id="mx" aria-label="Mese successivo">›</button></div><div class="hb"><button class="ib" id="gpb">⛔ Giorni pieni</button><button class="ib" id="orv">📦 Ordini</button><button class="ib" id="clv">👤 Clienti</button><button class="ib dp" id="dpb">🚲 Deposito bici</button><button class="ib" id="mn">Backup ⋮</button></div></header>
 <div id="bkb"></div>
@@ -356,9 +358,30 @@ function extApply(){if(!extPend)return;const a=document.activeElement;if(a&&a.ma
   const j=extPend;extPend=null;S=j;try{render()}catch(x){}}
 window.addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const j=JSON.parse(e.newValue);if(j&&Array.isArray(j.items)){extPend=j;extApply()}}catch(x){}});
 document.addEventListener("focusout",()=>setTimeout(extApply,300));
+/* Suggerimenti clienti sotto la cella (Deposito e Ordini): clienti di riparazioni, noleggio, ordini e deposito */
+const nsT=x=>String(x||"").replace(/\D/g,"").replace(/^(0039|39)(?=\d{9,10}$)/,"");
+function nsAll(){const L=[],seen={};const add=(n,t)=>{n=String(n||"").trim();if(!n)return;const k=nz(n).split(" ").sort().join(" ");const ex=seen[k];if(ex){if(!ex.t&&t)ex.t=String(t).trim();return}seen[k]={n,t:String(t||"").trim()};L.push(seen[k])};
+  (S.cl||[]).forEach(c=>add(cliName(c),c.tel));try{const B=JSON.parse(localStorage.getItem("bk_data")||"{}");(B.custs||[]).forEach(c=>add(c.name,c.phone))}catch(e){}
+  (S.or||[]).forEach(o=>add(o.c,o.tel));(S.dep||[]).forEach(d=>add(d.n,""));(S.items||[]).forEach(i=>{if(!i.cl)add(i.c,"")});return L}
+let nsBox=null,nsIn=null,nsL=[],nsI=0;
+function nsClose(){if(nsBox){nsBox.remove();nsBox=null}nsIn=null}
+function nsShow(inp){const q=nz(inp.value).trim();if(q.length<2){nsClose();return}const W=q.split(" ").filter(Boolean),qt=inp.value.replace(/\D/g,"");
+  nsL=nsAll().filter(c=>{const h=nz(c.n);return W.every(w=>h.split(" ").some(x=>x.startsWith(w)))||(qt.length>=3&&nsT(c.t).includes(qt))}).filter(c=>nz(c.n)!==q).slice(0,8);
+  if(!nsL.length){nsClose();return}nsIn=inp;nsI=0;if(!nsBox){nsBox=document.createElement("div");nsBox.className="nsg";document.body.appendChild(nsBox);nsBox.addEventListener("mousedown",e=>{e.preventDefault();const b=e.target.closest("[data-ns]");if(b)nsPick(+b.dataset.ns)})}
+  nsBox.innerHTML=`<p>Clienti già registrati</p>`+nsL.map((c,k)=>`<button type="button" data-ns="${k}" class="${k===nsI?"on":""}"><span>${esc(c.n)}</span><small>${esc(c.t||"")}</small></button>`).join("");
+  const r=inp.getBoundingClientRect();nsBox.style.left=(r.left+window.scrollX)+"px";nsBox.style.top=(r.bottom+window.scrollY+4)+"px";nsBox.style.minWidth=Math.max(260,r.width)+"px"}
+function nsPick(k){const c=nsL[k],inp=nsIn;if(!c||!inp)return;nsClose();inp.value=c.n;inp.dispatchEvent(new Event("input",{bubbles:true}));
+  const tr=inp.closest("tr[data-oid]");if(tr&&c.t){const t=tr.querySelector('[data-ok="tel"]');if(t&&!t.value.trim()){t.value=c.t;t.dispatchEvent(new Event("input",{bubbles:true}));t.dispatchEvent(new Event("change",{bubbles:true}))}}
+  inp.dispatchEvent(new Event("change",{bubbles:true}));inp.focus()}
+const nsSel='#dtb [data-dk="n"],#otb [data-ok="c"]';
+document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches(nsSel))nsShow(e.target)});
+document.addEventListener("keydown",e=>{if(!nsBox||e.target!==nsIn)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();nsI=(nsI+(e.key==="ArrowDown"?1:-1)+nsL.length)%nsL.length;nsBox.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===nsI))}else if(e.key==="Enter"||e.key==="Tab"&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();nsPick(nsI)}else if(e.key==="Escape"){nsClose()}},true);
+document.addEventListener("focusout",e=>{if(e.target===nsIn)setTimeout(()=>{if(document.activeElement!==nsIn)nsClose()},120)});
+window.addEventListener("scroll",()=>nsClose(),true);
 function flash(sel){let n=0;const t=setInterval(()=>{const r=document.querySelector(sel);if(r||++n>20){clearInterval(t);if(!r)return;r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.remove("hlp");void r.offsetWidth;r.classList.add("hl","hlp");setTimeout(()=>r.classList.remove("hl","hlp"),4000)}},60)}
 window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.view&&!d.go){try{if(!$("#ov").hidden)closeSheet()}catch(x){}if(view!==d.view){if(d.view==="cli")cvSel=null;setView(d.view)}window.scrollTo(0,0);return}if(!d.go)return;try{if(!$("#ov").hidden)closeSheet()}catch(x){}
   if(d.go==="rp"){const i=S.items.find(x=>x.id===d.id);if(!i)return;cm=mOf(i);q="";$("#q").value="";try{$("#qx").hidden=true}catch(x){}setView("rip");flash(`tr[data-id="${i.id}"]`)}
+  else if(d.go==="dep"){dq="";try{$("#dq").value="";$("#dqx").hidden=true}catch(x){}setView("dep");flash(`tr[data-did="${d.id}"]`)}
   else if(d.go==="ord"){try{if(!$("#ort").checked){const o=(S.or||[]).find(x=>x.id===d.id);if(o&&o.st==="rit")$("#ort").checked=true}}catch(x){}$("#oq").value="";setView("ord");flash(`tr[data-oid="${d.id}"]`)}});
 function renderOrd(){if(!Array.isArray(S.or))S.or=[];const f=nz($("#oq").value||""),all=$("#ort").checked;
   const L=S.or.filter(o=>(all||o.st!=="rit")&&(!f||nz((o.c||"")+" "+(o.co||"")+" "+(o.tel||"")).includes(f))).sort((a,b)=>(a.st==="rit")-(b.st==="rit")||(a.d||"").localeCompare(b.d||"")||(a.ts||0)-(b.ts||0));

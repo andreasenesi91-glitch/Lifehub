@@ -140,7 +140,7 @@ const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowe
 const tk=x=>nz(x).split(" ").filter(Boolean).sort().join(" ");
 const tel=x=>{let d=String(x||"").replace(/\D/g,"");if(d.startsWith("0039"))d=d.slice(4);else if(d.length>10&&d.startsWith("39"))d=d.slice(2);return d.length>=6?d:""};
 function clients(){const bk=J("bk_data")||{},rp=J("rp_data")||{},L=[],byT={},byN={};
-  const get=(name,ph)=>{const t=tel(ph),n=tk(name);let c=(t&&byT[t])||(n&&byN[n]);if(!c){c={name:"",tel:"",tels:new Set(),names:new Set(),bk:[],rp:[],or:[],dp:[]};L.push(c)}
+  const get=(name,ph)=>{const t=tel(ph),n=tk(name);let c=(t&&byT[t])||(n&&byN[n]);if(!c&&!t&&n){const W=n.split(" "),M=L.filter(x=>[...x.names].some(nm=>{const H=nm.split(" ");return W.every(w=>H.includes(w))}));if(M.length===1)c=M[0]}if(!c){c={name:"",tel:"",tels:new Set(),names:new Set(),bk:[],rp:[],or:[],dp:[]};L.push(c)}
     if(name&&(!c.name||String(name).length>c.name.length))c.name=String(name).trim();if(t){c.tels.add(t);if(!c.tel)c.tel=String(ph).trim();byT[t]=c}if(n){c.names.add(n);if(!byN[n])byN[n]=c}return c};
   const rcl=rp.cl||[],rcn=c=>[c.cg,c.nm].filter(Boolean).join(" ");
   (bk.custs||[]).forEach(c=>{const x=get(c.name,c.phone);x.bkc=c.id});
@@ -172,7 +172,7 @@ function rCli(){const el=document.getElementById("cli"),{L,ln}=clients(),q=nz(cl
    ${sec("#4FA3E8","🧾 Noleggi","noleggio",by(c.bk,"start"),r=>row("noleggio",dd(r.start),ln(r)||"Noleggio",(ST[r.st]||"")+(r.ret?" rientrato":""),r.st==="canc"?"":r.ret?"ok":"","bk:"+r.id),"Nessun noleggio")}
    ${sec("#E8A33D","🔧 Riparazioni","riparazioni",by(c.rp,"da"),i=>row("riparazioni",i.da?dd(i.da):"—","Bici "+(i.n||"—"),(i.lv||"")+(i.rt?" · ritirata":""),i.rt?"ok":"","rp:"+i.id),"Nessuna riparazione")}
    ${sec("#B07CE8","🛒 Ordini","ordini",by(c.or,"d"),o=>row("ordini",o.d?dd(o.d):"—",o.co||"Ordine",OS[o.st]||"",o.st==="arr"?"ok":"","ord:"+o.id),"Nessun ordine")}
-   ${c.dp.length?sec("#5FC07E","🚲 Deposito","deposito",by(c.dp,"dal"),d=>row("deposito",d.dal?dd(d.dal):"—",d.al?"fino al "+dd(d.al):"in deposito",d.nt||"",d.pg?"ok":""),""):""}</div>`}
+   ${sec("#5FC07E","🚲 Deposito","deposito",by(c.dp,"dal"),d=>row("deposito",d.dal?dd(d.dal):"—",d.al?"fino al "+dd(d.al):"in deposito",[d.pr?eur(parseFloat(String(d.pr).replace(",","."))||0)+(d.pg?" pagato":" da pagare"):"",d.nt||""].filter(Boolean).join(" · "),d.pg?"ok":"","dep:"+d.id),"Nessun deposito")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cs]");if(b){clSel=b.dataset.cs;rCli()}});
 nv.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};
 let k0="";try{k0=location.hash.slice(1)||(MODE==="strip"?localStorage.getItem("pc_tab"):"oggi")||""}catch(e){}
