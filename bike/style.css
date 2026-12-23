@@ -115,3 +115,9 @@ body.pc #sh .grab{display:none}
 body.pc #mn{left:210px;right:auto;bottom:16px}
 body.pc [data-a],body.pc button{cursor:pointer}
 body.pc .rc:hover,body.pc .ic:hover{filter:brightness(1.12)}
+
+/* PC: tutte le sezioni nella barra laterale; sul telefono restano in Altro */
+body:not(.pc) #nav .pco{display:none}
+nav i.ic svg{width:23px;height:23px;display:block}body.pc nav i.ic svg{width:21px;height:21px}nav button.on i.ic{color:var(--ac)}#mn i svg{width:20px;height:20px;display:block;color:var(--ac)}
+nav i.ic,#mn i{filter:none!important}#gear svg{display:block}
+body.pc nav i.ic{background:none!important;width:auto!important;height:auto!important;padding:0!important}
