@@ -35,15 +35,35 @@ body.strip #strip{display:flex}
 #strip .sl{font-size:13px;color:#999;margin-right:2px}
 #strip button{background:#26292e;color:#eee;border:0;border-radius:999px;padding:6px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}#strip button:hover{background:#34383e}
 #strip button.bad{background:#4a2328;color:#ffb3b3}#strip button.ok{background:#1f3a29;color:#a7e8bb}#strip button.z{color:#777}
+
+#cli{position:absolute;inset:0;display:none;background:#17181A}#cli.on{display:flex}
+.cl-l{width:380px;border-right:1px solid #2a2c30;display:flex;flex-direction:column;min-height:0}
+.cl-l header{padding:16px 14px 10px}.cl-l h1{font-size:22px;color:#fff;margin-bottom:10px}.cl-l h1 small{font-size:13px;color:#888;font-weight:500;margin-left:8px}
+#clq{width:100%;background:#24262a;border:1px solid #33363b;border-radius:10px;color:#fff;padding:11px 12px;font:15px inherit;font-family:inherit;outline:0}#clq:focus{border-color:#E8A33D}
+#cll{flex:1;overflow:auto;padding:4px 10px 20px}
+.cr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px;color:#ddd;cursor:pointer;font-family:inherit}.cr:hover{background:#222428}.cr.on{background:#2d2a22;box-shadow:inset 3px 0 0 #E8A33D}
+.cr .nm{flex:1;min-width:0}.cr b{display:block;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cr small{color:#888;font-size:12.5px}
+.bd{display:flex;gap:4px}.bd i{font-style:normal;font-size:12px;background:#26292e;border-radius:999px;padding:3px 7px;color:#ccc}
+.cl-r{flex:1;overflow:auto;padding:22px 26px 40px}
+.cl-r>h2{font-size:26px;color:#fff}.cl-r .ph{color:#aaa;margin:6px 0 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cl-r .ph a{color:#111;background:#E8A33D;border-radius:8px;padding:6px 12px;text-decoration:none;font-weight:700;font-size:13px}.cl-r .ph a.wa{background:#25D366}
+.cl-r .dg{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.cl-e{color:#777;padding:40px 10px;font-size:15px}
 </style></head><body>
 <nav id="nv"><b>🚲 Bike &amp; Scooter Lab</b>
-<button data-k="oggi" id="b-oggi">🏠 Oggi</button><button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ricambi">📦 Magazzino</button><button data-k="conti">💶 Conti</button></nav>
+<button data-k="oggi" id="b-oggi">🏠 Oggi</button><button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ordini">🛒 Ordini</button><button data-k="deposito">🚲 Deposito</button><button data-k="clienti">👤 Clienti</button><button data-k="ricambi">📦 Magazzino</button><button data-k="conti">💶 Conti</button></nav>
 <div id="strip"></div>
-<main id="mn"><section id="dash"></section></main>
+<main id="mn"><section id="dash"></section><section id="cli"></section></main>
 <script>
 const APPS={noleggio:"../bike/",riparazioni:"../riparazioni/",ricambi:"../ricambi/",conti:"../conti/"};
 const nv=document.getElementById("nv"),mn=document.getElementById("mn"),fr={};
-function show(k){
+function show(k,opts){
+  document.getElementById("cli").classList.remove("on");
+  if(k==="clienti"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.remove("on");document.getElementById("cli").classList.add("on");rCli();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
+  const RV={riparazioni:"rip",ordini:"ord",deposito:"dep"};
+  if(RV[k]){const v=RV[k];document.getElementById("dash").classList.remove("on");if(!fr.riparazioni){const f=document.createElement("iframe");f.src=APPS.riparazioni;f.title="riparazioni";f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});mn.appendChild(f);fr.riparazioni=f}
+    for(const x in fr)fr[x].classList.toggle("on",x==="riparazioni");nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+    if(!opts||!opts.keep)tell("riparazioni",{view:v});try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   if(k==="oggi"&&MODE!=="strip"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.add("on");rDash();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   document.getElementById("dash").classList.remove("on");
   if(!APPS[k])k="riparazioni";
@@ -92,9 +112,9 @@ function rDash(){const D=data(),el=document.getElementById("dash");
     <h3>Da consegnare oggi</h3>${list(D.cons,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","","rp:"+i.id),"Nessuna consegna oggi")}
     ${D.ritR.length?`<h3>In ritardo da aggiustare</h3>`+list(D.ritR,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","bad","rp:"+i.id),""):""}
     <h3>Pronte da ritirare</h3>${list(D.pronte,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","ok","rp:"+i.id),"Nessuna bici da ritirare oggi")}${D.nonRit.length?`<h3>Pronte, non ancora ritirate</h3>`+list(D.nonRit,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","late","rp:"+i.id),""):""}</div>
-  <div class="dc" style="--c:#B07CE8"><h2>📦 Ordini clienti <button data-go="riparazioni">Apri</button></h2>
-    <h3>Arrivati, da avvisare</h3>${list(D.ordA,o=>row("riparazioni","✓",o.c||"Cliente",o.co||"","ok","ord:"+o.id),"Nessun ordine arrivato")}
-    <h3>In attesa</h3>${list(D.ordD,o=>row("riparazioni",o.st==="ord"?"🚚":"📝",o.c||"Cliente",o.co||"","","ord:"+o.id),"Nessun ordine in attesa")}</div>
+  <div class="dc" style="--c:#B07CE8"><h2>🛒 Ordini clienti <button data-go="ordini">Apri</button></h2>
+    <h3>Arrivati, da avvisare</h3>${list(D.ordA,o=>row("ordini","✓",o.c||"Cliente",o.co||"","ok","ord:"+o.id),"Nessun ordine arrivato")}
+    <h3>In attesa</h3>${list(D.ordD,o=>row("ordini",o.st==="ord"?"🚚":"📝",o.c||"Cliente",o.co||"","","ord:"+o.id),"Nessun ordine in attesa")}</div>
   <div class="dc" style="--c:#5FC07E"><h2>💶 Conti <button data-go="conti">Apri</button></h2>
     <h3>Oggi</h3><div class="dk"><div class="p"><b>+${eur(D.inT)}</b><small>incassi</small></div><div class="m"><b>−${eur(D.outT)}</b><small>spese</small></div></div>
     <h3>${MES[D.now.getMonth()][0].toUpperCase()+MES[D.now.getMonth()].slice(1)}</h3><div class="dk"><div class="p"><b>+${eur(D.inM)}</b><small>incassi</small></div><div class="m"><b>−${eur(D.outM)}</b><small>spese</small></div></div>
@@ -109,11 +129,51 @@ function rStrip(){const D=data(),st=document.getElementById("strip");
 const MODE=(new URLSearchParams(location.search).get("dash"))||(()=>{try{return localStorage.getItem("pc_dash")}catch(e){return""}})()||"tab";
 if(MODE==="strip"){document.body.classList.add("strip");document.getElementById("b-oggi").remove()}
 function refresh(){if(MODE==="strip")rStrip();else if(document.getElementById("dash").classList.contains("on"))rDash()}
-function tell(k,msg){const f=fr[k];if(!f)return;const send=()=>{try{f.contentWindow.postMessage(msg,location.origin)}catch(e){}};if(f.dataset.ld)setTimeout(send,50);else f.addEventListener("load",()=>setTimeout(send,700),{once:true})}
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;show(g.dataset.go);const to=g.dataset.to;if(!to)return;const [t,id]=to.split(":");
+function tell(k,msg){const f=fr[k==="ordini"||k==="deposito"?"riparazioni":k];if(!f)return;const send=()=>{try{f.contentWindow.postMessage(msg,location.origin)}catch(e){}};if(f.dataset.ld)setTimeout(send,50);else f.addEventListener("load",()=>setTimeout(send,700),{once:true})}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;const to=g.dataset.to;show(g.dataset.go,{keep:!!to});if(!to)return;const [t,id]=to.split(":");
   if(t==="tab"){const f=fr[g.dataset.go],go=()=>{try{const b=f.contentDocument.querySelector(`[data-t="${id}"]`);b&&b.click()}catch(x){}};if(f.dataset.ld)go();else f.addEventListener("load",()=>setTimeout(go,700),{once:true})}
   else tell(g.dataset.go,{go:t,id})});
-window.addEventListener("storage",refresh);setInterval(refresh,30000);
+window.addEventListener("storage",()=>{refresh();if(document.getElementById("cli").classList.contains("on"))rCli()});setInterval(refresh,30000);
+
+/* ===== Clienti unificati: noleggio + riparazioni + ordini + deposito ===== */
+const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const tk=x=>nz(x).split(" ").filter(Boolean).sort().join(" ");
+const tel=x=>{let d=String(x||"").replace(/\D/g,"");if(d.startsWith("0039"))d=d.slice(4);else if(d.length>10&&d.startsWith("39"))d=d.slice(2);return d.length>=6?d:""};
+function clients(){const bk=J("bk_data")||{},rp=J("rp_data")||{},L=[],byT={},byN={};
+  const get=(name,ph)=>{const t=tel(ph),n=tk(name);let c=(t&&byT[t])||(n&&byN[n]);if(!c){c={name:"",tel:"",tels:new Set(),names:new Set(),bk:[],rp:[],or:[],dp:[]};L.push(c)}
+    if(name&&(!c.name||String(name).length>c.name.length))c.name=String(name).trim();if(t){c.tels.add(t);if(!c.tel)c.tel=String(ph).trim();byT[t]=c}if(n){c.names.add(n);if(!byN[n])byN[n]=c}return c};
+  const rcl=rp.cl||[],rcn=c=>[c.cg,c.nm].filter(Boolean).join(" ");
+  (bk.custs||[]).forEach(c=>{const x=get(c.name,c.phone);x.bkc=c.id});
+  rcl.forEach(c=>{const x=get(rcn(c),c.tel);x.rpc=c.id});
+  const custs=bk.custs||[],its=bk.items||[];
+  (bk.rents||[]).forEach(r=>{if(!r||r.st==="rej")return;const c=custs.find(x=>x.id===r.cust);if(!c)return;get(c.name,c.phone).bk.push(r)});
+  (rp.items||[]).forEach(i=>{const c=i.cl?rcl.find(x=>x.id===i.cl):null;const name=c?rcn(c):i.c;if(!name&&!(c&&c.tel))return;get(name,c?c.tel:"").rp.push(i)});
+  (rp.or||[]).forEach(o=>{if(!o.c&&!o.tel)return;get(o.c,o.tel).or.push(o)});
+  (rp.dep||[]).forEach(d=>{if(!d||!d.n)return;get(d.n,"").dp.push(d)});
+  L.forEach(c=>{c.last=[...c.bk.map(r=>String(r.start||"")),...c.rp.map(i=>String(i.da||"")),...c.or.map(o=>String(o.d||"")),...c.dp.map(d=>String(d.dal||""))].sort().pop()||""});
+  return {L,ln:r=>(r.lines||[]).map(l=>{const i=its.find(x=>x.id===l.item);return (l.q>1?l.q+"× ":"")+(i?i.name:"")}).join(", ")}}
+let clSel=null,clQ="";
+function rCli(){const el=document.getElementById("cli"),{L,ln}=clients(),q=nz(clQ),qt=clQ.replace(/\D/g,"");
+  const F=L.filter(c=>!q||nz(c.name).includes(q)||(qt.length>=3&&[...c.tels].some(t=>t.includes(qt)))).sort((a,b)=>q?a.name.localeCompare(b.name,"it"):(b.last||"").localeCompare(a.last||"")||a.name.localeCompare(b.name,"it"));
+  if(!el.firstChild){el.innerHTML=`<div class="cl-l"><header><h1>Clienti<small id="cln"></small></h1><input id="clq" placeholder="Cerca nome o telefono…" autocomplete="off"></header><div id="cll"></div></div><div class="cl-r" id="clr"></div>`;
+    document.getElementById("clq").addEventListener("input",e=>{clQ=e.target.value;rCli()})}
+  const key=c=>c.tel?"t:"+tel(c.tel):"n:"+tk(c.name);
+  if(!clSel&&F[0])clSel=key(F[0]);
+  document.getElementById("cln").textContent=F.length+(F.length===1?" cliente":" clienti");
+  document.getElementById("cll").innerHTML=F.slice(0,300).map(c=>`<button class="cr ${key(c)===clSel?"on":""}" data-cs="${esc(key(c))}"><span class="nm"><b>${esc(c.name||"Senza nome")}</b><small>${esc(c.tel||"senza telefono")}</small></span><span class="bd">${c.bk.length?`<i>🧾 ${c.bk.length}</i>`:""}${c.rp.length?`<i>🔧 ${c.rp.length}</i>`:""}${c.or.length?`<i>🛒 ${c.or.length}</i>`:""}${c.dp.length?`<i>🚲 ${c.dp.length}</i>`:""}</span></button>`).join("")||`<div class="cl-e">Nessun cliente trovato.</div>`;
+  const c=L.find(x=>key(x)===clSel),R=document.getElementById("clr");
+  if(!c){R.innerHTML=`<div class="cl-e">Scegli un cliente dalla lista.</div>`;return}
+  const t=tel(c.tel),wa=t?(t.length===10&&t[0]==="3"?"39"+t:t):"";
+  const row=(go,tt,w,sub,cl,to)=>`<div class="dr ${cl||""}" data-go="${go}"${to?` data-to="${esc(to)}"`:""}><span class="t">${esc(tt)}</span><span class="w">${esc(w)}${sub?`<small>${esc(sub)}</small>`:""}</span></div>`;
+  const sec=(col,ti,go,a,f,empty)=>`<div class="dc" style="--c:${col}"><h2>${ti} <button data-go="${go}">Apri</button></h2>${a.length?a.map(f).join(""):`<div class="de">${empty}</div>`}</div>`;
+  const by=(a,k)=>a.slice().sort((x,y)=>String(y[k]||"").localeCompare(String(x[k]||"")));
+  const ST={req:"richiesta",ok:"",canc:"annullato"},OS={da:"da ordinare",ord:"ordinato",arr:"arrivato",rit:"ritirato"};
+  R.innerHTML=`<h2>${esc(c.name||"Senza nome")}</h2><div class="ph">${c.tel?`📞 ${esc(c.tel)} <a href="tel:${esc(t)}">Chiama</a>${wa?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a>`:""}`:"Senza telefono"}</div><div class="dg">
+   ${sec("#4FA3E8","🧾 Noleggi","noleggio",by(c.bk,"start"),r=>row("noleggio",dd(r.start),ln(r)||"Noleggio",(ST[r.st]||"")+(r.ret?" rientrato":""),r.st==="canc"?"":r.ret?"ok":"","bk:"+r.id),"Nessun noleggio")}
+   ${sec("#E8A33D","🔧 Riparazioni","riparazioni",by(c.rp,"da"),i=>row("riparazioni",i.da?dd(i.da):"—","Bici "+(i.n||"—"),(i.lv||"")+(i.rt?" · ritirata":""),i.rt?"ok":"","rp:"+i.id),"Nessuna riparazione")}
+   ${sec("#B07CE8","🛒 Ordini","ordini",by(c.or,"d"),o=>row("ordini",o.d?dd(o.d):"—",o.co||"Ordine",OS[o.st]||"",o.st==="arr"?"ok":"","ord:"+o.id),"Nessun ordine")}
+   ${c.dp.length?sec("#5FC07E","🚲 Deposito","deposito",by(c.dp,"dal"),d=>row("deposito",d.dal?dd(d.dal):"—",d.al?"fino al "+dd(d.al):"in deposito",d.nt||"",d.pg?"ok":""),""):""}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cs]");if(b){clSel=b.dataset.cs;rCli()}});
 nv.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};
 let k0="";try{k0=location.hash.slice(1)||(MODE==="strip"?localStorage.getItem("pc_tab"):"oggi")||""}catch(e){}
 show(k0);refresh();

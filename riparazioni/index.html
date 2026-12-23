@@ -100,7 +100,7 @@ tr[data-sep] td{border-top:3px solid var(--ac)}
 .rci .pb{margin:0;justify-content:flex-end;gap:5px}.rci .pb button{padding:6px 9px;font-size:12.5px;cursor:pointer}.rci .pb button:hover{filter:brightness(.93)}
 .rcp h4{margin:10px 0 4px!important}
 }
-</style></head><body>
+body.inpc #orv,body.inpc #clv,body.inpc #dpb{display:none!important}</style></head><body>
 <div class="w">
 <header><div class="br"><b>Bike &amp; Scooter Lab</b><small>Riparazioni</small></div><div class="mon"><button class="a" id="mp" aria-label="Mese precedente">‹</button><b id="ml"></b><button class="a" id="mx" aria-label="Mese successivo">›</button></div><div class="hb"><button class="ib" id="gpb">⛔ Giorni pieni</button><button class="ib" id="orv">📦 Ordini</button><button class="ib" id="clv">👤 Clienti</button><button class="ib dp" id="dpb">🚲 Deposito bici</button><button class="ib" id="mn">Backup ⋮</button></div></header>
 <div id="bkb"></div>
@@ -349,8 +349,9 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#gp
 const OST=[["da","Da ordinare"],["ord","Ordinato"],["arr","Arrivato"],["rit","Ritirato"]];
 const oLab=k=>(OST.find(x=>x[0]===k)||OST[0])[1];
 /* Dalla scheda "Oggi" del PC: apre la bici o l'ordine e lo evidenzia per qualche secondo */
+try{if(window.top!==window&&/\/pc\//.test(window.top.location.pathname))document.body.classList.add("inpc")}catch(e){}
 function flash(sel){let n=0;const t=setInterval(()=>{const r=document.querySelector(sel);if(r||++n>20){clearInterval(t);if(!r)return;r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.remove("hlp");void r.offsetWidth;r.classList.add("hl","hlp");setTimeout(()=>r.classList.remove("hl","hlp"),4000)}},60)}
-window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.go)return;try{if(!$("#ov").hidden)closeSheet()}catch(x){}
+window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.view&&!d.go){try{if(!$("#ov").hidden)closeSheet()}catch(x){}if(view!==d.view){if(d.view==="cli")cvSel=null;setView(d.view)}window.scrollTo(0,0);return}if(!d.go)return;try{if(!$("#ov").hidden)closeSheet()}catch(x){}
   if(d.go==="rp"){const i=S.items.find(x=>x.id===d.id);if(!i)return;cm=mOf(i);q="";$("#q").value="";try{$("#qx").hidden=true}catch(x){}setView("rip");flash(`tr[data-id="${i.id}"]`)}
   else if(d.go==="ord"){try{if(!$("#ort").checked){const o=(S.or||[]).find(x=>x.id===d.id);if(o&&o.st==="rit")$("#ort").checked=true}}catch(x){}$("#oq").value="";setView("ord");flash(`tr[data-oid="${d.id}"]`)}});
 function renderOrd(){if(!Array.isArray(S.or))S.or=[];const f=nz($("#oq").value||""),all=$("#ort").checked;
