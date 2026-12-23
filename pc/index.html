@@ -18,10 +18,10 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#171
 iframe.on{display:block}
 </style></head><body>
 <nav id="nv"><b>🚲 Bike &amp; Scooter Lab</b>
-<button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ricambi">📦 Magazzino</button></nav>
+<button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ricambi">📦 Magazzino</button><button data-k="conti">💶 Conti</button></nav>
 <main id="mn"></main>
 <script>
-const APPS={noleggio:"../bike/",riparazioni:"../riparazioni/",ricambi:"../ricambi/"};
+const APPS={noleggio:"../bike/",riparazioni:"../riparazioni/",ricambi:"../ricambi/",conti:"../conti/"};
 const nv=document.getElementById("nv"),mn=document.getElementById("mn"),fr={};
 function show(k){
   if(!APPS[k])k="riparazioni";
