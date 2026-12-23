@@ -320,7 +320,13 @@ function sumData(id){const r0=S.rents.find(x=>x.id===id);if(!r0)return null;cons
 /* WhatsApp: sul PC apre l'app WhatsApp installata, sul telefono l'app come sempre */
 const isPC=()=>document.body.classList.contains("pc");
 const waNum=t=>{let n=String(t||"").replace(/[^0-9]/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.length===10&&n[0]==="3")n="39"+n;return n};
-function openWA(phone,text){const n=waNum(phone),t=encodeURIComponent(text||"");if(isPC()){const a=document.createElement("a");a.href="whatsapp://send?"+(n?"phone="+n+"&":"")+"text="+t;document.body.appendChild(a);a.click();a.remove()}else window.open("https://wa.me/"+n+"?text="+t,"_blank")}
+function openWA(phone,text){const n=waNum(phone),t=encodeURIComponent(text||""),web="https://wa.me/"+n+"?text="+t;
+  if(isPC()){const app="whatsapp://send?"+(n?"phone="+n+"&":"")+"text="+t;let left=false;const onBlur=()=>{left=true};window.addEventListener("blur",onBlur,{once:true});
+    try{window.location.href=app}catch(e){}
+    setTimeout(()=>{window.removeEventListener("blur",onBlur);if(left||document.hidden)return;
+      sheet(`<h2>WhatsApp non si è aperto?</h2><p class="hint">A volte il browser blocca l'apertura dell'app. Controlla che WhatsApp sia aperto sul PC e riprova, oppure usa WhatsApp Web.</p><button class="cta" id="wa-r">Riprova con l'app</button><a class="ghost" style="display:block;text-align:center;text-decoration:none" target="whatsapp" rel="noopener" href="https://web.whatsapp.com/send?${n?"phone="+n+"&":""}text=${t}">Apri WhatsApp Web</a><button class="ghost" data-a="close">Chiudi</button>`);
+      const r=$("#wa-r");if(r)r.onclick=()=>{closeSheet();openWA(phone,text)}},1800);return}
+  const w=window.open(web,"_blank");if(!w)window.location.href=web}
 async function sendSum(id,dl){const d=sumData(id);if(!d){toast("Noleggio non trovato");return}
   let u8;try{u8=mkPdf(d.o)}catch(e){console.warn(e);toast("Non riesco a creare il PDF");return}
   const name="Riepilogo prenotazione"+(d.c?" "+d.c.name.replace(/[^A-Za-zÀ-ÿ ]/g,"").trim():"")+".pdf",file=new File([u8],name,{type:"application/pdf"}),text=msgOf(d.c);
@@ -520,7 +526,7 @@ document.addEventListener("click",e=>{
   if(a==="apush"){window.__cloud.enablePush().then(()=>{toast("Notifiche attivate");account()}).catch(x=>toast(x.message||"Non riuscito"));return}
   if(a==="aping"){toast("Invio la prova… attendi fino a 1 minuto");window.__cloud.testPush().then(r=>toast(r.ok?"Inviata! Controlla il telefono":"Non consegnata: "+(r.code||"errore")+". Premi Rigenera notifiche.")).catch(x=>toast(x.message));return}
   if(a==="acopy"){const l=window.__cloud.link();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast("Link copiato")).catch(()=>{$("#a-l").select();toast("Tieni premuto e copia")});return}
-  if(a==="awa"){const l=window.__cloud.link(),t=encodeURIComponent("Ciao! Per richiedere il noleggio compila questo modulo: "+l);openWA("",decodeURIComponent(t));return}
+  if(a==="awa"){const l=window.__cloud&&window.__cloud.link?window.__cloud.link():"";if(!l){toast("Accedi al tuo account per avere il link");return}openWA("","Ciao! Per richiedere il noleggio compila questo modulo: "+l);return}
   if(a==="sbiz"){S.biz=$("#s-b").value.trim()||"Noleggio Bici";S.addr=$("#s-ad").value.trim();S.tel=$("#s-tel").value.trim();S.msg=$("#s-ms").value.trim()===MSG0?"":$("#s-ms").value.trim();S.retBy=$("#s-co").value||"08:30";S.tol=Math.max(0,Math.min(180,parseInt($("#s-tl").value)||0));S.pickup=$("#s-pk").value||"09:00";save();closeSheet();return render()}
   if(a==="sexp"){const b=new Blob([JSON.stringify(S)],{type:"application/json"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="backup-noleggio-"+ymd(new Date())+".json";l.click();return}
   if(a==="sdemo"){if(!S.items.length||confirm("Sostituisco i dati attuali con quelli di esempio?")){demo();closeSheet();render()}return}
