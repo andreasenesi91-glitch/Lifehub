@@ -26,7 +26,7 @@ iframe.on{display:block}
 .dc h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8d9096;margin:12px 0 6px}
 .dr{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#26292e;margin-bottom:6px;cursor:pointer;font-size:14px}.dr:hover{background:#30343a}
 .dr .t{font-weight:700;color:#fff;min-width:46px}.dr .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddd}.dr .w small{color:#999;margin-left:6px}
-.dr.bad{background:#3a2226}.dr.bad .t{color:#ff8f8f}.dr.ok .t{color:#7fd69a}
+.dr.bad{background:#3a2226}.dr.bad .t{color:#ff8f8f}.dr.ok .t{color:#7fd69a}.dr.late{background:#3a3020}.dr.late .t{color:#f0b85a}
 .de{color:#777;font-size:14px;padding:4px 2px 10px}
 .dk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.dk div{background:#26292e;border-radius:12px;padding:12px}.dk b{display:block;font-size:22px;color:#fff}.dk small{color:#999;font-size:12px}.dk .p b{color:#7fd69a}.dk .m b{color:#ff9f9f}
 #strip{display:none;gap:8px;padding:8px 10px;background:#1c1d20;border-bottom:1px solid #2a2c30;overflow-x:auto;white-space:nowrap;align-items:center}
@@ -72,11 +72,11 @@ function data(){const now=new Date(),T=ymd(now),NL=T+"T"+pad(now.getHours())+":"
   const rp=J("rp_data")||{},ri=(rp.items||[]).filter(i=>i&&!i.rt);const dn=i=>parseFloat(String(i.sp||"").replace(",","."))>0;
   const cons=ri.filter(i=>!dn(i)&&i.dc&&i.dc.slice(0,10)===T&&i.dc>=NL).sort((a,b)=>a.dc<b.dc?-1:1);
   const ritR=ri.filter(i=>!dn(i)&&i.dc&&i.dc<NL).sort((a,b)=>a.dc<b.dc?-1:1);
-  const pronte=ri.filter(dn);
+  const pronte=ri.filter(i=>dn(i)&&i.dc&&i.dc.slice(0,10)===T).sort((a,b)=>a.dc<b.dc?-1:1),nonRit=ri.filter(i=>dn(i)&&i.dc&&i.dc.slice(0,10)<T).sort((a,b)=>a.dc<b.dc?-1:1);
   const ordA=(rp.or||[]).filter(o=>o&&o.st==="arr"),ordD=(rp.or||[]).filter(o=>o&&(o.st==="da"||o.st==="ord"));
   const mv=(J("ic_data")||{}).mov||[],sm=(f,t)=>mv.filter(m=>m.t===t&&f(m)).reduce((a,m)=>a+(+m.a||0),0);
   const inT=sm(m=>m.d===T,"in"),outT=sm(m=>m.d===T,"out"),inM=sm(m=>String(m.d).slice(0,7)===MO,"in"),outM=sm(m=>String(m.d).slice(0,7)===MO,"out");
-  return {now,part,rien,ritN,reqG,cons,ritR,pronte,ordA,ordD,inT,outT,inM,outM,cn,ln}}
+  return {now,part,rien,ritN,reqG,cons,ritR,pronte,nonRit,ordA,ordD,inT,outT,inM,outM,cn,ln}}
 const DOW=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MES=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const dd=s=>{const d=new Date(String(s).slice(0,10)+"T12:00");return d.getDate()+" "+MES[d.getMonth()].slice(0,3)};
 function rDash(){const D=data(),el=document.getElementById("dash");
@@ -91,7 +91,7 @@ function rDash(){const D=data(),el=document.getElementById("dash");
   <div class="dc" style="--c:#E8A33D"><h2>🔧 Officina <button data-go="riparazioni">Apri</button></h2>
     <h3>Da consegnare oggi</h3>${list(D.cons,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||""),"Nessuna consegna oggi")}
     ${D.ritR.length?`<h3>In ritardo</h3>`+list(D.ritR,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","bad"),""):""}
-    <h3>Pronte da ritirare</h3>${list(D.pronte,i=>row("riparazioni","✓","Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","ok"),"Nessuna bici pronta")}</div>
+    <h3>Pronte da ritirare</h3>${list(D.pronte,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","ok"),"Nessuna bici da ritirare oggi")}${D.nonRit.length?`<h3>Pronte, non ancora ritirate</h3>`+list(D.nonRit,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","late"),""):""}</div>
   <div class="dc" style="--c:#B07CE8"><h2>📦 Ordini clienti <button data-go="riparazioni">Apri</button></h2>
     <h3>Arrivati, da avvisare</h3>${list(D.ordA,o=>row("riparazioni","✓",o.c||"Cliente",o.co||"","ok"),"Nessun ordine arrivato")}
     <h3>In attesa</h3>${list(D.ordD,o=>row("riparazioni",o.st==="ord"?"🚚":"📝",o.c||"Cliente",o.co||""),"Nessun ordine in attesa")}</div>
