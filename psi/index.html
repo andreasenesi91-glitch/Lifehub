@@ -108,11 +108,17 @@ button:hover{filter:brightness(.97)}
  body.dr #toast{left:calc((100vw - 480px)/2)}
 }
 body.fs #ov{align-items:stretch;justify-content:stretch;background:#fff}body.fs #sh{max-width:none!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding-top:calc(14px + env(safe-area-inset-top))!important;box-shadow:none!important}body.fs .grab{display:none}body.fs .ed{min-height:42vh;max-height:none;overflow:visible}.dn2{color:var(--bad)!important}
-</style></head><body>
+ #fab3{position:fixed;right:24px;bottom:calc(230px + env(safe-area-inset-bottom));z-index:7;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:var(--ink);box-shadow:0 6px 16px #0002;display:flex;align-items:center;justify-content:center;cursor:pointer}
+ @media(min-width:900px){#fab3{right:max(27px,calc(50% - 390px + 27px))}}@media(min-width:1100px){body.dr #fab3{right:calc(480px + 31px)}}
+ .srh{position:sticky;top:-1px;background:var(--card,#fff);padding:2px 0 10px;z-index:2}.srh input{width:100%;font:17px inherit;font-family:inherit;padding:13px 14px 13px 42px;border-radius:14px;border:1.5px solid #D9E7E0;background:#F7FBF9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23789' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") 13px 50%/20px no-repeat;outline:0;color:inherit}.srh input:focus{border-color:#8FCDB0;background-color:#fff}
+ .srg{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#7b8a84;margin:14px 2px 6px;display:flex;justify-content:space-between}
+ .sri{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;border:0;background:#F4F8F6;border-radius:12px;padding:11px 12px;margin-bottom:6px;cursor:pointer;font:inherit;color:inherit}.sri:active,.sri:hover{background:#E8F3EE}
+ .sri>i{font-style:normal;font-size:18px;line-height:22px}.sri div{flex:1;min-width:0}.sri b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sri small{display:block;color:#6d7a75;font-size:13px;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.sri mark{background:#FFE98A;color:inherit;border-radius:3px;padding:0 1px}
+ .sre{color:#7b8a84;text-align:center;padding:26px 10px;font-size:15px}</style></head><body>
 <header><img id="lg" alt=""><b id="ttl"></b><small id="sub"></small><button id="gear" aria-label="Altro">☰</button></header>
 <div class="md" id="md"></div>
 <main id="main"></main>
-<button id="fab2" aria-label="Nuova cosa da fare"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 3.5-4M8 16h8"/></svg><i>＋</i></button>
+<button id="fab3" aria-label="Cerca"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button> <button id="fab2" aria-label="Nuova cosa da fare"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 3.5-4M8 16h8"/></svg><i>＋</i></button>
 <button id="fab" aria-label="Nuovo appuntamento paziente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6 8-6s7 1.500 8 6"/></svg><i>＋</i></button>
 <nav id="nv"></nav>
 <div id="lock" hidden></div><div id="ov" hidden><div id="sh"></div></div><div id="toast" hidden></div>
@@ -166,7 +172,7 @@ const ICO={ag:`<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.
 const NAVS={pz:[["ag","Agenda"],["cl","Calendario"],["pz","Pazienti"],["pg","Spese e incassi"],["an","Appunti"]],pe:[["td","Da fare"],["pc","Calendario"],["nt","Note"]]};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[k==="pc"?"cl":k==="nt"?"an":k]}</svg>`;
 function chrome(){$("#nv").innerHTML=NAVS[mode].map(([k,l])=>`<button data-t="${k}">${svg(k)}${l}</button>`).join("");$("#md").innerHTML=""}
-function render(){brand();if($("#nv").dataset.m!==mode){chrome();$("#nv").dataset.m=mode}else document.querySelectorAll("#md button").forEach(b=>b.classList.toggle("on",b.dataset.md===mode));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));$("#fab").hidden=$("#fab2").hidden=tab==="pg"||tab==="an";({ag:rAg,cl:rCl,pz:rPz,pg:rPg,an:rAn})[tab]()}
+function render(){brand();if($("#nv").dataset.m!==mode){chrome();$("#nv").dataset.m=mode}else document.querySelectorAll("#md button").forEach(b=>b.classList.toggle("on",b.dataset.md===mode));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));$("#fab").hidden=$("#fab2").hidden=$("#fab3").hidden=tab==="pg"||tab==="an";({ag:rAg,cl:rCl,pz:rPz,pg:rPg,an:rAn})[tab]()}
 function card(a){const x=a.x,pd=due(a),tg=x?'<span class="tg no">Disdetta</span>':a.paid?'<span class="tg ok">Pagata</span>':(+a.p>0&&isPast(a))?'<span class="tg pa">Da pagare</span>':"";
   return `<div class="ap ${x?"x":pd?"dp2":""}" data-ap="${a.id}"><div class="h"><b>${esc(a.h)}</b><small>${esc(endT(a))}</small></div><div class="tx"><b>${esc(nameOf(a))}${tg}</b>${a.note?`<span class="apn">${esc(a.note.trim())}</span>`:""}<small>${a.p>0?eur(a.p):"Senza importo"}</small></div>${a.x?"":`<button class="sn ${a.sn?"has":""}" data-sn="${a.id}" aria-label="Note della seduta">📝<small>${a.sn?"Note":"Note"}</small></button>`}</div>`}
 const HRS0={days:[1,2,3,4,5],f:[["09:00","12:00"],["15:00","19:00"]],step:60};
@@ -597,6 +603,37 @@ document.addEventListener("click",e=>{const t=e.target;
 });
 $("#fab").onclick=()=>form("_new",null,"",ymd(sel));$("#fab2").onclick=()=>todoSheet(null,ymd(sel));
 $("#gear").onclick=menu;
+/* Ricerca in tutto: pazienti, appuntamenti, note delle sedute, cose da fare, note, spese (e note personali se sbloccate) */
+const srN=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const srTx=h=>{const d=document.createElement("div");d.innerHTML=String(h||"").replace(/<(br|p|div|li|tr)[^>]*>/gi," ");return d.textContent||""};
+function srSnip(txt,W){txt=String(txt||"").replace(/\s+/g," ").trim();const n=srN(txt);let k=-1;W.some(w=>{k=n.indexOf(w);return k>=0});const a=Math.max(0,k-40),out=(a>0?"…":"")+txt.slice(a,a+140)+(a+140<txt.length?"…":"");
+  let h=esc(out);W.forEach(w=>{if(!w)return;const re=new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi");h=h.replace(re,"<mark>$1</mark>")});return h}
+let srQ="";
+function srRun(){const q=srN(srQ).trim(),box=$("#sr-r");if(!box)return;if(q.length<2){box.innerHTML=`<p class="sre">Scrivi almeno 2 lettere.<br><small>Cerca tra pazienti, appuntamenti, note delle sedute, cose da fare, note e spese.</small></p>`;return}
+  const W=q.split(/\s+/).filter(Boolean),hit=t=>{const n=srN(t);return W.every(w=>n.includes(w))},G=[];
+  const add=(ti,ic,L)=>{if(L.length)G.push([ti,ic,L])};
+  const P=S.pz.filter(p=>hit([p.n,p.t,p.note,p.fam,p.farm,p.sto,p.src].join(" ")));
+  add("Pazienti","👤",P.slice(0,20).map(p=>({k:"pz:"+p.id,b:esc(p.n),s:hit(p.n)?esc(p.t||""):srSnip([p.note,p.fam,p.farm,p.sto,p.src].filter(x=>String(x||"").trim()).join(" · "),W)})));
+  const A=S.ap.filter(a=>hit([nameOf(a),a.note,a.d,fd(a.d)].join(" "))).sort((x,y)=>(y.d+y.h).localeCompare(x.d+x.h));
+  add("Appuntamenti","📅",A.slice(0,25).map(a=>({k:"ap:"+a.id,b:esc(nameOf(a))+" · "+esc(fds(a.d))+" "+esc(a.h||""),s:a.note?srSnip(a.note,W):""})));
+  const SN=S.ap.filter(a=>(a.sn||a.snh)&&hit(srTx(a.snh)||a.sn)).sort((x,y)=>(y.d+y.h).localeCompare(x.d+x.h));
+  add("Note delle sedute","📝",SN.slice(0,25).map(a=>({k:"sn:"+a.id,b:esc(nameOf(a))+" · "+esc(fds(a.d)),s:srSnip(srTx(a.snh)||a.sn,W)})));
+  const T=S.td.filter(x=>hit(x.t)).sort((x,y)=>(x.done-y.done)||String(y.d||"9").localeCompare(String(x.d||"9")));
+  add("Cose da fare","✅",T.slice(0,25).map(x=>({k:"td:"+x.id,b:(x.done?"✓ ":"")+srSnip(x.t,W),s:x.d?esc(fds(x.d))+(x.h?" · "+esc(x.h):""):"Senza data"})));
+  const N=S.nt.filter(n=>hit(n.t)).sort((x,y)=>y.ts-x.ts);
+  add("Note","🗒️",N.slice(0,20).map(n=>{const L=String(n.t).split("\n");return {k:"nt:"+n.id,b:esc(L[0]||"Senza titolo"),s:srSnip(n.t,W)}}));
+  const X=S.ex.filter(e=>hit([e.t,e.c,e.a,String(e.a).replace(".",",")].join(" "))).sort((x,y)=>y.d.localeCompare(x.d));
+  add("Spese","💶",X.slice(0,20).map(e=>({k:"ex:"+e.id,b:esc(e.t)+" · "+eur(e.a),s:esc(fds(e.d))+(e.c&&e.c!==e.t?" · "+esc(e.c):"")})));
+  const lock=S.set&&S.set.npin&&!pnOK,pn=S.pn&&(srTx(S.pn.snh)||S.pn.sn);
+  if(!lock&&pn&&hit(pn))add("Note personali","🔒",[{k:"pn:1",b:"Note personali",s:srSnip(pn,W)}]);
+  const tot=G.reduce((s,g)=>s+g[2].length,0);
+  box.innerHTML=(tot?G.map(([ti,ic,L])=>`<h3 class="srg"><span>${ti}</span><span>${L.length}</span></h3>`+L.map(r=>`<button class="sri" data-sr="${r.k}"><i>${ic}</i><div><b>${r.b}</b>${r.s?`<small>${r.s}</small>`:""}</div></button>`).join("")).join(""):`<p class="sre">Nessun risultato per «${esc(srQ.trim())}».</p>`)+(lock&&S.pn&&(S.pn.sn||S.pn.snh)?`<p class="sre" style="padding:12px 10px"><small>🔒 Le note personali con PIN non sono incluse nella ricerca.</small></p>`:"")}
+function searchSheet(){sheet(`<h2>Cerca</h2><div class="srh"><input id="sr-q" type="search" placeholder="Paziente, parola, data, spesa…" autocomplete="off" enterkeyhint="search" value="${esc(srQ)}"></div><div id="sr-r"></div>`);
+  const i=$("#sr-q");i.oninput=()=>{srQ=i.value;srRun()};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();i.blur()}};srRun();setTimeout(()=>{i.focus();i.select()},60);
+  $("#sr-r").onclick=e=>{const b=e.target.closest("[data-sr]");if(!b)return;const [t,id]=b.dataset.sr.split(":");
+    if(t==="pz")pzSheet(id);else if(t==="ap")detail(id);else if(t==="sn")sessSheet(id);else if(t==="td")todoSheet(id);else if(t==="nt")noteSheet(id);else if(t==="ex")expSheet(id);else if(t==="pn"){closeSheet();tab="an";anSeg="pn";render()}}}
+$("#fab3").onclick=searchSheet;
+
 render();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
