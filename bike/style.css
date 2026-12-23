@@ -127,3 +127,4 @@ body:not(.pc) .mbb{width:100%}body:not(.pc) .mbb button{flex:1}
 .tag.acc{background:var(--ac);color:var(--acink)}.tag.rej{background:#3A3B3F;color:#C9C9C9}.rc.rjc{opacity:.7;border-left-color:#555}.rdec{color:var(--mut);font-size:12.5px;margin-top:4px}
 .ac2 i.dl{display:flex;align-items:center;justify-content:center;padding-left:10px;padding-right:10px;color:#E87C7C}
 nav .bd[hidden]{display:none!important}
+body{overflow-x:clip!important;overscroll-behavior:auto!important}html{overscroll-behavior:none}
