@@ -47,7 +47,7 @@ function show(k){
   if(k==="oggi"&&MODE!=="strip"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.add("on");rDash();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   document.getElementById("dash").classList.remove("on");
   if(!APPS[k])k="riparazioni";
-  if(!fr[k]){const f=document.createElement("iframe");f.src=APPS[k];f.title=k;f.allow="clipboard-read; clipboard-write";mn.appendChild(f);fr[k]=f}
+  if(!fr[k]){const f=document.createElement("iframe");f.src=APPS[k];f.title=k;f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});mn.appendChild(f);fr[k]=f}
   for(const x in fr)fr[x].classList.toggle("on",x===k);
   nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
   try{localStorage.setItem("pc_tab",k)}catch(e){}
@@ -80,21 +80,21 @@ function data(){const now=new Date(),T=ymd(now),NL=T+"T"+pad(now.getHours())+":"
 const DOW=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MES=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const dd=s=>{const d=new Date(String(s).slice(0,10)+"T12:00");return d.getDate()+" "+MES[d.getMonth()].slice(0,3)};
 function rDash(){const D=data(),el=document.getElementById("dash");
-  const row=(go,t,w,sub,cl)=>`<div class="dr ${cl||""}" data-go="${go}"><span class="t">${esc(t)}</span><span class="w">${esc(w)}${sub?`<small>${esc(sub)}</small>`:""}</span></div>`;
+  const row=(go,t,w,sub,cl,to)=>`<div class="dr ${cl||""}" data-go="${go}"${to?` data-to="${esc(to)}"`:""}><span class="t">${esc(t)}</span><span class="w">${esc(w)}${sub?`<small>${esc(sub)}</small>`:""}</span></div>`;
   const list=(a,f,empty)=>a.length?a.slice(0,8).map(f).join("")+(a.length>8?`<div class="de">… e altri ${a.length-8}</div>`:""):`<div class="de">${empty}</div>`;
   el.innerHTML=`<div class="dh"><h1>Oggi</h1><span>${DOW[D.now.getDay()]} ${D.now.getDate()} ${MES[D.now.getMonth()]}</span></div><div class="dg">
   <div class="dc" style="--c:#4FA3E8"><h2>🧾 Noleggi <button data-go="noleggio">Apri</button></h2>
-    ${D.reqG?row("noleggio","🔔",D.reqG+(D.reqG>1?" richieste da guardare":" richiesta da guardare"),"","bad"):""}
-    <h3>Partenze</h3>${list(D.part,r=>row("noleggio",hh(r.start),D.cn(r.cust),D.ln(r)),"Nessuna partenza oggi")}
-    <h3>Rientri</h3>${list(D.rien,r=>row("noleggio",hh(r.end),D.cn(r.cust),D.ln(r)),"Nessun rientro oggi")}
-    ${D.ritN.length?`<h3>In ritardo</h3>`+list(D.ritN,r=>row("noleggio",dd(r.end),D.cn(r.cust),D.ln(r),"bad"),""):""}</div>
+    ${D.reqG?row("noleggio","🔔",D.reqG+(D.reqG>1?" richieste da guardare":" richiesta da guardare"),"","bad","tab:req"):""}
+    <h3>Partenze</h3>${list(D.part,r=>row("noleggio",hh(r.start),D.cn(r.cust),D.ln(r),"","bk:"+r.id),"Nessuna partenza oggi")}
+    <h3>Rientri</h3>${list(D.rien,r=>row("noleggio",hh(r.end),D.cn(r.cust),D.ln(r),"","bk:"+r.id),"Nessun rientro oggi")}
+    ${D.ritN.length?`<h3>In ritardo</h3>`+list(D.ritN,r=>row("noleggio",dd(r.end),D.cn(r.cust),D.ln(r),"bad","bk:"+r.id),""):""}</div>
   <div class="dc" style="--c:#E8A33D"><h2>🔧 Officina <button data-go="riparazioni">Apri</button></h2>
-    <h3>Da consegnare oggi</h3>${list(D.cons,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||""),"Nessuna consegna oggi")}
-    ${D.ritR.length?`<h3>In ritardo da aggiustare</h3>`+list(D.ritR,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","bad"),""):""}
-    <h3>Pronte da ritirare</h3>${list(D.pronte,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","ok"),"Nessuna bici da ritirare oggi")}${D.nonRit.length?`<h3>Pronte, non ancora ritirate</h3>`+list(D.nonRit,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","late"),""):""}</div>
+    <h3>Da consegnare oggi</h3>${list(D.cons,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","","rp:"+i.id),"Nessuna consegna oggi")}
+    ${D.ritR.length?`<h3>In ritardo da aggiustare</h3>`+list(D.ritR,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","bad","rp:"+i.id),""):""}
+    <h3>Pronte da ritirare</h3>${list(D.pronte,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","ok","rp:"+i.id),"Nessuna bici da ritirare oggi")}${D.nonRit.length?`<h3>Pronte, non ancora ritirate</h3>`+list(D.nonRit,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","late","rp:"+i.id),""):""}</div>
   <div class="dc" style="--c:#B07CE8"><h2>📦 Ordini clienti <button data-go="riparazioni">Apri</button></h2>
-    <h3>Arrivati, da avvisare</h3>${list(D.ordA,o=>row("riparazioni","✓",o.c||"Cliente",o.co||"","ok"),"Nessun ordine arrivato")}
-    <h3>In attesa</h3>${list(D.ordD,o=>row("riparazioni",o.st==="ord"?"🚚":"📝",o.c||"Cliente",o.co||""),"Nessun ordine in attesa")}</div>
+    <h3>Arrivati, da avvisare</h3>${list(D.ordA,o=>row("riparazioni","✓",o.c||"Cliente",o.co||"","ok","ord:"+o.id),"Nessun ordine arrivato")}
+    <h3>In attesa</h3>${list(D.ordD,o=>row("riparazioni",o.st==="ord"?"🚚":"📝",o.c||"Cliente",o.co||"","","ord:"+o.id),"Nessun ordine in attesa")}</div>
   <div class="dc" style="--c:#5FC07E"><h2>💶 Conti <button data-go="conti">Apri</button></h2>
     <h3>Oggi</h3><div class="dk"><div class="p"><b>+${eur(D.inT)}</b><small>incassi</small></div><div class="m"><b>−${eur(D.outT)}</b><small>spese</small></div></div>
     <h3>${MES[D.now.getMonth()][0].toUpperCase()+MES[D.now.getMonth()].slice(1)}</h3><div class="dk"><div class="p"><b>+${eur(D.inM)}</b><small>incassi</small></div><div class="m"><b>−${eur(D.outM)}</b><small>spese</small></div></div>
@@ -109,7 +109,10 @@ function rStrip(){const D=data(),st=document.getElementById("strip");
 const MODE=(new URLSearchParams(location.search).get("dash"))||(()=>{try{return localStorage.getItem("pc_dash")}catch(e){return""}})()||"tab";
 if(MODE==="strip"){document.body.classList.add("strip");document.getElementById("b-oggi").remove()}
 function refresh(){if(MODE==="strip")rStrip();else if(document.getElementById("dash").classList.contains("on"))rDash()}
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go)});
+function tell(k,msg){const f=fr[k];if(!f)return;const send=()=>{try{f.contentWindow.postMessage(msg,location.origin)}catch(e){}};if(f.dataset.ld)setTimeout(send,50);else f.addEventListener("load",()=>setTimeout(send,700),{once:true})}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;show(g.dataset.go);const to=g.dataset.to;if(!to)return;const [t,id]=to.split(":");
+  if(t==="tab"){const f=fr[g.dataset.go],go=()=>{try{const b=f.contentDocument.querySelector(`[data-t="${id}"]`);b&&b.click()}catch(x){}};if(f.dataset.ld)go();else f.addEventListener("load",()=>setTimeout(go,700),{once:true})}
+  else tell(g.dataset.go,{go:t,id})});
 window.addEventListener("storage",refresh);setInterval(refresh,30000);
 nv.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};
 let k0="";try{k0=location.hash.slice(1)||(MODE==="strip"?localStorage.getItem("pc_tab"):"oggi")||""}catch(e){}

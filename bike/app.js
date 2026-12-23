@@ -235,6 +235,7 @@ function rentCard(r){const c=cust(r.cust),s=stOf(r),d=due(r);
   return `<div class="rc ${s}" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag ${s}">${STL[s]}</span></div>
   <div class="rs">${sumHTML(r.st==="req"?grpOf(r):[r])}</div>${r.st==="req"?`<div class="${verdict(r).ok?"vok":"vno"}">${verdict(r).ok?"✓ Hai disponibilità":"✕ Non hai disponibilità"}</div>`:""}
   <div class="rp"><b>${eur(+r.price||0)}</b>${r.st==="ok"&&d>0?`<span class="due">da incassare ${eur(d)}</span>`:r.st==="ok"?'<span class="okp">pagato</span>':""}</div></div>`}
+window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.go==="bk"&&S.rents.find(x=>x.id===d.id)){try{closeSheet()}catch(x){}setTimeout(()=>{openRent(d.id);const sh=document.querySelector("#sh");if(sh){sh.classList.remove("hlp");void sh.offsetWidth;sh.classList.add("hlp");setTimeout(()=>sh.classList.remove("hlp"),3000)}},60)}});
 function openRent(id){const r=S.rents.find(x=>x.id===id);if(!r)return;if(r.st==="req")return openReq(id);const c=cust(r.cust),s=stOf(r),d=due(r);
   const act=[];
   if(r.st==="req"){act.push(`<button class="cta" data-a="acc" data-r="${id}">Accetta</button><button class="ghost bad" data-a="rej" data-r="${id}">Rifiuta</button>`)}

@@ -59,7 +59,7 @@ td.clc{padding:0}.clb{display:block;width:100%;min-height:44px;text-align:left;b
 .cvf .cfa{grid-column:1/-1;max-width:560px}.cvf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px;margin-top:6px}.cvf .ck,.cvf .cvb{grid-column:1/-1}.cvb{display:flex;gap:10px}.cvb button{margin:0!important;width:auto!important;padding:10px 22px}
 .cvt{width:100%;border-collapse:collapse;font-size:14px}.cvt th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);border-bottom:1px solid var(--ln);padding:6px 8px}.cvt td{border-bottom:1px solid var(--ln);padding:8px;vertical-align:top}.cvt td.r{text-align:right;font-weight:700;white-space:nowrap}
 .gh.sm{padding:4px 10px!important;margin:0!important;width:auto!important;font-size:12.5px}
-tr.hl td{background:#FFF2A8!important;transition:background .3s}
+tr.hl td{background:#FFF2A8!important;transition:background .3s}@keyframes hlp{0%,100%{box-shadow:inset 0 0 0 0 #E8A33D}50%{box-shadow:inset 0 0 0 3px #E8A33D}}tr.hlp td{animation:hlp .9s ease-in-out 3}
 .wai{vertical-align:-3px;margin-left:2px}.k3{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:8px}.k3 a{text-align:center;text-decoration:none;display:block;color:var(--ink)}.avp{margin:4px 0 8px;color:var(--mut)}.avg{margin-top:6px}
 .tpg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 4px}.tpg button{border:2px solid var(--ln);background:var(--card);border-radius:12px;padding:12px;font:700 16px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}.tpg button.on{border-color:#E0B800;background:#FFE45C}
 .rtg{display:block;font-style:normal;font-size:11px;font-weight:700;color:#9A6A00;text-transform:uppercase;letter-spacing:.3px}
@@ -348,6 +348,11 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#gp
 /* ===== Ordini dei clienti: semplice elenco ===== */
 const OST=[["da","Da ordinare"],["ord","Ordinato"],["arr","Arrivato"],["rit","Ritirato"]];
 const oLab=k=>(OST.find(x=>x[0]===k)||OST[0])[1];
+/* Dalla scheda "Oggi" del PC: apre la bici o l'ordine e lo evidenzia per qualche secondo */
+function flash(sel){let n=0;const t=setInterval(()=>{const r=document.querySelector(sel);if(r||++n>20){clearInterval(t);if(!r)return;r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.remove("hlp");void r.offsetWidth;r.classList.add("hl","hlp");setTimeout(()=>r.classList.remove("hl","hlp"),4000)}},60)}
+window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.go)return;try{if(!$("#ov").hidden)closeSheet()}catch(x){}
+  if(d.go==="rp"){const i=S.items.find(x=>x.id===d.id);if(!i)return;cm=mOf(i);q="";$("#q").value="";try{$("#qx").hidden=true}catch(x){}setView("rip");flash(`tr[data-id="${i.id}"]`)}
+  else if(d.go==="ord"){try{if(!$("#ort").checked){const o=(S.or||[]).find(x=>x.id===d.id);if(o&&o.st==="rit")$("#ort").checked=true}}catch(x){}$("#oq").value="";setView("ord");flash(`tr[data-oid="${d.id}"]`)}});
 function renderOrd(){if(!Array.isArray(S.or))S.or=[];const f=nz($("#oq").value||""),all=$("#ort").checked;
   const L=S.or.filter(o=>(all||o.st!=="rit")&&(!f||nz((o.c||"")+" "+(o.co||"")+" "+(o.tel||"")).includes(f))).sort((a,b)=>(a.st==="rit")-(b.st==="rit")||(a.d||"").localeCompare(b.d||"")||(a.ts||0)-(b.ts||0));
   const nr=S.or.filter(o=>o.st==="rit").length;$("#ort").parentNode.lastChild.textContent=" Mostra anche quelli ritirati"+(nr?" ("+nr+")":"");

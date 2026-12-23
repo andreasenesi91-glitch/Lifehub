@@ -1,4 +1,4 @@
-const V="bk-48",SH=['./', 'index.html', 'app.js', 'style.css', 'cloud.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'richiesta.html'];
+const V="bk-49",SH=['./', 'index.html', 'app.js', 'style.css', 'cloud.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'richiesta.html'];
 // Funziona anche senza Internet: i file dell'app restano in memoria sul dispositivo.
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SH.map(u=>c.add(new Request(u,{cache:"reload"})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
