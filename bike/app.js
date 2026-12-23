@@ -317,14 +317,18 @@ function sumData(id){const r0=S.rents.find(x=>x.id===id);if(!r0)return null;cons
   const rows=[];L.forEach(x=>x.lines.forEach(l=>{const it=item(l.item);if(!it)return;rows.push({name:it.name,q:l.q,ps:fdd(x.start),pe:fdd(x.end),days:daysOf(x.start,x.end),price:eur(priceOf(it,x.start,x.end)*l.q)})}));
   const total=L.reduce((a,x)=>a+(+x.price||calc(x.lines,x.start,x.end)),0),pd=L.reduce((a,x)=>a+paid(x),0);
   return {c,o:{biz:S.biz,addr:addr(),tel:tel(),name:c?c.name:"Cliente",ref:"BSL-"+String(gid(r0)).replace(/[^a-z0-9]/gi,"").slice(-5).toUpperCase(),date:pad(new Date().getDate())+"/"+pad(new Date().getMonth()+1)+"/"+new Date().getFullYear(),rows,paid:pd,totalS:eur(total),paidS:eur(pd),dueS:eur(Math.max(0,total-pd)),full:total>0&&pd>=total,pk:pickup(),rb:retBy(),co:cutoff(),tol:tol()}}}
+/* WhatsApp: sul PC apre l'app WhatsApp installata, sul telefono l'app come sempre */
+const isPC=()=>document.body.classList.contains("pc");
+const waNum=t=>{let n=String(t||"").replace(/[^0-9]/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.length===10&&n[0]==="3")n="39"+n;return n};
+function openWA(phone,text){const n=waNum(phone),t=encodeURIComponent(text||"");if(isPC()){const a=document.createElement("a");a.href="whatsapp://send?"+(n?"phone="+n+"&":"")+"text="+t;document.body.appendChild(a);a.click();a.remove()}else window.open("https://wa.me/"+n+"?text="+t,"_blank")}
 async function sendSum(id,dl){const d=sumData(id);if(!d){toast("Noleggio non trovato");return}
   let u8;try{u8=mkPdf(d.o)}catch(e){console.warn(e);toast("Non riesco a creare il PDF");return}
   const name="Riepilogo prenotazione"+(d.c?" "+d.c.name.replace(/[^A-Za-zÀ-ÿ ]/g,"").trim():"")+".pdf",file=new File([u8],name,{type:"application/pdf"}),text=msgOf(d.c);
   const down=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove()};
   if(dl){down();toast("PDF scaricato");return}
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:"Riepilogo prenotazione"});return}}catch(e){if(e&&e.name==="AbortError")return;console.warn(e)}
+  try{if(!isPC()&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:"Riepilogo prenotazione"});return}}catch(e){if(e&&e.name==="AbortError")return;console.warn(e)}
   down();
-  const ph=d.c&&d.c.phone?d.c.phone.replace(/[^0-9]/g,""):"";setTimeout(()=>{window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(text),"_blank")},600);toast("PDF scaricato: allegalo nella chat WhatsApp")}
+  setTimeout(()=>openWA(d.c&&d.c.phone,text),600);toast("PDF scaricato: trascinalo nella chat WhatsApp")}
 function accept(id){const r=S.rents.find(x=>x.id===id),v=verdict(r);
   if(!v.ok&&!confirm("Attenzione: non hai abbastanza "+[...new Set(v.rows.filter(x=>!x.ok).map(x=>x.name))].join(", ")+" nelle date richieste. Accetto lo stesso?"))return;
   const dts=Date.now();grpOf(r).forEach(x=>{x.st="ok";x.rq=1;x.dec=dts;if(!+x.price)x.price=calc(x.lines,x.start,x.end)});save();render();sheet(`<h2>Richiesta accettata ✓</h2><p class="hint">Vuoi mandare subito al cliente il riepilogo della prenotazione in PDF su WhatsApp?</p><button class="cta" data-a="sum" data-r="${id}">📄 Invia riepilogo su WhatsApp</button><button class="ghost" data-a="close">Più tardi</button>`)}
@@ -516,7 +520,7 @@ document.addEventListener("click",e=>{
   if(a==="apush"){window.__cloud.enablePush().then(()=>{toast("Notifiche attivate");account()}).catch(x=>toast(x.message||"Non riuscito"));return}
   if(a==="aping"){toast("Invio la prova… attendi fino a 1 minuto");window.__cloud.testPush().then(r=>toast(r.ok?"Inviata! Controlla il telefono":"Non consegnata: "+(r.code||"errore")+". Premi Rigenera notifiche.")).catch(x=>toast(x.message));return}
   if(a==="acopy"){const l=window.__cloud.link();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast("Link copiato")).catch(()=>{$("#a-l").select();toast("Tieni premuto e copia")});return}
-  if(a==="awa"){const l=window.__cloud.link(),t=encodeURIComponent("Ciao! Per richiedere il noleggio compila questo modulo: "+l);if(document.body.classList.contains("pc"))window.open("https://web.whatsapp.com/send?text="+t,"whatsapp");else window.open("https://wa.me/?text="+t,"_blank");return}
+  if(a==="awa"){const l=window.__cloud.link(),t=encodeURIComponent("Ciao! Per richiedere il noleggio compila questo modulo: "+l);openWA("",decodeURIComponent(t));return}
   if(a==="sbiz"){S.biz=$("#s-b").value.trim()||"Noleggio Bici";S.addr=$("#s-ad").value.trim();S.tel=$("#s-tel").value.trim();S.msg=$("#s-ms").value.trim()===MSG0?"":$("#s-ms").value.trim();S.retBy=$("#s-co").value||"08:30";S.tol=Math.max(0,Math.min(180,parseInt($("#s-tl").value)||0));S.pickup=$("#s-pk").value||"09:00";save();closeSheet();return render()}
   if(a==="sexp"){const b=new Blob([JSON.stringify(S)],{type:"application/json"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="backup-noleggio-"+ymd(new Date())+".json";l.click();return}
   if(a==="sdemo"){if(!S.items.length||confirm("Sostituisco i dati attuali con quelli di esempio?")){demo();closeSheet();render()}return}
