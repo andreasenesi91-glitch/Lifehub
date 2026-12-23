@@ -184,7 +184,7 @@ function sumHTML(G,o){o=o||{};const B=[],A=[];G.forEach(x=>x.lines.forEach(l=>{c
   const row=(e,cl)=>`<div class="sbr ${cl}"><span><b>${e.q}×</b> ${esc(e.n)}</span>${per(e.x)}</div>`;
   const bikeDates=new Set(B.map(e=>e.x.start+e.x.end));
   const ar=e=>`<div class="sbr acc"><span><b>${e.q}×</b> ${esc(e.n)}</span>${o.dates===false||bikeDates.has(e.x.start+e.x.end)&&bikeDates.size===1?"":per(e.x)}</div>`;
-  return `<div class="sb">${B.map(e=>row(e,"bk")).join("")}${A.length?`<div class="sba">Accessori</div>${A.map(ar).join("")}`:""}</div>`}
+  return A.length?`<div class="sb two"><div class="sbB">${B.map(e=>row(e,"bk")).join("")}</div><div class="sbA"><div class="sba">Accessori</div>${A.map(ar).join("")}</div></div>`:`<div class="sb">${B.map(e=>row(e,"bk")).join("")}</div>`}
 const grpSum=r=>grpOf(r).map(x=>sumLines(x)+" ("+dr(x)+")").join(" · ");
 const reqRow=r=>{const c=cust(r.cust),v=verdict(r);return `<div class="it" data-a="open" data-r="${r.id}"><div><b>${esc(c?c.name:"Cliente")}</b>${sumHTML(grpOf(r))}<small class="${v.ok?"vok":"vno"}">${v.ok?"✓ Hai disponibilità":"✕ Non hai disponibilità"}</small></div><div class="ac"><i class="y" data-a="acc" data-r="${r.id}">✓</i><i class="n" data-a="rej" data-r="${r.id}">✕</i></div></div>`};
 function openReq(id){const r=S.rents.find(x=>x.id===id);const c=cust(r.cust),v=verdict(r),g=grpOf(r);
