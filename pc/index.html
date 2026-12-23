@@ -16,24 +16,104 @@ nav button.on{background:#E8A33D;color:#111}
 main{flex:1;position:relative;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#17181A;display:none}
 iframe.on{display:block}
+
+#dash{position:absolute;inset:0;overflow:auto;padding:22px 26px 40px;display:none;background:#17181A}
+#dash.on{display:block}
+.dh{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}.dh h1{font-size:26px;color:#fff}.dh span{color:#999;font-size:15px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.dc{background:#202226;border-radius:16px;padding:16px 16px 10px;border-top:4px solid var(--c,#E8A33D)}
+.dc h2{font-size:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#fff}.dc h2 button{background:#2b2e33;color:#ddd;border:0;border-radius:8px;padding:6px 10px;font:600 13px inherit;font-family:inherit;cursor:pointer}.dc h2 button:hover{background:var(--c);color:#111}
+.dc h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#8d9096;margin:12px 0 6px}
+.dr{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#26292e;margin-bottom:6px;cursor:pointer;font-size:14px}.dr:hover{background:#30343a}
+.dr .t{font-weight:700;color:#fff;min-width:46px}.dr .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddd}.dr .w small{color:#999;margin-left:6px}
+.dr.bad{background:#3a2226}.dr.bad .t{color:#ff8f8f}.dr.ok .t{color:#7fd69a}
+.de{color:#777;font-size:14px;padding:4px 2px 10px}
+.dk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.dk div{background:#26292e;border-radius:12px;padding:12px}.dk b{display:block;font-size:22px;color:#fff}.dk small{color:#999;font-size:12px}.dk .p b{color:#7fd69a}.dk .m b{color:#ff9f9f}
+#strip{display:none;gap:8px;padding:8px 10px;background:#1c1d20;border-bottom:1px solid #2a2c30;overflow-x:auto;white-space:nowrap;align-items:center}
+body.strip #strip{display:flex}
+#strip .sg{display:flex;gap:6px;align-items:center;padding-right:10px;border-right:1px solid #33363b}#strip .sg:last-child{border:0}
+#strip .sl{font-size:13px;color:#999;margin-right:2px}
+#strip button{background:#26292e;color:#eee;border:0;border-radius:999px;padding:6px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}#strip button:hover{background:#34383e}
+#strip button.bad{background:#4a2328;color:#ffb3b3}#strip button.ok{background:#1f3a29;color:#a7e8bb}#strip button.z{color:#777}
 </style></head><body>
 <nav id="nv"><b>🚲 Bike &amp; Scooter Lab</b>
-<button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ricambi">📦 Magazzino</button><button data-k="conti">💶 Conti</button></nav>
-<main id="mn"></main>
+<button data-k="oggi" id="b-oggi">🏠 Oggi</button><button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ricambi">📦 Magazzino</button><button data-k="conti">💶 Conti</button></nav>
+<div id="strip"></div>
+<main id="mn"><section id="dash"></section></main>
 <script>
 const APPS={noleggio:"../bike/",riparazioni:"../riparazioni/",ricambi:"../ricambi/",conti:"../conti/"};
 const nv=document.getElementById("nv"),mn=document.getElementById("mn"),fr={};
 function show(k){
+  if(k==="oggi"&&MODE!=="strip"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.add("on");rDash();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
+  document.getElementById("dash").classList.remove("on");
   if(!APPS[k])k="riparazioni";
   if(!fr[k]){const f=document.createElement("iframe");f.src=APPS[k];f.title=k;f.allow="clipboard-read; clipboard-write";mn.appendChild(f);fr[k]=f}
   for(const x in fr)fr[x].classList.toggle("on",x===k);
   nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
   try{localStorage.setItem("pc_tab",k)}catch(e){}
-  try{history.replaceState(null,"","#"+k)}catch(e){}
+  try{history.replaceState(null,"",location.search+"#"+k)}catch(e){}
 }
+
+/* ===== Cruscotto "Oggi": legge i dati delle app su questo PC ===== */
+const J=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const eur=n=>(Math.round(n*100)/100).toLocaleString("it-IT",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hh=s=>String(s||"").slice(11,16);
+function data(){const now=new Date(),T=ymd(now),NL=T+"T"+pad(now.getHours())+":"+pad(now.getMinutes()),MO=T.slice(0,7);
+  const bk=J("bk_data")||{},rents=bk.rents||[],custs=bk.custs||[],its=bk.items||[];
+  const cn=id=>{const c=custs.find(x=>x.id===id);return c?c.name:"Cliente"};
+  const ln=r=>(r.lines||[]).map(l=>{const i=its.find(x=>x.id===l.item);return (l.q>1?l.q+"× ":"")+(i?i.name:"")}).join(", ");
+  const act=rents.filter(r=>r&&r.st!=="req"&&r.st!=="rej"&&r.st!=="canc");
+  const part=act.filter(r=>String(r.start).slice(0,10)===T&&!r.del&&!r.ret).sort((a,b)=>a.start<b.start?-1:1);
+  const rien=act.filter(r=>!r.ret&&String(r.end).slice(0,10)===T&&r.end>=NL).sort((a,b)=>a.end<b.end?-1:1);
+  const ritN=act.filter(r=>!r.ret&&r.end&&r.end<NL&&(r.del||r.start<NL)).sort((a,b)=>a.end<b.end?-1:1);
+  const req=rents.filter(r=>r&&r.st==="req"),reqG=new Set(req.map(r=>r.rid||r.id)).size;
+  const rp=J("rp_data")||{},ri=(rp.items||[]).filter(i=>i&&!i.rt);const dn=i=>parseFloat(String(i.sp||"").replace(",","."))>0;
+  const cons=ri.filter(i=>i.dc&&i.dc.slice(0,10)===T&&i.dc>=NL).sort((a,b)=>a.dc<b.dc?-1:1);
+  const ritR=ri.filter(i=>i.dc&&i.dc<NL).sort((a,b)=>a.dc<b.dc?-1:1);
+  const pronte=ri.filter(dn);
+  const ordA=(rp.or||[]).filter(o=>o&&o.st==="arr"),ordD=(rp.or||[]).filter(o=>o&&(o.st==="da"||o.st==="ord"));
+  const mv=(J("ic_data")||{}).mov||[],sm=(f,t)=>mv.filter(m=>m.t===t&&f(m)).reduce((a,m)=>a+(+m.a||0),0);
+  const inT=sm(m=>m.d===T,"in"),outT=sm(m=>m.d===T,"out"),inM=sm(m=>String(m.d).slice(0,7)===MO,"in"),outM=sm(m=>String(m.d).slice(0,7)===MO,"out");
+  return {now,part,rien,ritN,reqG,cons,ritR,pronte,ordA,ordD,inT,outT,inM,outM,cn,ln}}
+const DOW=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MES=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const dd=s=>{const d=new Date(String(s).slice(0,10)+"T12:00");return d.getDate()+" "+MES[d.getMonth()].slice(0,3)};
+function rDash(){const D=data(),el=document.getElementById("dash");
+  const row=(go,t,w,sub,cl)=>`<div class="dr ${cl||""}" data-go="${go}"><span class="t">${esc(t)}</span><span class="w">${esc(w)}${sub?`<small>${esc(sub)}</small>`:""}</span></div>`;
+  const list=(a,f,empty)=>a.length?a.slice(0,8).map(f).join("")+(a.length>8?`<div class="de">… e altri ${a.length-8}</div>`:""):`<div class="de">${empty}</div>`;
+  el.innerHTML=`<div class="dh"><h1>Oggi</h1><span>${DOW[D.now.getDay()]} ${D.now.getDate()} ${MES[D.now.getMonth()]}</span></div><div class="dg">
+  <div class="dc" style="--c:#4FA3E8"><h2>🧾 Noleggi <button data-go="noleggio">Apri</button></h2>
+    ${D.reqG?row("noleggio","🔔",D.reqG+(D.reqG>1?" richieste da guardare":" richiesta da guardare"),"","bad"):""}
+    <h3>Partenze</h3>${list(D.part,r=>row("noleggio",hh(r.start),D.cn(r.cust),D.ln(r)),"Nessuna partenza oggi")}
+    <h3>Rientri</h3>${list(D.rien,r=>row("noleggio",hh(r.end),D.cn(r.cust),D.ln(r)),"Nessun rientro oggi")}
+    ${D.ritN.length?`<h3>In ritardo</h3>`+list(D.ritN,r=>row("noleggio",dd(r.end),D.cn(r.cust),D.ln(r),"bad"),""):""}</div>
+  <div class="dc" style="--c:#E8A33D"><h2>🔧 Officina <button data-go="riparazioni">Apri</button></h2>
+    <h3>Da consegnare oggi</h3>${list(D.cons,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||""),"Nessuna consegna oggi")}
+    ${D.ritR.length?`<h3>In ritardo</h3>`+list(D.ritR,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","bad"),""):""}
+    <h3>Pronte da ritirare</h3>${list(D.pronte,i=>row("riparazioni","✓","Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","ok"),"Nessuna bici pronta")}</div>
+  <div class="dc" style="--c:#B07CE8"><h2>📦 Ordini clienti <button data-go="riparazioni">Apri</button></h2>
+    <h3>Arrivati, da avvisare</h3>${list(D.ordA,o=>row("riparazioni","✓",o.c||"Cliente",o.co||"","ok"),"Nessun ordine arrivato")}
+    <h3>In attesa</h3>${list(D.ordD,o=>row("riparazioni",o.st==="ord"?"🚚":"📝",o.c||"Cliente",o.co||""),"Nessun ordine in attesa")}</div>
+  <div class="dc" style="--c:#5FC07E"><h2>💶 Conti <button data-go="conti">Apri</button></h2>
+    <h3>Oggi</h3><div class="dk"><div class="p"><b>+${eur(D.inT)}</b><small>incassi</small></div><div class="m"><b>−${eur(D.outT)}</b><small>spese</small></div></div>
+    <h3>${MES[D.now.getMonth()][0].toUpperCase()+MES[D.now.getMonth()].slice(1)}</h3><div class="dk"><div class="p"><b>+${eur(D.inM)}</b><small>incassi</small></div><div class="m"><b>−${eur(D.outM)}</b><small>spese</small></div></div>
+    <div class="dk"><div style="grid-column:1/-1"><b>${D.inM-D.outM>=0?"+":"−"}${eur(Math.abs(D.inM-D.outM))}</b><small>utile del mese</small></div></div></div>
+  </div>`}
+function rStrip(){const D=data(),st=document.getElementById("strip");
+  const ch=(go,txt,n,cl)=>`<button data-go="${go}" class="${n?cl||"":"z"}">${txt}</button>`;
+  st.innerHTML=`<div class="sg"><span class="sl">🧾</span>${D.reqG?ch("noleggio","🔔 "+D.reqG+" richiest"+(D.reqG>1?"e":"a"),1,"bad"):""}${ch("noleggio",D.part.length+" partenz"+(D.part.length==1?"a":"e"),D.part.length)}${ch("noleggio",D.rien.length+" rientr"+(D.rien.length==1?"o":"i"),D.rien.length)}${D.ritN.length?ch("noleggio","⚠ "+D.ritN.length+" in ritardo",1,"bad"):""}</div>
+  <div class="sg"><span class="sl">🔧</span>${ch("riparazioni",D.cons.length+" da consegnare oggi",D.cons.length)}${D.ritR.length?ch("riparazioni","⚠ "+D.ritR.length+" in ritardo",1,"bad"):""}${ch("riparazioni","✓ "+D.pronte.length+" pront"+(D.pronte.length==1?"a":"e"),D.pronte.length,"ok")}</div>
+  <div class="sg"><span class="sl">📦</span>${ch("riparazioni",D.ordA.length+" ordin"+(D.ordA.length==1?"e arrivato":"i arrivati"),D.ordA.length,"ok")}</div>
+  <div class="sg"><span class="sl">💶</span>${ch("conti","Oggi +"+eur(D.inT),1)}${ch("conti","Mese +"+eur(D.inM)+" / −"+eur(D.outM),1)}</div>`}
+const MODE=(new URLSearchParams(location.search).get("dash"))||(()=>{try{return localStorage.getItem("pc_dash")}catch(e){return""}})()||"tab";
+if(MODE==="strip"){document.body.classList.add("strip");document.getElementById("b-oggi").remove()}
+function refresh(){if(MODE==="strip")rStrip();else if(document.getElementById("dash").classList.contains("on"))rDash()}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go)});
+window.addEventListener("storage",refresh);setInterval(refresh,30000);
 nv.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};
-let k0="";try{k0=location.hash.slice(1)||localStorage.getItem("pc_tab")||""}catch(e){}
-show(k0);
+let k0="";try{k0=location.hash.slice(1)||(MODE==="strip"?localStorage.getItem("pc_tab"):"oggi")||""}catch(e){}
+show(k0);refresh();
 /* Rotella sulla barra in alto: muove la lista dell'app aperta */
 nv.addEventListener("wheel",e=>{const f=Object.values(fr).find(x=>x.classList.contains("on"));if(!f)return;e.preventDefault();const dy=e.deltaMode===1?e.deltaY*40:e.deltaY;
   try{const d=f.contentDocument,w=d&&[...d.querySelectorAll(".tw")].find(x=>x.offsetParent);if(d&&d.querySelector("#ov:not([hidden]),.rcp"))return;if(w)w.scrollTop+=dy;else f.contentWindow.scrollBy(0,dy)}catch(x){}},{passive:false});
