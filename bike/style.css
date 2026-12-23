@@ -121,3 +121,6 @@ body:not(.pc) #nav .pco{display:none}
 nav i.ic svg{width:23px;height:23px;display:block}body.pc nav i.ic svg{width:21px;height:21px}nav button.on i.ic{color:var(--ac)}#mn i svg{width:20px;height:20px;display:block;color:var(--ac)}
 nav i.ic,#mn i{filter:none!important}#gear svg{display:block}
 body.pc nav i.ic{background:none!important;width:auto!important;height:auto!important;padding:0!important}
+.mbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--ln);border-left:3px solid var(--ac);border-radius:8px;padding:12px 14px;margin:2px 0 14px}.mbt b{display:block;font-size:15px}.mbt small{color:var(--mut);font-size:13px}.mbb{display:flex;gap:8px;flex-wrap:wrap}.mbb button{width:auto;margin:0;padding:11px 16px}
+body:not(.pc) .mbb{width:100%}body:not(.pc) .mbb button{flex:1}
+.mbi{width:18px;height:18px;color:var(--ac);vertical-align:-3px;margin-right:8px}
