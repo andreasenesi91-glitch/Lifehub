@@ -56,7 +56,7 @@ const sumLines=r=>r.lines.map(l=>{const it=item(l.item);return (l.q>1?l.q+"× ":
 // ---- UI base ----
 let tab="home",rf="out",ccf="",mf="mese";
 const main=$("#main");
-function setTab(t){tab=t;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="more"&&["bikes","lis","cust","money","cal"].includes(t))));closeMenu();$("#fab").hidden=t==="home"||t==="money"||t==="avail"||t==="req"||t==="lis"||t==="cal";render();window.scrollTo(0,0)}
+function setTab(t){tab=t;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t||(b.dataset.t==="more"&&["bikes","lis","cust","money","cal"].includes(t))));closeMenu();$("#fab").hidden=t==="money"||t==="req"||t==="lis"||t==="cal";render();window.scrollTo(0,0)}
 function render(){$("#biz").textContent=S.biz;const d=new Date();$("#dt").textContent=DOW[d.getDay()]+" "+d.getDate()+" "+["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][d.getMonth()];
   ({cal:rCal,home:rHome,avail:rAvail,rentals:rRent,req:rReq,lis:rLis,bikes:rInv,cust:rCust,money:rMoney})[tab]();const nr=S.rents.filter(r=>r.st==="req"&&firstOf(r)).length,rb=$("#rbd");if(rb){rb.hidden=!nr;rb.textContent=nr}}
 function sheet(html,on){rentForm.active=false;const o=$("#ov");$("#sh").innerHTML='<div class="grab"></div>'+html;o.hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0;on&&on($("#sh"))}
@@ -521,7 +521,7 @@ $("#menu").addEventListener("click",e=>{const b=e.target.closest("button[data-m]
   if(m==="set")return settings();if(m==="cloud")return account();setTab(m)});
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t==="more"){$("#menu").hidden?openMenu():closeMenu();return}setTab(b.dataset.t)});
 $("#gear").onclick=settings;
-$("#fab").onclick=()=>{if(tab==="rentals")rentForm(null);else if(tab==="bikes")itemForm("_new");else if(tab==="cust")custForm("_new")};
+$("#fab").onclick=()=>{if(tab==="home"){defAv();av.sel={};rentForm(null)}else if(tab==="avail")rentForm(null);else if(tab==="rentals")rentForm(null);else if(tab==="bikes")itemForm("_new");else if(tab==="cust")custForm("_new")};
 if(!localStorage.getItem(KEY)&&!/nodemo/.test(location.search)){/* primo avvio: vuoto */}
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 window.__demo=()=>{demo();render()};window.__bk={daysOf,dayP,priceOf,items:()=>S.items,get:()=>S,addReq,pub:pubData,apply:applyCloud,refresh:()=>render(),persist:save,hasData:()=>S.items.length>0||S.rents.length>0};
