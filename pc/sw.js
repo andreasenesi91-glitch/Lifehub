@@ -1,4 +1,4 @@
-const V="pc-6",SH=['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const V="pc-7",SH=['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 // Funziona anche senza Internet: i file dell'app restano in memoria sul dispositivo.
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SH.map(u=>c.add(new Request(u,{cache:"reload"})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

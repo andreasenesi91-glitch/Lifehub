@@ -70,8 +70,8 @@ function data(){const now=new Date(),T=ymd(now),NL=T+"T"+pad(now.getHours())+":"
   const ritN=act.filter(r=>!r.ret&&r.end&&r.end<NL&&(r.del||r.start<NL)).sort((a,b)=>a.end<b.end?-1:1);
   const req=rents.filter(r=>r&&r.st==="req"),reqG=new Set(req.map(r=>r.rid||r.id)).size;
   const rp=J("rp_data")||{},ri=(rp.items||[]).filter(i=>i&&!i.rt);const dn=i=>parseFloat(String(i.sp||"").replace(",","."))>0;
-  const cons=ri.filter(i=>i.dc&&i.dc.slice(0,10)===T&&i.dc>=NL).sort((a,b)=>a.dc<b.dc?-1:1);
-  const ritR=ri.filter(i=>i.dc&&i.dc<NL).sort((a,b)=>a.dc<b.dc?-1:1);
+  const cons=ri.filter(i=>!dn(i)&&i.dc&&i.dc.slice(0,10)===T&&i.dc>=NL).sort((a,b)=>a.dc<b.dc?-1:1);
+  const ritR=ri.filter(i=>!dn(i)&&i.dc&&i.dc<NL).sort((a,b)=>a.dc<b.dc?-1:1);
   const pronte=ri.filter(dn);
   const ordA=(rp.or||[]).filter(o=>o&&o.st==="arr"),ordD=(rp.or||[]).filter(o=>o&&(o.st==="da"||o.st==="ord"));
   const mv=(J("ic_data")||{}).mov||[],sm=(f,t)=>mv.filter(m=>m.t===t&&f(m)).reduce((a,m)=>a+(+m.a||0),0);
