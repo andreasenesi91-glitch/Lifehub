@@ -8,7 +8,17 @@ const KEY="bk_data";
 let S={biz:"Bike & Scooter Lab",items:[],custs:[],rents:[]};
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S=Object.assign(S,j)}catch(e){}
 if(!S.v831){delete S.cutoff;S.v831=1}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Memoria piena: esporta un backup")}try{window.__cloudSave&&window.__cloudSave()}catch(e){}};
+/* Noleggi → entrate dell'app Conti (da gennaio 2027): quando incassi, oppure in automatico dall'ora d'inizio */
+const CONTI_FROM="2027-01-01";
+function toConti(){try{if(!S||!S.rents)return;const sent=JSON.parse(localStorage.getItem("bk_ct")||"{}"),q=JSON.parse(localStorage.getItem("ic_inbox")||"[]"),now=new Date(),seen={};let ch=0;
+  S.rents.forEach(r=>{if(!r||!r.id||r.st==="req"||r.st==="rej"||r.st==="canc")return;const pd=(r.pays||[]).map(p=>String(p.d||"")).sort(),pa=pd.length?(r.pays||[]).reduce((a,p)=>a+(+p.a||0),0):0;
+    if(!(pa>0||(r.start&&new Date(r.start)<=now)))return;const d=String(pd[0]&&pd[0]<String(r.start||"z")?pd[0]:r.start||pd[0]||"").slice(0,10);if(!d||d<CONTI_FROM)return;
+    const a=Math.round(Math.max(+r.price||0,pa)*100)/100;if(!(a>0))return;const c=S.custs&&S.custs.find(x=>x.id===r.cust),n="Noleggio"+(c&&c.name?" · "+c.name:""),sig=a+"|"+d+"|"+n;seen[r.id]=1;
+    if(sent[r.id]!==sig){q.push({op:"add",id:"bk-"+r.id,m:{t:"in",a,d,c:"Noleggi",n}});sent[r.id]=sig;ch=1}});
+  Object.keys(sent).forEach(id=>{if(!seen[id]){q.push({op:"del",id:"bk-"+id});delete sent[id];ch=1}});
+  if(ch){localStorage.setItem("ic_inbox",JSON.stringify(q));localStorage.setItem("bk_ct",JSON.stringify(sent))}}catch(e){}}
+setInterval(()=>toConti(),60000);setTimeout(()=>toConti(),1500);
+const save=()=>{toConti();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Memoria piena: esporta un backup")}try{window.__cloudSave&&window.__cloudSave()}catch(e){}};
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const dtl=d=>ymd(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
