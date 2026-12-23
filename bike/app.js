@@ -202,11 +202,16 @@ function rRent(){
   const L=S.rents.filter(F[rf]).sort((a,b)=>rf==="done"?P(b.start)-P(a.start):P(a.start)-P(b.start));
   main.innerHTML=`<div class="seg">${[["out","In corso"],["book","Prenotati"],["done","Storico"]].map(([k,n])=>`<button data-a="rf" data-k="${k}" class="${rf===k?"on":""}">${n}${k==="req"&&cnt("req")?` <em class="bd">${cnt("req")}</em>`:""}</button>`).join("")}</div>
   <div class="lst2">${L.map(rentCard).join("")||'<p class="em">Nessun noleggio qui.</p>'}</div>`}
+let reqSeg="p";
+const grpSumH=G=>G.map(x=>sumLines(x)+" ("+dr(x)+")").join(" · ");
 function rReq(){const L=S.rents.filter(r=>r.st==="req"&&firstOf(r)).sort((a,b)=>P(a.created||a.start)-P(b.created||b.start));
   const H=S.rents.filter(r=>["rej"].includes(r.st)&&firstOf2(r)).slice(-5).reverse();
   const lk=window.__cloud&&window.__cloud.link?window.__cloud.link():"";
   const top=`<div class="mbox"><div class="mbt"><b><svg class="mbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>Modulo per i clienti</b><small>${lk?"Manda il link: il cliente compila la richiesta e ti arriva qui.":"Per avere il link accedi prima al tuo account."}</small></div>${lk?`<div class="mbb"><button class="cta" data-a="awa">Invia su WhatsApp</button><button class="ghost" data-a="acopy">Copia link</button></div>`:`<div class="mbb"><button class="cta" data-a="cloud">Accedi</button></div>`}</div>`;
-  main.innerHTML=top+(L.length?`<p class="hint" style="margin:4px 2px 8px">Tocca una richiesta per vedere se hai disponibilità e accettarla o rifiutarla.</p><div class="lst2">${L.map(r=>{const c=cust(r.cust),v=verdict(r);return `<div class="rc req" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag req">Nuova</span></div><div class="rs">${esc(grpSum(r))}</div><div class="${v.ok?"vok":"vno"}">${v.ok?"✓ Hai disponibilità":"✕ Non hai disponibilità"}</div><div class="rp"><b>${eur(v.total)}</b><span class="ac2"><i class="y" data-a="acc" data-r="${r.id}">Accetta</i><i class="n" data-a="rej" data-r="${r.id}">Rifiuta</i></span></div></div>`}).join("")}</div>`:'<p class="em">Nessuna richiesta in attesa.<br><small>Quando un cliente compila il modulo, la richiesta arriva qui.</small></p>')}
+  const HA=S.rents.filter(x=>(x.rq||x.st==="rej")),HS=HA.filter(x=>HA.find(y=>gid(y)===gid(x))===x).sort((a,b)=>(b.dec||P(b.created||b.start))-(a.dec||P(a.created||a.start)));
+  const seg=`<div class="seg" style="margin-bottom:12px"><button data-a="rqs" data-k="p" class="${reqSeg==="p"?"on":""}">In sospeso${L.length?" ("+L.length+")":""}</button><button data-a="rqs" data-k="h" class="${reqSeg==="h"?"on":""}">Storico${HS.length?" ("+HS.length+")":""}</button></div>`;
+  if(reqSeg==="h"){main.innerHTML=top+seg+(HS.length?`<p class="hint" style="margin:4px 2px 8px">Le richieste che hai accettato o rifiutato. Da quelle accettate puoi mandare il riepilogo quando vuoi.</p><div class="lst2">${HS.slice(0,80).map(r=>{const c=cust(r.cust),ok=r.st!=="rej",G=HA.filter(x=>gid(x)===gid(r));return `<div class="rc ${ok?"":"rjc"}" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag ${ok?"acc":"rej"}">${r.st==="canc"?"Annullata":ok?"Accettata":"Rifiutata"}</span></div><div class="rs">${esc(grpSumH(G))}</div>${r.dec?`<div class="rdec">${ok?"Accettata":"Rifiutata"} il ${esc(fd(r.dec))}</div>`:""}${ok&&r.st!=="canc"?`<div class="rp"><b>${eur(G.reduce((a,x)=>a+(+x.price||0),0))}</b><span class="ac2"><i class="y" data-a="sum" data-r="${r.id}">📄 Riepilogo</i></span></div>`:""}</div>`}).join("")}</div>`:'<p class="em">Nessuna richiesta nello storico.<br><small>Qui trovi le richieste che accetti o rifiuti.</small></p>');return}
+  main.innerHTML=top+seg+(L.length?`<p class="hint" style="margin:4px 2px 8px">Tocca una richiesta per vedere se hai disponibilità e accettarla o rifiutarla.</p><div class="lst2">${L.map(r=>{const c=cust(r.cust),v=verdict(r);return `<div class="rc req" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag req">Nuova</span></div><div class="rs">${esc(grpSum(r))}</div><div class="${v.ok?"vok":"vno"}">${v.ok?"✓ Hai disponibilità":"✕ Non hai disponibilità"}</div><div class="rp"><b>${eur(v.total)}</b><span class="ac2"><i class="y" data-a="acc" data-r="${r.id}">Accetta</i><i class="n" data-a="rej" data-r="${r.id}">Rifiuta</i></span></div></div>`}).join("")}</div>`:'<p class="em">Nessuna richiesta in attesa.<br><small>Quando un cliente compila il modulo, la richiesta arriva qui.</small></p>')}
 const firstOf2=r=>S.rents.find(x=>x.st===r.st&&gid(x)===gid(r))===r;
 function rentCard(r){const c=cust(r.cust),s=stOf(r),d=due(r);
   return `<div class="rc ${s}" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag ${s}">${STL[s]}</span></div>
@@ -322,7 +327,7 @@ async function sendSum(id,dl){const d=sumData(id);if(!d){toast("Noleggio non tro
   const ph=d.c&&d.c.phone?d.c.phone.replace(/[^0-9]/g,""):"";setTimeout(()=>{window.open("https://wa.me/"+ph+"?text="+encodeURIComponent(text),"_blank")},600);toast("PDF scaricato: allegalo nella chat WhatsApp")}
 function accept(id){const r=S.rents.find(x=>x.id===id),v=verdict(r);
   if(!v.ok&&!confirm("Attenzione: non hai abbastanza "+[...new Set(v.rows.filter(x=>!x.ok).map(x=>x.name))].join(", ")+" nelle date richieste. Accetto lo stesso?"))return;
-  grpOf(r).forEach(x=>{x.st="ok";if(!+x.price)x.price=calc(x.lines,x.start,x.end)});save();render();sheet(`<h2>Richiesta accettata ✓</h2><p class="hint">Vuoi mandare subito al cliente il riepilogo della prenotazione in PDF su WhatsApp?</p><button class="cta" data-a="sum" data-r="${id}">📄 Invia riepilogo su WhatsApp</button><button class="ghost" data-a="close">Più tardi</button>`)}
+  const dts=Date.now();grpOf(r).forEach(x=>{x.st="ok";x.rq=1;x.dec=dts;if(!+x.price)x.price=calc(x.lines,x.start,x.end)});save();render();sheet(`<h2>Richiesta accettata ✓</h2><p class="hint">Vuoi mandare subito al cliente il riepilogo della prenotazione in PDF su WhatsApp?</p><button class="cta" data-a="sum" data-r="${id}">📄 Invia riepilogo su WhatsApp</button><button class="ghost" data-a="close">Più tardi</button>`)}
 function payRent(id){const r=S.rents.find(x=>x.id===id),d=due(r);const v=prompt("Quanto incassi? (€)",String(d));if(v===null)return;const a=parseFloat(String(v).replace(",","."));if(!(a>0))return;
   r.pays=(r.pays||[]).concat([{d:nowS(),a,m:"contanti"}]);save();toast("Incasso registrato");openRent(id);render()}
 function retRent(id){const r=S.rents.find(x=>x.id===id);r.ret=nowS();
@@ -458,11 +463,11 @@ function demo(){const d0=new Date();const at=(o,h,m=0)=>{const d=new Date(d0);d.
 // ---- eventi ----
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,d=t.dataset;
-  if(a==="open"){if(e.target.closest("[data-a=acc],[data-a=rej],[data-a=ret],[data-a=deliv]"))return;openRent(d.r);return}
+  if(a==="open"){if(e.target.closest("[data-a=acc],[data-a=rej],[data-a=ret],[data-a=deliv],[data-a=sum]"))return;openRent(d.r);return}
   if(a==="acc"){e.stopPropagation();accept(d.r);return}
   if(a==="sum"){sendSum(d.r);return}
   if(a==="sumdl"){sendSum(d.r,true);return}
-  if(a==="rej"){e.stopPropagation();if(confirm("Rifiutare la richiesta?")){grpOf(S.rents.find(x=>x.id===d.r)).forEach(x=>x.st="rej");save();closeSheet();toast("Richiesta rifiutata");render()}return}
+  if(a==="rej"){e.stopPropagation();if(confirm("Rifiutare la richiesta?")){const dts=Date.now();grpOf(S.rents.find(x=>x.id===d.r)).forEach(x=>{x.st="rej";x.rq=1;x.dec=dts});save();closeSheet();toast("Richiesta rifiutata");render()}return}
   if(a==="q")return quick(d.v);
   if(a==="avp"){const it=item(d.i),f=free(it,av.s,av.e);av.sel[d.i]=Math.min(f,(av.sel[d.i]||0)+1);return rAvail()}
   if(a==="avm"){av.sel[d.i]=Math.max(0,(av.sel[d.i]||0)-1);return rAvail()}
@@ -470,6 +475,7 @@ document.addEventListener("click",e=>{
   if(a==="go"){rf=d.f||rf;return setTab(d.t)}
   if(a==="rf"){rf=d.k;return rRent()}
   if(a==="mf"){mf=d.k;return rMoney()}
+  if(a==="rqs"){reqSeg=d.k;return rReq()}
   if(a==="rcancel"){rentForm.active=false;setDraft(null);return closeSheet()}
   if(a==="close")return closeSheet();
   if(a==="rp"||a==="rm"){const r=rentForm.cur;r._keep&&r._keep();const l=r.lines.find(x=>x.item===d.i);if(a==="rp"){l?l.q++:r.lines.push({item:d.i,q:1})}else if(l){l.q--;if(l.q<=0)r.lines=r.lines.filter(x=>x!==l)}return rentForm.draw()}
