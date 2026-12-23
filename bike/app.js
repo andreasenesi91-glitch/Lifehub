@@ -333,8 +333,15 @@ async function sendSum(id,dl){const d=sumData(id);if(!d){toast("Noleggio non tro
   const down=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove()};
   if(dl){down();toast("PDF scaricato");return}
   try{if(!isPC()&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:"Riepilogo prenotazione"});return}}catch(e){if(e&&e.name==="AbortError")return;console.warn(e)}
+  if(isPC()){const canSh=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+    sheet(`<h2>Invia il riepilogo</h2><p class="hint">${d.c&&d.c.phone?"Cliente: <b>"+esc(d.c.name)+"</b> · "+esc(d.c.phone):"Il cliente non ha un numero salvato: lo sceglierai su WhatsApp."}</p>
+    ${canSh?`<button class="cta" id="sm-sh">Invia il PDF con WhatsApp</button><p class="hint" style="margin:6px 0 12px">Si apre la finestra "Condividi" di Windows: scegli <b>WhatsApp</b> e poi il cliente. Il PDF viene allegato da solo.</p>`:""}
+    <button class="${canSh?"ghost":"cta"}" id="sm-dl">Scarica il PDF e apri la chat</button><p class="hint" style="margin:6px 0 12px">Si apre la chat del cliente con il messaggio pronto: trascina dentro il PDF appena scaricato (lo trovi in "Download").</p>
+    <button class="ghost" data-a="close">Chiudi</button>`);
+    const sh=$("#sm-sh");if(sh)sh.onclick=async()=>{try{await navigator.share({files:[file],text,title:"Riepilogo prenotazione"});closeSheet()}catch(e){if(e&&e.name==="AbortError")return;console.warn(e);toast("Condivisione non riuscita: usa l'altro tasto")}};
+    $("#sm-dl").onclick=()=>{down();openWA(d.c&&d.c.phone,text);closeSheet();toast("PDF scaricato: trascinalo nella chat")};return}
   down();
-  setTimeout(()=>openWA(d.c&&d.c.phone,text),600);toast("PDF scaricato: trascinalo nella chat WhatsApp")}
+  setTimeout(()=>openWA(d.c&&d.c.phone,text),600);toast("PDF scaricato: allegalo nella chat WhatsApp")}
 function accept(id){const r=S.rents.find(x=>x.id===id),v=verdict(r);
   if(!v.ok&&!confirm("Attenzione: non hai abbastanza "+[...new Set(v.rows.filter(x=>!x.ok).map(x=>x.name))].join(", ")+" nelle date richieste. Accetto lo stesso?"))return;
   const dts=Date.now();grpOf(r).forEach(x=>{x.st="ok";x.rq=1;x.dec=dts;if(!+x.price)x.price=calc(x.lines,x.start,x.end)});save();render();sheet(`<h2>Richiesta accettata ✓</h2><p class="hint">Vuoi mandare subito al cliente il riepilogo della prenotazione in PDF su WhatsApp?</p><button class="cta" data-a="sum" data-r="${id}">📄 Invia riepilogo su WhatsApp</button><button class="ghost" data-a="close">Più tardi</button>`)}
