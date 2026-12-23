@@ -128,3 +128,5 @@ body:not(.pc) .mbb{width:100%}body:not(.pc) .mbb button{flex:1}
 .ac2 i.dl{display:flex;align-items:center;justify-content:center;padding-left:10px;padding-right:10px;color:#E87C7C}
 nav .bd[hidden]{display:none!important}
 body{overflow-x:clip!important;overscroll-behavior:auto!important}html{overscroll-behavior:none}
+.sb{display:flex;flex-direction:column;gap:3px;margin:4px 0 2px}.sbr span{font-size:14.5px}.sbr span b{color:var(--ac)}.sbr small{display:block;color:var(--mut);font-size:12.5px;margin:0 0 2px}.sba{font:800 10.5px var(--fs);letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-top:5px;border-top:1px solid var(--ln);padding-top:5px}.sbr.acc span{font-size:13.5px;color:var(--ink)}.kvs{align-items:flex-start}.kvs .sb{text-align:right;align-items:flex-end}.tb .sb{margin:2px 0}
+.tb .sb span,.tb .sb b{display:inline;font-size:inherit}.tb .sbr span{font-size:14px}.tb .sb small{display:block;font-weight:400}.sb b{display:inline}
