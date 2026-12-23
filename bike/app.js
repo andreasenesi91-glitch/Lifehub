@@ -343,11 +343,11 @@ async function sendSum(id,dl){const d=sumData(id);if(!d){toast("Noleggio non tro
   try{if(!isPC()&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:"Riepilogo prenotazione"});return}}catch(e){if(e&&e.name==="AbortError")return;console.warn(e)}
   if(isPC()){const canSh=!!(navigator.canShare&&navigator.canShare({files:[file]}));
     sheet(`<h2>Invia il riepilogo</h2><p class="hint">${d.c&&d.c.phone?"Cliente: <b>"+esc(d.c.name)+"</b> · "+esc(d.c.phone):"Il cliente non ha un numero salvato: lo sceglierai su WhatsApp."}</p>
-    ${canSh?`<button class="cta" id="sm-sh">Invia il PDF con WhatsApp</button><p class="hint" style="margin:6px 0 12px">Si apre la finestra "Condividi" di Windows: scegli <b>WhatsApp</b> e poi il cliente. Il PDF viene allegato da solo.</p>`:""}
-    <button class="${canSh?"ghost":"cta"}" id="sm-dl">Scarica il PDF e apri la chat</button><p class="hint" style="margin:6px 0 12px">Si apre la chat del cliente con il messaggio pronto: trascina dentro il PDF appena scaricato (lo trovi in "Download").</p>
+    ${canSh?`<button class="cta" id="sm-sh">Invia il PDF con WhatsApp</button><p class="hint" style="margin:6px 0 12px">Si apre la finestra "Condividi" di Windows: scegli <b>WhatsApp</b> e poi il cliente. Il PDF viene allegato da solo; il messaggio di conferma è già <b>copiato</b>: nella chat premi <b>Ctrl+V</b> per incollarlo.</p>`:""}
+    <button class="${canSh?"ghost":"cta"}" id="sm-dl">Scarica il PDF e apri la chat</button><p class="hint" style="margin:6px 0 12px">Si apre la chat del cliente. Il messaggio di conferma è già <b>copiato</b>: se nella chat non compare, premi <b>Ctrl+V</b>. Poi trascina dentro il PDF appena scaricato (lo trovi in "Download").</p>
     <button class="ghost" data-a="close">Chiudi</button>`);
-    const sh=$("#sm-sh");if(sh)sh.onclick=async()=>{try{await navigator.share({files:[file],text,title:"Riepilogo prenotazione"});closeSheet()}catch(e){if(e&&e.name==="AbortError")return;console.warn(e);toast("Condivisione non riuscita: usa l'altro tasto")}};
-    $("#sm-dl").onclick=()=>{down();openWA(d.c&&d.c.phone,text);closeSheet();toast("PDF scaricato: trascinalo nella chat")};return}
+    const sh=$("#sm-sh");if(sh)sh.onclick=async()=>{try{await navigator.clipboard.writeText(text)}catch(e){}toast("Messaggio copiato: nella chat premi Ctrl+V");try{await navigator.share({files:[file],text,title:"Riepilogo prenotazione"});closeSheet()}catch(e){if(e&&e.name==="AbortError")return;console.warn(e);toast("Condivisione non riuscita: usa l'altro tasto")}};
+    $("#sm-dl").onclick=async()=>{try{await navigator.clipboard.writeText(text)}catch(e){}down();openWA(d.c&&d.c.phone,text);closeSheet();toast("Messaggio copiato: se nella chat non c'è, premi Ctrl+V. Poi trascina il PDF")};return}
   down();
   setTimeout(()=>openWA(d.c&&d.c.phone,text),600);toast("PDF scaricato: allegalo nella chat WhatsApp")}
 function accept(id){const r=S.rents.find(x=>x.id===id),v=verdict(r);
