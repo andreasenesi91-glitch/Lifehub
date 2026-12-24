@@ -51,7 +51,7 @@ body.strip #strip{display:flex}
 .cl-e{color:#777;padding:40px 10px;font-size:15px}
 </style></head><body>
 <nav id="nv"><b>🚲 Bike &amp; Scooter Lab</b>
-<button data-k="oggi" id="b-oggi">🏠 Oggi</button><button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ordini">🛒 Ordini</button><button data-k="deposito">🚲 Deposito</button><button data-k="clienti">👤 Clienti</button><button data-k="ricambi">📦 Magazzino</button><button data-k="conti">💶 Conti</button></nav>
+<button data-k="oggi" id="b-oggi">🏠 Oggi</button><button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ordini">🛒 Ordini</button><button data-k="deposito">🚲 Deposito</button><button data-k="clienti">👤 Clienti</button><button data-k="ricambi">📦 Magazzino</button><button data-k="vendita">🧾 Vendita</button><button data-k="conti">💶 Conti</button></nav>
 <div id="strip"></div>
 <main id="mn"><section id="dash"></section><section id="cli"></section></main>
 <script>
@@ -60,10 +60,10 @@ const nv=document.getElementById("nv"),mn=document.getElementById("mn"),fr={};
 function show(k,opts){
   document.getElementById("cli").classList.remove("on");
   if(k==="clienti"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.remove("on");document.getElementById("cli").classList.add("on");rCli();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
-  const RV={riparazioni:"rip",ordini:"ord",deposito:"dep"};
-  if(RV[k]){const v=RV[k];document.getElementById("dash").classList.remove("on");if(!fr.riparazioni){const f=document.createElement("iframe");f.src=APPS.riparazioni;f.title="riparazioni";f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});mn.appendChild(f);fr.riparazioni=f}
-    for(const x in fr)fr[x].classList.toggle("on",x==="riparazioni");nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
-    if(!opts||!opts.keep)tell("riparazioni",{view:v});try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
+  const RV={riparazioni:["riparazioni","rip"],ordini:["riparazioni","ord"],deposito:["riparazioni","dep"],ricambi:["ricambi","mag"],vendita:["ricambi","sale"]};
+  if(RV[k]){const [fk,v]=RV[k];document.getElementById("dash").classList.remove("on");if(!fr[fk]){const f=document.createElement("iframe");f.src=APPS[fk];f.title=fk;f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});mn.appendChild(f);fr[fk]=f}
+    for(const x in fr)fr[x].classList.toggle("on",x===fk);nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+    if(!opts||!opts.keep)tell(fk,{view:v});try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   if(k==="oggi"&&MODE!=="strip"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.add("on");rDash();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   document.getElementById("dash").classList.remove("on");
   if(!APPS[k])k="riparazioni";
@@ -134,7 +134,7 @@ function rStrip(){const D=data(),st=document.getElementById("strip");
 const MODE=(new URLSearchParams(location.search).get("dash"))||(()=>{try{return localStorage.getItem("pc_dash")}catch(e){return""}})()||"tab";
 if(MODE==="strip"){document.body.classList.add("strip");document.getElementById("b-oggi").remove()}
 function refresh(){if(MODE==="strip")rStrip();else if(document.getElementById("dash").classList.contains("on"))rDash()}
-function tell(k,msg){const f=fr[k==="ordini"||k==="deposito"?"riparazioni":k];if(!f)return;const send=()=>{try{f.contentWindow.postMessage(msg,location.origin)}catch(e){}};if(f.dataset.ld)setTimeout(send,50);else f.addEventListener("load",()=>setTimeout(send,700),{once:true})}
+function tell(k,msg){const f=fr[k==="ordini"||k==="deposito"?"riparazioni":k==="vendita"?"ricambi":k];if(!f)return;const send=()=>{try{f.contentWindow.postMessage(msg,location.origin)}catch(e){}};if(f.dataset.ld)setTimeout(send,50);else f.addEventListener("load",()=>setTimeout(send,700),{once:true})}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;const to=g.dataset.to;show(g.dataset.go,{keep:!!to});if(!to)return;const [t,id]=to.split(":");
   if(t==="tab"){const f=fr[g.dataset.go],go=()=>{try{const b=f.contentDocument.querySelector(`[data-t="${id}"]`);b&&b.click()}catch(x){}};if(f.dataset.ld)go();else f.addEventListener("load",()=>setTimeout(go,700),{once:true})}
   else tell(g.dataset.go,{go:t,id})});
