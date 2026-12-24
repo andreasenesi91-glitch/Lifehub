@@ -49,16 +49,32 @@ body.strip #strip{display:flex}
 .cl-r .ph a{color:#111;background:#E8A33D;border-radius:8px;padding:6px 12px;text-decoration:none;font-weight:700;font-size:13px}.cl-r .ph a.wa{background:#25D366}
 .cl-r .dg{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .cl-e{color:#777;padding:40px 10px;font-size:15px}
+
+#sta{position:absolute;inset:0;overflow:auto;padding:22px 26px 40px;display:none;background:#17181A}#sta.on{display:block}
+.st-h{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}.st-h h1{font-size:26px;color:#fff}
+.st-p{display:flex;gap:6px;flex-wrap:wrap}.st-p button{background:#26292e;color:#ddd;border:0;border-radius:999px;padding:8px 14px;font:600 13.5px inherit;font-family:inherit;cursor:pointer}.st-p button.on{background:#E8A33D;color:#111}
+.st-k{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:18px}.st-k div{background:#202226;border-radius:14px;padding:14px 16px}.st-k b{display:block;font-size:24px;color:#fff}.st-k small{color:#999;font-size:12.5px}.st-k .g b{color:#7fd69a}.st-k .c b{color:#ff9f9f}
+.st-t{background:#202226;border-radius:16px;padding:6px 6px 10px;border-top:4px solid #E8A33D}
+.st-r{display:grid;grid-template-columns:28px minmax(170px,1.4fr) 70px 110px 110px 120px 110px minmax(120px,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-size:14.5px;color:#ddd}
+.st-r.hd{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#8d9096;padding-top:8px}.st-r:not(.hd){cursor:pointer}.st-r:not(.hd):hover{background:#26292e}
+.st-r .n{font-weight:700;color:#fff}.st-r .rk{color:#E8A33D;font-weight:800;text-align:center}.st-r .v{text-align:right;white-space:nowrap}.st-r .gg{color:#7fd69a;font-weight:700}.st-r .neg{color:#ff8f8f}
+.st-b{height:8px;border-radius:5px;background:#2c3035;overflow:hidden}.st-b i{display:block;height:100%;background:linear-gradient(90deg,#5FC07E,#9be0b0);border-radius:5px}
+.st-d{margin:0 12px 10px 50px;padding:6px 0 8px;border-left:2px solid #34373b}.st-d div{display:flex;gap:12px;padding:5px 12px;font-size:13.5px;color:#bbb;cursor:pointer;border-radius:8px}.st-d div:hover{background:#26292e}.st-d b{color:#ddd;min-width:58px}.st-d span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-d em{font-style:normal;white-space:nowrap}
+.st-n{color:#888;font-size:13px;margin:12px 4px 0;line-height:1.5}
+.st-x{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;max-width:900px}.st-x div{border-radius:16px;padding:18px 20px;background:#202226;border-top:4px solid #5FC07E}.st-x .dn{border-top-color:#E0524C}
+.st-x small{display:block;color:#999;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}.st-x b{display:block;font-size:22px;color:#fff;margin:6px 0 4px}.st-x em{font-style:normal;font-size:30px;font-weight:800;color:#7fd69a;margin-right:8px}.st-x .dn em{color:#ff9f9f}.st-x span{color:#aaa;font-size:13.5px}
+.st-t{max-width:900px}.st-s{display:grid;grid-template-columns:28px minmax(190px,1fr) minmax(160px,1.6fr) 90px;gap:14px;align-items:center;padding:11px 14px;border-radius:10px;font-size:15px}.st-s+.st-s{border-top:1px solid #2a2c30}.st-s .rk{color:#E8A33D;font-weight:800;text-align:center}.st-s .n{color:#fff;font-weight:700}.st-s .n small{display:block;color:#888;font-weight:500;font-size:12px}.st-s b{text-align:right;color:#7fd69a;font-size:16px}.st-s b.neg{color:#ff8f8f}
 </style></head><body>
 <nav id="nv"><b>🚲 Bike &amp; Scooter Lab</b>
-<button data-k="oggi" id="b-oggi">🏠 Oggi</button><button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ordini">🛒 Ordini</button><button data-k="deposito">🚲 Deposito</button><button data-k="clienti">👤 Clienti</button><button data-k="ricambi">📦 Magazzino</button><button data-k="vendita">🧾 Vendita</button><button data-k="conti">💶 Conti</button></nav>
+<button data-k="oggi" id="b-oggi">🏠 Oggi</button><button data-k="noleggio">🧾 Noleggio</button><button data-k="riparazioni">🔧 Riparazioni</button><button data-k="ordini">🛒 Ordini</button><button data-k="deposito">🚲 Deposito</button><button data-k="clienti">👤 Clienti</button><button data-k="ricambi">📦 Magazzino</button><button data-k="vendita">🧾 Vendita</button><button data-k="conti">💶 Conti</button><button data-k="stat">📊 Statistiche</button></nav>
 <div id="strip"></div>
-<main id="mn"><section id="dash"></section><section id="cli"></section></main>
+<main id="mn"><section id="dash"></section><section id="cli"></section><section id="sta"></section></main>
 <script>
 const APPS={noleggio:"../bike/",riparazioni:"../riparazioni/",ricambi:"../ricambi/",conti:"../conti/"};
 const nv=document.getElementById("nv"),mn=document.getElementById("mn"),fr={};
 function show(k,opts){
-  document.getElementById("cli").classList.remove("on");
+  document.getElementById("cli").classList.remove("on");document.getElementById("sta").classList.remove("on");
+  if(k==="stat"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.remove("on");document.getElementById("sta").classList.add("on");rSta();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   if(k==="clienti"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.remove("on");document.getElementById("cli").classList.add("on");rCli();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   const RV={riparazioni:["riparazioni","rip"],ordini:["riparazioni","ord"],deposito:["riparazioni","dep"],ricambi:["ricambi","mag"],vendita:["ricambi","sale"]};
   if(RV[k]){const [fk,v]=RV[k];document.getElementById("dash").classList.remove("on");if(!fr[fk]){const f=document.createElement("iframe");f.src=APPS[fk];f.title=fk;f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});mn.appendChild(f);fr[fk]=f}
@@ -178,6 +194,31 @@ function rCli(){const el=document.getElementById("cli"),{L,ln}=clients(),q=nz(cl
    ${sec("#E8A33D","🔧 Riparazioni","riparazioni",by(c.rp,"da"),i=>row("riparazioni",i.da?dd(i.da):"—","Bici "+(i.n||"—"),(i.lv||"")+(i.rt?" · ritirata":""),i.rt?"ok":"","rp:"+i.id),"Nessuna riparazione")}
    ${sec("#B07CE8","🛒 Ordini","ordini",by(c.or,"d"),o=>row("ordini",o.d?dd(o.d):"—",o.co||"Ordine",OS[o.st]||"",o.st==="arr"?"ok":"","ord:"+o.id),"Nessun ordine")}
    ${sec("#5FC07E","🚲 Deposito","deposito",by(c.dp,"dal"),d=>row("deposito",d.dal?dd(d.dal):"—",d.al?"fino al "+dd(d.al):"in deposito",[d.pr?eur(parseFloat(String(d.pr).replace(",","."))||0)+(d.pg?" pagato":" da pagare"):"",d.nt||""].filter(Boolean).join(" · "),d.pg?"ok":"","dep:"+d.id),"Nessun deposito")}</div>`}
+
+/* ===== Statistiche: i lavori dell'officina che rendono di più ===== */
+const JOBS=[["Copertone",/copertone|gomma|pneumatic/],["Camera d'aria",/camera|forat|bucat|foratura/],["Catena",/catena/],["Freni",/fren|pattin|pastigl/],["Cambio e deragliatore",/deragliat|marce|cavo del cambio|cavo cambio|regolazione cambio|registrazione cambio|cassetta|pacco pignoni|pignon/],["Revisione / tagliando",/revision|tagliand|check.?up/],["Raggi e ruote",/ragg|centratur|cerchi|mozz/],["Movimento e pedali",/pedal|moviment|guarnitur|corona|pedivell/],["E-bike / elettrico",/batteri|motore|e-?bike|centralin|display|elettric/],["Montaggio accessori",/montaggio|portapacch|cestin|parafang|seggiolin|cavalletto|campanell|luc[ei]|fanal/],["Sterzo e manubrio",/sterz|manubri|serie sterzo|manopol/],["Sella e reggisella",/sella|reggisell/],["Regolazione / manutenzione",/regolaz|registr|lubrific|pulizi|ingrassa/]];
+const jobOf=t=>{const x=String(t||"").toLowerCase();for(const [n,re] of JOBS)if(re.test(x))return n;return "Altri lavori"};
+let stP="mese",stOpen=null;
+function stData(){const rp=J("rp_data")||{},cat=((J("rp_rcat")||{}).items)||((J("rc_data")||{}).items)||[],cm={};cat.forEach(x=>cm[x.id]=x);
+  const nm=v=>parseFloat(String(v==null?"":v).replace(/\s/g,"").replace(",","."))||0,now=new Date(),T=ymd(now),MO=T.slice(0,7),PM=(()=>{const d=new Date(now.getFullYear(),now.getMonth()-1,1);return ymd(d).slice(0,7)})(),YR=T.slice(0,4);
+  const inP=d=>stP==="mese"?d.slice(0,7)===MO:stP==="prec"?d.slice(0,7)===PM:stP==="anno"?d.slice(0,4)===YR:true;
+  const G={},R=[];let miss=0;
+  (rp.items||[]).forEach(i=>{if(!i||!i.rt)return;const d=String(i.ctd||String(i.dc||"").slice(0,10)||i.da||"");if(!d||!inP(d))return;
+    const tot=nm(i.sp)||nm(i.pv);let L=(i.ln||[]).map(x=>{const P=[...(x.rs||[])];if(x.rc&&x.rc.id)P.push(x.rc);let c=0;P.forEach(r=>{const it=cm[r.id];if(it&&+it.ca>0)c+=Math.round(+it.ca*1.22*100)/100*(+r.q||1);else if(r.id)miss++});
+      const pr=String(x.p==null?"":x.p).trim()!==""?nm(x.p):P.reduce((a,r)=>a+nm(r.pz),0);return {t:x.d||"",p:pr,c}}).filter(x=>x.t||x.p);
+    if(!L.length)L=[{t:i.lv||"",p:tot,c:0}];
+    const sm=L.reduce((a,x)=>a+x.p,0);if(tot>0&&sm>0&&Math.abs(sm-tot)>.004){const f=tot/sm;L.forEach(x=>x.p=x.p*f)}else if(tot>0&&!sm&&L.length===1)L[0].p=tot;
+    L.forEach(x=>{const j=jobOf(x.t),g=(G[j]=G[j]||{n:j,k:0,i:0,c:0,L:[]});g.k++;g.i+=x.p;g.c+=x.c;g.L.push({d,b:i.n||"",cl:i.c||"",t:x.t,p:x.p,c:x.c,id:i.id})})});
+  const A=Object.values(G).map(g=>Object.assign(g,{g:g.i-g.c,m:(g.i-g.c)/g.k})).sort((a,b)=>b.g-a.g);return {A,miss}}
+function rSta(){const el=document.getElementById("sta"),{A:A0,miss}=stData(),A=A0.slice().sort((a,b)=>b.m-a.m),mx=Math.max(1,...A.map(g=>g.m));
+  const PL={mese:"Questo mese",anno:"Quest'anno",tutto:"Sempre"};if(!PL[stP])stP="mese";
+  const top=A[0],low=A.length>1?A[A.length-1]:null;
+  el.innerHTML=`<div class="st-h"><h1>Quale lavoro ti rende di più</h1><div class="st-p">${Object.keys(PL).map(k=>`<button data-stp="${k}" class="${stP===k?"on":""}">${PL[k]}</button>`).join("")}</div></div>
+  ${A.length?`<div class="st-x">${top?`<div class="up"><small>Ti rende di più</small><b>${esc(top.n)}</b><em>${eur(top.m)}</em><span>di guadagno ogni volta</span></div>`:""}${low?`<div class="dn"><small>Ti rende di meno</small><b>${esc(low.n)}</b><em>${eur(low.m)}</em><span>di guadagno ogni volta</span></div>`:""}</div>
+  <div class="st-t">${A.map((g,k)=>`<div class="st-s"><span class="rk">${k+1}</span><span class="n">${esc(g.n)}<small>${g.k} ${g.k===1?"volta":"volte"}</small></span><span class="st-b"><i style="width:${Math.max(2,Math.round(Math.max(0,g.m)/mx*100))}%"></i></span><b class="${g.m<0?"neg":""}">${eur(g.m)}</b></div>`).join("")}</div>
+  <p class="st-n">Guadagno di ogni lavoro = quello che fai pagare meno il costo dei pezzi (prezzo del catalogo + IVA). Contano le bici ritirate.${miss?` <span style="color:#E8A33D">${miss} ${miss===1?"pezzo non ha":"pezzi non hanno"} il prezzo del catalogo.</span>`:""}</p>`
+  :`<p class="st-n" style="font-size:15px">Nessuna bici ritirata in questo periodo.</p>`}`}
+document.addEventListener("click",e=>{const p=e.target.closest("[data-stp]");if(p){stP=p.dataset.stp;stOpen=null;rSta();return}const o=e.target.closest("[data-sto]");if(o){stOpen=stOpen===o.dataset.sto?null:o.dataset.sto;rSta()}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cs]");if(b){clSel=b.dataset.cs;rCli()}});
 nv.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)};
 let k0="";try{k0=location.hash.slice(1)||(MODE==="strip"?localStorage.getItem("pc_tab"):"oggi")||""}catch(e){}
