@@ -49,8 +49,14 @@ function listen(){const uid=U.uid;
       for(const d of del)await deleteDoc(d.ref).catch(()=>{});
       for(const d of add)if(d.data().notified!==true)setTimeout(()=>deleteDoc(d.ref).catch(()=>{}),18e4)}catch(e){console.warn(e)}},e=>console.warn(e)))}
 onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];U=u;done.clear();sent={};sentPub="";
-  if(u){stat("in collegamento…");listen();navigator.serviceWorker&&Notification&&(pushOn=Notification.permission==="granted"&&!!localStorage.getItem("bk_push"))}else stat("non collegato");
+  if(u){stat("in collegamento…");listen();try{unsubs.push(onSnapshot(doc(fs,P()+"/ric/cat"),x=>{if(!x.exists())return;try{localStorage.setItem("bk_rcat",JSON.stringify({u:Date.now(),items:JSON.parse(x.data().j)}))}catch(e){}window.dispatchEvent(new Event("bk-rcat"))},e=>console.warn(e)))}catch(e){}useFlush();navigator.serviceWorker&&Notification&&(pushOn=Notification.permission==="granted"&&!!localStorage.getItem("bk_push"))}else stat("non collegato");
   if(B())B().refresh()});
+/* Pezzi del Magazzino montati sulle bici a noleggio: si scalano dal Magazzino (stesso canale dell'app Riparazioni) */
+let useBusy=false;
+async function useFlush(){if(!U||useBusy)return;let L=[];try{L=JSON.parse(localStorage.getItem("bk_out")||"[]")}catch(e){}if(!L.length)return;useBusy=true;
+  try{const e={};L.forEach(x=>{e[x.id]={i:x.i,q:x.q,t:x.t}});await setDoc(doc(fs,P()+"/ric/usi"),{e},{merge:true});const ids=new Set(L.map(x=>x.id));let cur=[];try{cur=JSON.parse(localStorage.getItem("bk_out")||"[]")}catch(x){}localStorage.setItem("bk_out",JSON.stringify(cur.filter(x=>!ids.has(x.id))))}catch(x){console.warn(x)}
+  useBusy=false;window.dispatchEvent(new Event("bk-rcat"))}
+window.__bkUse=useFlush;setInterval(useFlush,60000);window.addEventListener("online",useFlush);
 window.__cloud={user:()=>U,status:()=>st,pushOn:()=>pushOn,
   login:(e,p)=>wrap(signInWithEmailAndPassword(auth,e,p)),signup:(e,p)=>wrap(createUserWithEmailAndPassword(auth,e,p)),
   logout:()=>signOut(auth),reset:e=>wrap(sendPasswordResetEmail(auth,e)),
