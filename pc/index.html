@@ -96,7 +96,11 @@ function data(){const now=new Date(),T=ymd(now),NL=T+"T"+pad(now.getHours())+":"
   const ordA=(rp.or||[]).filter(o=>o&&o.st==="arr"),ordD=(rp.or||[]).filter(o=>o&&(o.st==="da"||o.st==="ord"));
   const mv=(J("ic_data")||{}).mov||[],sm=(f,t)=>mv.filter(m=>m.t===t&&f(m)).reduce((a,m)=>a+(+m.a||0),0);
   const inT=sm(m=>m.d===T,"in"),outT=sm(m=>m.d===T,"out"),inM=sm(m=>String(m.d).slice(0,7)===MO,"in"),outM=sm(m=>String(m.d).slice(0,7)===MO,"out");
-  return {now,part,rien,ritN,reqG,cons,ritR,pronte,nonRit,ordA,ordD,inT,outT,inM,outM,cn,ln}}
+  const cat=((J("rp_rcat")||{}).items)||((J("rc_data")||{}).items)||[],cm={};cat.forEach(x=>cm[x.id]=x);
+  const nm=v=>parseFloat(String(v||"").replace(/\s/g,"").replace(",","."))||0;
+  const ofM=(rp.items||[]).filter(i=>i&&i.rt&&String(i.ctd||i.dc||i.da||"").slice(0,7)===MO);let offI=0,offC=0,offMiss=0;
+  ofM.forEach(i=>{offI+=nm(i.sp)||nm(i.pv);(i.ln||[]).forEach(x=>{const P=[...(x.rs||[])];if(x.rc&&x.rc.id)P.push(x.rc);P.forEach(r=>{const it=cm[r.id];if(it&&+it.ca>0)offC+=Math.round((+it.ca)*1.22*100)/100*(+r.q||1);else if(r.id)offMiss++})})});
+  return {offN:ofM.length,offI,offC:Math.round(offC*100)/100,offMiss,now,part,rien,ritN,reqG,cons,ritR,pronte,nonRit,ordA,ordD,inT,outT,inM,outM,cn,ln}}
 const DOW=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MES=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const dd=s=>{const d=new Date(String(s).slice(0,10)+"T12:00");return d.getDate()+" "+MES[d.getMonth()].slice(0,3)};
 function rDash(){const D=data(),el=document.getElementById("dash");
@@ -118,7 +122,8 @@ function rDash(){const D=data(),el=document.getElementById("dash");
   <div class="dc" style="--c:#5FC07E"><h2>💶 Conti <button data-go="conti">Apri</button></h2>
     <h3>Oggi</h3><div class="dk"><div class="p"><b>+${eur(D.inT)}</b><small>incassi</small></div><div class="m"><b>−${eur(D.outT)}</b><small>spese</small></div></div>
     <h3>${MES[D.now.getMonth()][0].toUpperCase()+MES[D.now.getMonth()].slice(1)}</h3><div class="dk"><div class="p"><b>+${eur(D.inM)}</b><small>incassi</small></div><div class="m"><b>−${eur(D.outM)}</b><small>spese</small></div></div>
-    <div class="dk"><div style="grid-column:1/-1"><b>${D.inM-D.outM>=0?"+":"−"}${eur(Math.abs(D.inM-D.outM))}</b><small>utile del mese</small></div></div></div>
+    <div class="dk"><div style="grid-column:1/-1"><b>${D.inM-D.outM>=0?"+":"−"}${eur(Math.abs(D.inM-D.outM))}</b><small>utile del mese</small></div></div>
+    ${D.offN?`<h3>Officina del mese · ${D.offN} bici ritirat${D.offN===1?"a":"e"}</h3><div class="dk"><div class="p"><b>+${eur(D.offI)}</b><small>incassato</small></div><div class="m"><b>−${eur(D.offC)}</b><small>costo dei pezzi</small></div></div><div class="dk"><div style="grid-column:1/-1"><b>${eur(D.offI-D.offC)}</b><small>ti resta di manodopera e guadagno${D.offMiss?` · ${D.offMiss} pezz${D.offMiss===1?"o":"i"} senza prezzo del catalogo`:""}</small></div></div>`:""}</div>
   </div>`}
 function rStrip(){const D=data(),st=document.getElementById("strip");
   const ch=(go,txt,n,cl)=>`<button data-go="${go}" class="${n?cl||"":"z"}">${txt}</button>`;
