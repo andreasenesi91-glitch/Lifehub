@@ -177,6 +177,9 @@ function form(id){const n=id==="_new",i=n?{name:"",code:"",qty:"",min:"",price:"
     const o={name,code:$("#f-cd").value.trim(),ca:Math.max(0,Math.round((parseFloat($("#f-ca").value)||0)*100)/100),cat:$("#f-cs").value==="__new"?$("#f-c2").value.trim():$("#f-cs").value,qty:Math.max(0,parseInt($("#f-q").value)||0),min:$("#f-m").value.trim()===""?"":Math.max(0,parseInt($("#f-m").value)||0),price:Math.max(0,parseFloat($("#f-p").value)||0),pm:Math.max(0,parseFloat($("#f-pm").value)||0),pr:Math.max(0,parseFloat(($("#f-pr")||{}).value)||0),pc:Math.max(0,parseFloat(($("#f-pc")||{}).value)||0),pe:Math.max(0,parseFloat(($("#f-pe")||{}).value)||0),pce:Math.max(0,parseFloat(($("#f-pce")||{}).value)||0),pri:$("#f-pri").value,note:$("#f-t").value.trim(),buy:Math.max(0,parseInt($("#f-b").value)||0)};
     if(n){clrD();S.items.push(Object.assign({id:uid()},o))}else Object.assign(i,o);save();closeSheet();render()};
   if(!n)$("#f-d").onclick=()=>{if(confirm("Eliminare questo articolo?")){S.items=S.items.filter(x=>x.id!==id);save();closeSheet();render()}}}
+/* Merce arrivata → spesa nell'app Conti (da gennaio 2027), al prezzo del catalogo con IVA */
+function toConti(i,n){const a=Math.round(caI(i)*n*100)/100,d=new Date(),ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(!(a>0)||ds<"2027-01-01")return 0;
+  try{const q=JSON.parse(localStorage.getItem("ic_inbox")||"[]");q.push({op:"add",id:"mg-"+i.id+"-"+Date.now(),m:{t:"out",a,d:ds,c:"Merce",n:n+"× "+i.name+(i.code?" ("+i.code+")":"")}});localStorage.setItem("ic_inbox",JSON.stringify(q));return a}catch(e){return 0}}
 function menu(){const C=window.__cloud,u=C&&C.user();
   sheet(`<h2>Altro</h2>
   <div class="cb"><small>Backup online</small><b>${u?"Collegato · "+esc(C.status()):"Non collegato"}</b><small>${u?esc(u.email):"I dati sono solo su questo telefono."}</small></div>
@@ -231,7 +234,7 @@ document.addEventListener("click",e=>{const t=e.target;
   const pq=t.closest("[data-pri]");if(pq){const i=S.items.find(x=>x.id===pq.dataset.pri);if(i){const c=["","a","m","b"],k=c.indexOf(i.pri||"");i.pri=c[(k+1)%4];save();render()}return}
   const bb=t.closest("[data-b]");if(bb){const i=S.items.find(x=>x.id===bb.dataset.id);if(i){i.buy=Math.max(1,toBuy(i)+ +bb.dataset.b);save();render()}return}
   const od=t.closest("[data-ord]");if(od){const i=S.items.find(x=>x.id===od.dataset.ord);if(i){i.ord=i.ord?0:Date.now();save();render();toast(i.ord?"Segnato come ordinato: "+i.name:"Ordine annullato")}return}
-  const ar=t.closest("[data-arr]");if(ar){const i=S.items.find(x=>x.id===ar.dataset.arr);if(i){const n=toBuy(i);i.ord=0;i.qty=(+i.qty||0)+n;(i.h=i.h||[]).push({t:Date.now(),q:n});if(i.h.length>30)i.h=i.h.slice(-30);save();render();toast("+"+n+" in magazzino: "+i.name)}return}
+  const ar=t.closest("[data-arr]");if(ar){const i=S.items.find(x=>x.id===ar.dataset.arr);if(i){const n=toBuy(i);i.ord=0;i.qty=(+i.qty||0)+n;(i.h=i.h||[]).push({t:Date.now(),q:n});const sp=toConti(i,n);if(i.h.length>30)i.h=i.h.slice(-30);save();render();toast("+"+n+" in magazzino: "+i.name+(sp?" · spesa "+eur(sp)+" in Conti":""))}return}
   const f=t.closest("[data-f]");if(f){flt=f.dataset.f;render();return}
   const o=t.closest("[data-open]");if(o){form(o.dataset.open);return}
   const nv=t.closest("nav button");if(nv){tab=nv.dataset.t;render();window.scrollTo(0,0);return}
