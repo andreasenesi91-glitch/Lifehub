@@ -220,10 +220,16 @@ window.addEventListener("click",e=>{const tr=e.target.closest&&e.target.closest(
   if(g("conto")){e.stopPropagation();addRow(+tr.dataset.blank);return}
   if(g("del")){e.stopPropagation();S.sk=(S.sk||[]).filter(x=>!(x.m===cm&&x.v===+tr.dataset.blank));save();const w=document.querySelector(".tw"),t=w.scrollTop;render();w.scrollTop=t;return}
   if(g("cli")){dateNext=mat(tr).id}else if(g("prev"))mat(tr)},true);
+/* I numeri liberi dopo l'ultima bici non sono "saltati": la numerazione riparte da lì, in ordine */
+function tidySk(){const m=cm||curM();if(m<curM()||!Array.isArray(S.sk)||!S.sk.length)return;const n0=S.sk.length,U=new Set(S.items.filter(i=>mOf(i)===m).map(nn));
+  if(m<TK_FROM){const mx=Math.max(0,...U);S.sk=S.sk.filter(x=>x.m!==m||x.v<mx&&!U.has(x.v))}
+  else{S.sk=S.sk.filter(x=>x.m!==m||!U.has(x.v));let t=+S.tk||0;while(t>0&&S.sk.some(x=>x.m===m&&x.v===t)){S.sk=S.sk.filter(x=>!(x.m===m&&x.v===t));t=t-1}S.tk=t}
+  if(S.sk.length!==n0)save()}
 function goBl(foc){let tr=document.querySelector("#tb tr[data-blank]:not([data-skip])");while(tr&&tr.previousElementSibling&&tr.previousElementSibling.dataset.blank)tr=tr.previousElementSibling;const w=document.querySelector("#v-rip .tw");if(!tr||!w)return false;
   w.scrollTop=Math.max(0,tr.offsetTop-w.clientHeight*.35);if(foc){const t=tr.querySelector('[data-k="lv"]');if(t)t.focus({preventScroll:true})}return true}
 function renderRip(){
   if($("#ov").hidden)purge();
+  tidySk();
   if(!cm)cm=curM();
   $("#ml").textContent=q.trim()?"Ricerca":mlab(cm);$("#mp").disabled=$("#mx").disabled=!!q.trim();
   sums();
