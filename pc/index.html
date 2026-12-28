@@ -73,7 +73,7 @@ body.strip #strip{display:flex}
 const APPS={noleggio:"../bike/",riparazioni:"../riparazioni/",ricambi:"../ricambi/",conti:"../conti/"};
 const nv=document.getElementById("nv"),mn=document.getElementById("mn"),fr={};
 /* ===== Colori delle schede: li decide questa pagina; le app aperte da sole (telefono) tengono i loro ===== */
-const TINTE={oggi:"#A9B8C9",noleggio:"#5DB0F0",riparazioni:"#FFD400",ordini:"#BC96F2",deposito:"#93D05F",clienti:"#F59AB9",ricambi:"#38CDB9",vendita:"#FF8E6E",conti:"#97A4FF",stat:"#F4AC4E"};
+const TINTE={oggi:"#A9B8C9",noleggio:"#5DB0F0",riparazioni:"#FFD400",ordini:"#BC96F2",deposito:"#93D05F",clienti:"#F59AB9",ricambi:"#2DD4BF",vendita:"#FF8E6E",conti:"#97A4FF",stat:"#F4AC4E"};
 const mix=(a,b,k)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*k+parseInt(b.substr(i,2),16)*(1-k)).toString(16).padStart(2,"0")).join("");
 function tema(k){const c=TINTE[k]||TINTE.riparazioni;
   return {"--ac":c,"--act":mix(c,"#0a0a0a",.42),"--bg":mix(c,"#F7F7F5",.17),"--card":"#FFFFFF","--card2":mix(c,"#EFEEEA",.24),"--sel":mix(c,"#FFFFFF",.36),"--riga":mix(c,"#FFFFFF",.06),"--ln":mix(c,"#B4B3AE",.3),"--ink":"#16140F","--mut":"#55534C","--bad":"#C21A0A","--or":"#C25E00","--ok":"#0B7A2F","--badb":"#FBE1DE","--late":"#8A4B00","--lateb":"#FFEBC4"}}
@@ -83,8 +83,11 @@ const EXTRA={
  bike:":root{color-scheme:light}input,select{color-scheme:light}.cd.mid s,.calk i.mid{background:#E8A100}.cd.mid span{color:#8A4B00}.rc.book,.tk.mid{border-left-color:#8E6BD8}.tag.book{background:#8E6BD8;color:#fff}nav{background:#fff}.tag.req{color:#fff}.rc,.tk,.kp{box-shadow:0 1px 3px #0001}",
  conti:"body{background:var(--bg)}.hero,.cta,#fab{background:var(--ac);color:#16140F;box-shadow:0 6px 16px #0002}.pl span{background:#ffffff80}.mbt{background:var(--card2)}.mbt svg{stroke:var(--act)}.qai{border-color:var(--act)}.am[data-qa]:hover{background:var(--sel)}nav{box-shadow:0 6px 20px #0002}"};
 const FILE={noleggio:"bike",riparazioni:"riparazioni",ordini:"riparazioni",deposito:"riparazioni",ricambi:"ricambi",vendita:"ricambi",conti:"conti"};
+/* Schede che tengono i colori originali della loro app */
+const ORIG=["ricambi"];
 function tingi(k,f){const T=tema(k),st=document.documentElement.style;for(const x in T)st.setProperty(x,T[x]);if(!f)return;
-  const put=()=>{try{const d=f.contentDocument,r=d&&d.documentElement;if(!d||!d.body||d.location.href==="about:blank")return false;for(const x in T)r.style.setProperty(x,T[x]);
+  const put=()=>{try{const d=f.contentDocument,r=d&&d.documentElement;if(!d||!d.body||d.location.href==="about:blank")return false;if(ORIG.includes(k)){for(const x in T)r.style.removeProperty(x);const o=d.getElementById("pc-tema");if(o)o.remove();f.style.visibility="";return true}
+    for(const x in T)r.style.setProperty(x,T[x]);
     const a=FILE[k];if(a==="conti"){r.style.setProperty("--in","#0B7A2F");r.style.setProperty("--out","#C21A0A");r.style.setProperty("--sh","0 2px 8px #0001")}
     if(!d.getElementById("pc-tema")){const s=d.createElement("style");s.id="pc-tema";s.textContent=EXTRA[a];d.head.appendChild(s)}f.style.visibility="";return true}catch(e){return true}};
   f.dataset.k=k;if(!put()){f.style.visibility="hidden";const t=setInterval(()=>{if(f.dataset.k!==k||put())clearInterval(t)},25);setTimeout(()=>{clearInterval(t);f.style.visibility=""},8000)}}
