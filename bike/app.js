@@ -208,7 +208,7 @@ function openReq(id){const r=S.rents.find(x=>x.id===id);const c=cust(r.cust),v=v
   ${v.rows.map(x=>`<div class="kv ${x.ok?"":"bad"}"><span>${x.ok?"✓":"✕"} ${esc(dr(x.r))}</span><b>${x.q}× ${esc(x.name)}<br><small>${x.ok?"libere "+x.av:"libere solo "+x.av}</small></b></div>`).join("")}
   <div class="kv"><span>Totale stimato</span><b>${eur(v.total)}</b></div>
   ${g[0].notes?`<div class="kv"><span>Note</span><b>${esc(g[0].notes)}</b></div>`:""}
-  ${c&&c.phone?`<div class="row2"><a class="ghost" href="tel:${esc(c.phone)}">📞 Chiama</a><a class="ghost" href="https://wa.me/${esc(c.phone.replace(/[^0-9]/g,""))}" target="_blank" rel="noopener">💬 WhatsApp</a></div>`:""}
+  ${c&&c.phone?`<div class="row2"><a class="ghost" href="tel:${esc(c.phone)}">📞 Chiama</a><a class="ghost" ${waHref(c.phone)}>💬 WhatsApp</a></div>`:""}
   <div class="acts"><button class="cta" data-a="acc" data-r="${id}">Accetta</button><button class="ghost bad" data-a="rej" data-r="${id}">Rifiuta</button></div><button class="ghost" data-a="close">Chiudi</button>`)}
 function quick(v){const a=new Date();let s,e;
   if(v==="oggi"){s=setT(new Date(a),pickup());e=setT(new Date(a),retBy());e.setDate(e.getDate()+1)}
@@ -256,7 +256,7 @@ function openRent(id){const r=S.rents.find(x=>x.id===id);if(!r)return;if(r.st===
   <div class="kv"><span>Incassato</span><b>${eur(paid(r))}${d>0?` <small class="due">(mancano ${eur(d)})</small>`:""}</b></div>
   ${+r.dep?`<div class="kv"><span>Cauzione</span><b>${eur(+r.dep)} ${r.depBack?"· restituita":""}</b></div>`:""}
   ${r.notes?`<div class="kv"><span>Note</span><b>${esc(r.notes)}</b></div>`:""}
-  ${c&&c.phone?`<div class="row2"><a class="ghost" href="tel:${esc(c.phone)}">📞 Chiama</a><a class="ghost" href="https://wa.me/${esc(c.phone.replace(/[^0-9]/g,""))}" target="_blank" rel="noopener">💬 WhatsApp</a></div>`:""}
+  ${c&&c.phone?`<div class="row2"><a class="ghost" href="tel:${esc(c.phone)}">📞 Chiama</a><a class="ghost" ${waHref(c.phone)}>💬 WhatsApp</a></div>`:""}
   <div class="acts">${act.join("")}</div>
   <div class="row2"><button class="ghost" data-a="redit" data-r="${id}">Modifica</button>${r.st==="ok"&&!r.ret?`<button class="ghost bad" data-a="rcanc" data-r="${id}">Annulla</button>`:""}<button class="ghost bad" data-a="rdel" data-r="${id}">${r.st==="req"?"Elimina richiesta":"Elimina"}</button></div>
   <button class="ghost" data-a="close">Chiudi</button>`)}
@@ -376,6 +376,7 @@ function sumData(id){const r0=S.rents.find(x=>x.id===id);if(!r0)return null;cons
 /* WhatsApp: sul PC apre l'app WhatsApp installata, sul telefono l'app come sempre */
 const isPC=()=>document.body.classList.contains("pc");
 const waNum=t=>{let n=String(t||"").replace(/[^0-9]/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.length===10&&n[0]==="3")n="39"+n;return n};
+const waHref=t=>isPC()?`href="whatsapp://send?phone=${waNum(t)}"`:`href="https://wa.me/${waNum(t)}" target="_blank" rel="noopener"`;
 function openWA(phone,text){const n=waNum(phone),t=encodeURIComponent(text||""),web="https://wa.me/"+n+"?text="+t;
   if(isPC()){const app="whatsapp://send?"+(n?"phone="+n+"&":"")+"text="+t;let left=false;const onBlur=()=>{left=true};window.addEventListener("blur",onBlur,{once:true});
     try{window.location.href=app}catch(e){}
@@ -508,7 +509,7 @@ function custForm(id){const c=custForm.override||cust(id)||{id:uid(),name:"",pho
   <div class="docbox"><span>Foto del documento</span>${c.doc?`<img src="${c.doc}" alt="Documento" id="c-img"><div class="row2"><label class="ghost filebtn">Cambia<input type="file" accept="image/*" capture="environment" id="c-f" hidden></label><button class="ghost bad" data-a="cdoc0">Elimina foto</button></div>`:`<label class="ghost filebtn">📷 Scatta o scegli foto<input type="file" accept="image/*" capture="environment" id="c-f" hidden></label>`}</div>
   <label class="f"><span>Note</span><input id="c-t" value="${esc(c.notes||"")}"></label>
   ${all.length?`<h3 class="sh">Storico prenotazioni</h3><div class="stat"><div><b>${hist.length}</b><small>noleggi</small></div><div><b>${eur(tot)}</b><small>totale</small></div><div class="${dueT>0?"warn":""}"><b>${eur(dueT)}</b><small>da incassare</small></div></div><div class="lst2 mini">${all.map(r=>{const st=stOf(r);return `<div class="rc ${st}" data-a="open" data-r="${r.id}"><div class="rt"><b>${fd(r.start)}${r.start.slice(0,10)!==endOf(r).slice(0,10)?" → "+fd(endOf(r)):""}</b><span class="tag ${st}">${STL[st]}</span></div><div class="rs">${esc(sumLines(r))}</div><div class="rp"><b>${eur(+r.price||0)}</b>${r.st==="ok"&&due(r)>0?`<span class="due">da incassare ${eur(due(r))}</span>`:r.st==="ok"?'<span class="okp">pagato</span>':""}</div></div>`}).join("")}</div>`:""}
-  ${c.phone?`<div class="row2"><a class="ghost" href="tel:${esc(c.phone)}">📞 Chiama</a><a class="ghost" href="https://wa.me/${esc(c.phone.replace(/[^0-9]/g,""))}" target="_blank" rel="noopener">💬 WhatsApp</a></div>`:""}
+  ${c.phone?`<div class="row2"><a class="ghost" href="tel:${esc(c.phone)}">📞 Chiama</a><a class="ghost" ${waHref(c.phone)}>💬 WhatsApp</a></div>`:""}
   <div class="acts"><button class="cta" data-a="csave" data-c="${c.id}">Salva</button></div>
   ${isNew?"":`<button class="ghost bad" data-a="cdel" data-c="${c.id}">Elimina cliente</button>`}<button class="ghost" data-a="close">Chiudi</button>`);
   custForm.cur=Object.assign({},c);

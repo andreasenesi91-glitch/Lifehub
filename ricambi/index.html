@@ -151,7 +151,7 @@ function rBuy(L0,part){let L=L0.slice().sort((a,b)=>(a.ord?1:0)-(b.ord?1:0));if(
   :`<p class="em">Niente da riordinare.<br>Quando un articolo arriva alla quantità minima compare qui.</p>`;
   if(part&&$("#bl")){const t=document.createElement("div");t.innerHTML=H;$("#bl").innerHTML=t.querySelector("#bl").innerHTML}else $("#main").innerHTML=H;
   if(L0.length){const qx=$("#qb"),xb=$("#qx");qx.oninput=e=>{qb=e.target.value;xb.hidden=!qb;rBuy(L0,1)};xb.onclick=()=>{qb="";qx.value="";xb.hidden=true;rBuy(L0,1);qx.focus()};const txt=()=>"Lista acquisti — "+new Date().toLocaleDateString("it-IT")+"\n"+L0.map(i=>"• "+i.name+(i.code?" (cod. "+i.code+")":"")+" × "+toBuy(i)).join("\n");
-    $("#wa").onclick=()=>{if(navigator.share)navigator.share({text:txt()}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(txt()),"_blank")};
+    $("#wa").onclick=()=>{if(document.body.classList.contains("pc"))location.href="whatsapp://send?text="+encodeURIComponent(txt());else if(navigator.share)navigator.share({text:txt()}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(txt()),"_blank")};
     $("#cp").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt()):Promise.reject()).then(()=>toast("Lista copiata")).catch(()=>toast("Non riesco a copiare"))}}}
 function sheet(h){menuOpen=false;$("#sh").innerHTML='<div class="grab"></div>'+h;$("#ov").hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0}
 function closeSheet(){menuOpen=false;$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
