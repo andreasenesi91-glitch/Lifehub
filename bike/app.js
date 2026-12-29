@@ -255,6 +255,15 @@ function openRent(id){const r=S.rents.find(x=>x.id===id);if(!r)return;if(r.st===
   <div class="acts">${act.join("")}</div>
   <div class="row2"><button class="ghost" data-a="redit" data-r="${id}">Modifica</button>${r.st==="ok"&&!r.ret?`<button class="ghost bad" data-a="rcanc" data-r="${id}">Annulla</button>`:""}<button class="ghost bad" data-a="rdel" data-r="${id}">${r.st==="req"?"Elimina richiesta":"Elimina"}</button></div>
   <button class="ghost" data-a="close">Chiudi</button>`)}
+/* Ricerca clienti: noleggio e, sullo stesso PC, anche riparazioni, ordini e deposito */
+const cnz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(),ckey=x=>cnz(x).split(" ").sort().join(" ");
+const ctel=x=>{const d=String(x||"").replace(/\D/g,"").replace(/^(0039|39)(?=\d{9,10}$)/,"");return d.length>=6?d:""};
+function custFind(q){const W=cnz(q).split(" ").filter(Boolean),qt=String(q||"").replace(/\D/g,""),L=[],N=new Set(),T=new Set();
+  const add=(n,t,id)=>{n=String(n||"").trim();if(!n)return;const k=ckey(n),p=ctel(t);if(!id&&(N.has(k)||p&&T.has(p)))return;N.add(k);if(p)T.add(p);const R=id?S.rents.filter(r=>r.cust===id&&r.st==="ok"):[];L.push({n,t:String(t||"").trim(),id,k:R.length,l:R.reduce((a,r)=>r.start>a?r.start:a,"")})};
+  S.custs.forEach(c=>add(c.name,c.phone,c.id));
+  if(!W.length)return L.filter(c=>c.l).sort((a,b)=>b.l.localeCompare(a.l)).slice(0,5);
+  try{const R=JSON.parse(localStorage.getItem("rp_data")||"null");if(R){(R.cl||[]).forEach(c=>add([c.nm,c.cg].filter(Boolean).join(" "),c.tel));(R.or||[]).forEach(o=>add(o.c,o.tel));(R.dep||[]).forEach(d=>add(d.n,""));(R.items||[]).forEach(i=>{if(!i.cl)add(i.c,"")})}}catch(e){}
+  return L.filter(c=>{const h=cnz(c.n).split(" ");return W.every(w=>h.some(y=>y.startsWith(w)))||qt.length>=3&&c.t.replace(/\D/g,"").includes(qt)}).sort((a,b)=>!!b.id-!!a.id||a.n.localeCompare(b.n,"it")).slice(0,7)}
 function rentForm(r0){
   const isNew=!r0||!r0.id;const r=Object.assign({id:uid(),cust:"",lines:[],start:av.s||(defAv(),av.s),end:av.e||av.e,price:"",pays:[],dep:"",notes:"",st:"ok",_auto:true},r0||{});
   const fromAv=isNew&&!r0&&Object.values(av.sel).some(x=>x>0);
@@ -265,9 +274,10 @@ function rentForm(r0){
     const auto=calc(r.lines,r.start,r.end);
     const rw=i=>{const f=free(i,r.start,r.end,r.id),n=q(i.id);return `<div class="av ${f?"":"zero"}"><div class="an"><b>${esc(i.name)}</b><small>${f} libere${priceOf(i,r.start,r.end)?" · "+eur(priceOf(i,r.start,r.end))+" cad.":""}</small></div><div class="step"><button data-a="rm" data-i="${i.id}" ${n?"":"disabled"}>−</button><span>${n}</span><button data-a="rp" data-i="${i.id}">＋</button></div></div>`};
     const secs=(L,f)=>[["bike","Bici"],["acc","Accessori"]].map(([k,n])=>{const g=L.filter(i=>(k==="bike")===(i.kind==="bike"));return g.length?`<h3 class="sh">${n}</h3><div class="lst">${g.map(f).join("")}</div>`:""}).join("")||'<p class="em">Aggiungi prima qualcosa in Inventario.</p>';
+    if(r.cust&&!cust(r.cust))r.cust="";const rc=r.cust?cust(r.cust):null;
     const html=`<h2>${isNew?"Nuovo noleggio":"Modifica noleggio"}</h2>
-    <label class="f"><span>Cliente</span><select id="r-c"><option value="">— scegli —</option>${S.custs.sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${c.id===r.cust?"selected":""}>${esc(c.name)}</option>`).join("")}<option value="_new" ${r.cust==="_new"?"selected":""}>＋ Nuovo cliente…</option></select></label>
-    <div id="r-nc" ${r.cust==="_new"?"":"hidden"}><label class="f"><span>Nome</span><input id="r-nn" value="${esc(r.nn||"")}"></label><label class="f"><span>Telefono</span><input id="r-np" type="tel" value="${esc(r.np||"")}"></label></div>
+    <label class="f"><span>Cliente</span><input id="r-c" type="text" autocomplete="off" placeholder="Scrivi il nome o il telefono…" value="${esc(rc?rc.name:r.nn||"")}"></label><div id="r-sg" class="rsg"></div>
+    <label class="f" id="r-nc" ${rc&&rc.phone?"hidden":""}><span>Telefono</span><input id="r-np" type="tel" autocomplete="off" value="${esc(r.np||"")}"></label>
     <div class="dates"><label><span>Dal</span><input type="datetime-local" id="r-s" value="${r.start}"></label><label><span>Al</span><input type="datetime-local" id="r-e" value="${r.end}"></label></div>${lateWarn(r)}
     ${secs(bikes,rw)}
     <label class="f"><span>Prezzo totale € <small>(calcolato: ${eur(auto)} · ${daysOf(r.start,r.end)} giorn${daysOf(r.start,r.end)===1?"o":"i"})</small></span><input id="r-p" type="number" inputmode="decimal" step="0.5" value="${r._auto||r.price===""?auto:r.price}"></label>
@@ -275,19 +285,29 @@ function rentForm(r0){
     <label class="f"><span>Note</span><input id="r-n" value="${esc(r.notes)}" placeholder="es. consegna in hotel"></label>
     <div class="acts"><button class="cta" data-a="rsave">${isNew?"Crea noleggio":"Salva"}</button></div><button class="ghost" data-a="rcancel">Annulla</button>`;
     sheet(html);rentForm.active=true;
-    const keep=()=>{r.pa=($("#r-pa")||{}).value||"";r.start=$("#r-s").value;r.end=$("#r-e").value;r.notes=$("#r-n").value;r.nn=($("#r-nn")||{}).value;r.np=($("#r-np")||{}).value;r.dep=$("#r-d").value;const p=$("#r-p").value;if(String(p)!==String(auto))r._auto=false,r.price=p;else r.price=p};
-    $("#r-c").onchange=e=>{r.cust=e.target.value;$("#r-nc").hidden=e.target.value!=="_new"};
+    const keep=()=>{r.pa=($("#r-pa")||{}).value||"";r.start=$("#r-s").value;r.end=$("#r-e").value;r.notes=$("#r-n").value;r.nn=$("#r-c").value;r.np=($("#r-np")||{}).value;r.dep=$("#r-d").value;const p=$("#r-p").value;if(String(p)!==String(auto))r._auto=false,r.price=p;else r.price=p};
+    /* Clienti proposti mentre scrivi */
+    let G=[],gi=-1;const gd=()=>{const c=r.cust&&cust(r.cust);$("#r-sg").innerHTML=c?`<p>✓ Cliente registrato${c.phone?" · "+esc(c.phone):""}</p>`:G.length?`<p>${$("#r-c").value.trim()?"Clienti già registrati":"Ultimi clienti"}</p>`+G.map((x,k)=>`<button type="button" data-rg="${k}" class="${k===gi?"on":""}"><b>${esc(x.n)}</b><small>${esc(x.t||"senza telefono")}${x.k?` · ${x.k} nolegg${x.k===1?"io":"i"}`:""}</small></button>`).join(""):""};
+    const gs=()=>{gi=-1;G=r.cust?[]:custFind($("#r-c").value);gd()};
+    const gp=k=>{const x=G[k];if(!x)return;G=[];if(x.id){r.cust=x.id;r.np=""}else{r.cust="";r.np=x.t||""}r.nn=x.n;$("#r-c").value=x.n;$("#r-np").value=r.np;$("#r-nc").hidden=!!(x.id&&x.t);gd()};
+    $("#r-c").onfocus=()=>{if(!G.length)gs()};$("#r-c").oninput=()=>{if(r.cust){r.cust="";$("#r-nc").hidden=false}gs()};
+    $("#r-c").onkeydown=e=>{if(!G.length)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();gi=e.key==="ArrowDown"?(gi+1)%G.length:(gi<=0?G.length:gi)-1;gd()}else if(e.key==="Enter"&&gi>=0){e.preventDefault();gp(gi)}};
+    $("#r-sg").onclick=e=>{const b=e.target.closest("[data-rg]");if(b)gp(+b.dataset.rg)};gd();
     $("#r-s").onchange=()=>{$("#r-s").value=clampN("s",$("#r-s").value);keep();r._auto=r._auto;draw()};$("#r-e").onchange=()=>{$("#r-e").value=clampN("e",$("#r-e").value);keep();draw()};
     r._keep=keep;
   };
   rentForm.cur=r;rentForm.draw=()=>{if(r._keep){try{r._keep()}catch(e){}}draw()};rentForm.isNew=isNew;draw()}
 function saveRent(){const r=rentForm.cur;r._keep&&r._keep();
   let cid=r.cust;
-  if(cid==="_new"||!cid){const nn=r.nn;if(cid==="_new"&&nn&&nn.trim()){const c={id:uid(),name:nn.trim(),phone:(r.np||"").trim(),notes:""};S.custs.push(c);cid=c.id}else{toast("Scegli o crea il cliente");return}}
+  const nn=String(r.nn||"").trim(),np=String(r.np||"").trim();if(!cid||!cust(cid)){cid="";if(!nn){toast("Scrivi il nome del cliente");$("#r-c").focus();return}}
   if(!r.lines.length){toast("Scegli almeno una bici");return}
   if(r.end<=r.start){toast("La fine deve essere dopo l'inizio");return}
   const prob=r.lines.filter(l=>{const it=item(l.item);return it&&l.q>free(it,r.start,r.end,r.id)}).map(l=>item(l.item).name);
   if(prob.length&&!confirm("Non ci sono abbastanza: "+prob.join(", ")+". Salvo lo stesso?"))return;
+  if(cid){const c=cust(cid);if(!c.phone&&np)c.phone=np}
+  else{/* stesso telefono, oppure stesso nome senza telefoni diversi: e' lo stesso cliente */
+    const t=ctel(np);let c=(t&&S.custs.find(x=>ctel(x.phone)===t))||S.custs.find(x=>ckey(x.name)===ckey(nn)&&(!t||!ctel(x.phone)));
+    if(c){if(!c.phone&&np)c.phone=np}else{c={id:uid(),name:nn,phone:np,notes:""};S.custs.push(c)}cid=c.id}
   const pay=+($("#r-pa").value||0);
   const o={id:r.id,cust:cid,lines:r.lines,start:r.start,end:r.end,ret:r.ret||null,price:+r.price||0,pays:r.pays||[],dep:+r.dep||0,depBack:!!r.depBack,notes:r.notes,st:r.st||"ok",created:r.created||nowS()};
   if(pay>0)o.pays=o.pays.concat([{d:nowS(),a:pay,m:"contanti"}]);
