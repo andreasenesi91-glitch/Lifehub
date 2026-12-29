@@ -72,7 +72,7 @@ function render(){$("#biz").textContent=S.biz;const d=new Date();$("#dt").textCo
 function sheet(html,on){rentForm.active=false;const o=$("#ov");$("#sh").innerHTML='<div class="grab"></div>'+html;o.hidden=false;document.body.classList.add("noscroll");$("#sh").scrollTop=0;on&&on($("#sh"))}
 let draft=null;try{draft=JSON.parse(localStorage.getItem("bk_draft")||"null")}catch(e){}
 function setDraft(d){draft=d;try{d?localStorage.setItem("bk_draft",JSON.stringify(d)):localStorage.removeItem("bk_draft")}catch(e){}}
-function closeSheet(){if(rentForm.active&&rentForm.isNew&&rentForm.cur&&!$("#ov").hidden){try{const r=rentForm.cur;r._keep&&r._keep();r.pa=($("#r-pa")||{}).value||"";
+function closeSheet(){if(rentForm.active&&rentForm.isNew&&rentForm.cur&&!$("#ov").hidden){try{const r=rentForm.cur;r._keep&&r._keep();
     if(r.lines.length||r.cust||r.nn||r.notes||r.dep||r.pa)setDraft({cust:r.cust,nn:r.nn,np:r.np,start:r.start,end:r.end,lines:r.lines,price:r.price,_auto:r._auto,dep:r.dep,notes:r.notes,pa:r.pa})}catch(e){}}
   rentForm.active=false;$("#ov").hidden=true;document.body.classList.remove("noscroll");$("#sh").innerHTML=""}
 // trascina verso il basso per chiudere la scheda
@@ -95,11 +95,11 @@ function rAvail(){
   const reqs=S.rents.filter(r=>r.st==="req");
   const ov=S.rents.filter(r=>r.st==="ok"&&P(r.start)<P(av.e)&&P(endOf(r))>P(av.s)).sort((a,b)=>P(a.start)-P(b.start));
   const occ=bad||!ov.length?"":`<section class="card"><div class="rh"><b>Chi ha le bici in quelle date</b><span class="bd">${ov.length}</span></div>${ov.map(r=>{const c=cust(r.cust);return `<div class="it" data-a="open" data-r="${r.id}"><div><b>${esc(c?c.name:"?")}</b><small>${esc(sumLines(r))}</small></div><small class="rg">${fd(r.start)}<br>→ ${fd(endOf(r))}</small></div>`}).join("")}</section>`;
-  const row=i=>{const f=free(i,av.s,av.e),q=av.sel[i.id]||0,max=Math.max(f,q);return `<div class="av ${f?"":"zero"}"><div class="an"><b>${esc(i.name)}</b><small>${f} liber${f===1?"a":"e"} su ${i.qty-(+i.shop||0)}${i.shop?" · "+i.shop+" in officina":""}${priceOf(i,av.s,av.e)?" · <b class=\"pp\">"+eur(priceOf(i,av.s,av.e))+"</b>":""}</small><div class="bar"><i style="width:${(i.qty-(+i.shop||0))?100*f/(i.qty-(+i.shop||0)):0}%"></i></div></div>
+  const row=i=>{const f=free(i,av.s,av.e),q=av.sel[i.id]||0,max=Math.max(f,q);return `<div class="av ${f?"":"zero"}"><div class="an"><b>${esc(i.name)}</b><small>${f} liber${f===1?"a":"e"} su ${i.qty-(+i.shop||0)}${+i.shop?` · <b class="shp">🔧 ${i.shop} in officina</b>`:""}${priceOf(i,av.s,av.e)?" · <b class=\"pp\">"+eur(priceOf(i,av.s,av.e))+"</b>":""}</small><div class="bar"><i style="width:${(i.qty-(+i.shop||0))?100*f/(i.qty-(+i.shop||0)):0}%"></i></div></div>
     <div class="step"><button data-a="avm" data-i="${i.id}" ${q?"":"disabled"}>−</button><span>${q}</span><button data-a="avp" data-i="${i.id}" ${q>=f?"disabled":""}>＋</button></div></div>`};
   const nsel=Object.values(av.sel).reduce((a,b)=>a+b,0);
   main.innerHTML=`<section class="hero"><h2>Disponibilità per date</h2>
-  <div class="dates"><label><span>Dal</span><input type="datetime-local" id="av-s" value="${av.s}"></label><label><span>Al</span><input type="datetime-local" id="av-e" value="${av.e}"></label></div>
+  <div class="dates">${dtF("av-s","Dal",av.s,pickup())}${dtF("av-e","Al",av.e,"07:00")}</div>
   <div class="quick"><button data-a="q" data-v="oggi">Oggi</button><button data-a="q" data-v="dom">Domani</button><button data-a="q" data-v="we">Weekend</button><button data-a="q" data-v="d1">+1 giorno</button></div>
   ${bad?'<p class="err">La data di fine deve essere dopo l\'inizio.</p>':`<div class="res"><div class="big"><b>${tf}</b><span>bici libere<br>su ${tt}</span></div><div class="nd"><b>${daysOf(av.s,av.e)}</b><span>giorn${daysOf(av.s,av.e)===1?"o":"i"} di<br>noleggio</span></div></div>`}
   </section>
@@ -110,8 +110,8 @@ function rAvail(){
   <button class="cta" data-a="avnew">${nsel?"Crea noleggio con la selezione ("+nsel+")":"Crea noleggio per queste date"}</button></section>`}
   ${occ}
 `;
-  $("#av-s").onchange=e=>{av.s=clampN("s",e.target.value);if(av.e<=av.s){const d=setT(P(av.s),retBy());d.setDate(d.getDate()+1);av.e=dtl(d)}av.sel={};rAvail()};
-  $("#av-e").onchange=e=>{av.e=clampN("e",e.target.value);av.sel={};rAvail()}}
+  dtOn("av-s",v=>{av.s=clampN("s",v);if(av.e<=av.s)av.e=dayAfter(av.s);av.sel={};rAvail()});
+  dtOn("av-e",v=>{av.e=clampN("e",v);av.sel={};rAvail()})}
 const fs=x=>{const d=P(x);return DOW[d.getDay()]+" "+d.getDate()+" "+ft(x)};
 const rowT=(r,kind)=>{const c=cust(r.cust),d=due(r),isDel=kind==="del",t=isDel?r.start:r.end,over=kind==="late";
   return `<div class="tk ${over?"late":""} ${isDel&&r.del?"dn":""}" data-a="open" data-r="${r.id}"><div class="tm"><b>${ft(t)}</b>${over?`<small>${fd(t)}</small>`:""}</div>
@@ -255,6 +255,12 @@ function openRent(id){const r=S.rents.find(x=>x.id===id);if(!r)return;if(r.st===
   <div class="acts">${act.join("")}</div>
   <div class="row2"><button class="ghost" data-a="redit" data-r="${id}">Modifica</button>${r.st==="ok"&&!r.ret?`<button class="ghost bad" data-a="rcanc" data-r="${id}">Annulla</button>`:""}<button class="ghost bad" data-a="rdel" data-r="${id}">${r.st==="req"?"Elimina richiesta":"Elimina"}</button></div>
   <button class="ghost" data-a="close">Chiudi</button>`)}
+/* Data e ora: l'ora si sceglie solo a 00 o 30 */
+function dtF(id,lab,v,from){const t=String(v||"").slice(11,16),H=[];for(let m=0;m<1440;m+=30){const h=pad(Math.floor(m/60))+":"+pad(m%60);if(h>=from&&h<="22:00")H.push(h)}if(t&&!H.includes(t)){H.push(t);H.sort()}
+  return `<div class="dt" data-dt="${id}"><span>${lab}</span><div><input type="date" id="${id}-d" aria-label="${lab}: giorno" value="${String(v||"").slice(0,10)}"><select id="${id}-t" aria-label="${lab}: ora">${H.map(h=>`<option ${h===t?"selected":""}>${h}</option>`).join("")}</select></div></div>`}
+const dtV=id=>{const d=$("#"+id+"-d"),t=$("#"+id+"-t");return d&&t&&d.value?d.value+"T"+t.value:""};
+const dtOn=(id,f)=>{[id+"-d",id+"-t"].forEach(x=>$("#"+x).onchange=()=>{const v=dtV(id);if(v)f(v)})};
+const dayAfter=s=>{const d=setT(P(s),retBy());d.setDate(d.getDate()+1);return dtl(d)};
 /* Ricerca clienti: noleggio e, sullo stesso PC, anche riparazioni, ordini e deposito */
 const cnz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim(),ckey=x=>cnz(x).split(" ").sort().join(" ");
 const ctel=x=>{const d=String(x||"").replace(/\D/g,"").replace(/^(0039|39)(?=\d{9,10}$)/,"");return d.length>=6?d:""};
@@ -264,28 +270,33 @@ function custFind(q){const W=cnz(q).split(" ").filter(Boolean),qt=String(q||"").
   if(!W.length)return L.filter(c=>c.l).sort((a,b)=>b.l.localeCompare(a.l)).slice(0,5);
   try{const R=JSON.parse(localStorage.getItem("rp_data")||"null");if(R){(R.cl||[]).forEach(c=>add([c.nm,c.cg].filter(Boolean).join(" "),c.tel));(R.or||[]).forEach(o=>add(o.c,o.tel));(R.dep||[]).forEach(d=>add(d.n,""));(R.items||[]).forEach(i=>{if(!i.cl)add(i.c,"")})}}catch(e){}
   return L.filter(c=>{const h=cnz(c.n).split(" ");return W.every(w=>h.some(y=>y.startsWith(w)))||qt.length>=3&&c.t.replace(/\D/g,"").includes(qt)}).sort((a,b)=>!!b.id-!!a.id||a.n.localeCompare(b.n,"it")).slice(0,7)}
+const dsum=r=>lateWarn(r)+`<p class="dsum">${r.end>r.start?`${daysOf(r.start,r.end)} giorn${daysOf(r.start,r.end)===1?"o":"i"} di noleggio`:"La fine deve essere dopo l'inizio"}</p>`;
 function rentForm(r0){
   const isNew=!r0||!r0.id;const r=Object.assign({id:uid(),cust:"",lines:[],start:av.s||(defAv(),av.s),end:av.e||av.e,price:"",pays:[],dep:"",notes:"",st:"ok",_auto:true},r0||{});
   const fromAv=isNew&&!r0&&Object.values(av.sel).some(x=>x>0);
   if(isNew&&!r0){if(fromAv){setDraft(null);Object.keys(av.sel).forEach(k=>{if(av.sel[k])r.lines.push({item:k,q:av.sel[k]})})}else if(draft){Object.assign(r,draft,{lines:(draft.lines||[]).filter(l=>item(l.item))});if(!rentForm.cur||rentForm.cur.id!==r.id)setTimeout(()=>toast("Ripresa la bozza del noleggio"),300)}}
-  if(!isNew&&r._auto===true)r._auto=false;
+  if(!isNew&&r._auto===true)r._auto=false;r._st=isNew?1:2;
   const draw=()=>{
     const bikes=S.items;const q=id=>(r.lines.find(l=>l.item===id)||{q:0}).q;
     const auto=calc(r.lines,r.start,r.end);
-    const rw=i=>{const f=free(i,r.start,r.end,r.id),n=q(i.id);return `<div class="av ${f?"":"zero"}"><div class="an"><b>${esc(i.name)}</b><small>${f} libere${priceOf(i,r.start,r.end)?" · "+eur(priceOf(i,r.start,r.end))+" cad.":""}</small></div><div class="step"><button data-a="rm" data-i="${i.id}" ${n?"":"disabled"}>−</button><span>${n}</span><button data-a="rp" data-i="${i.id}">＋</button></div></div>`};
+    const rw=i=>{const f=free(i,r.start,r.end,r.id),n=q(i.id);return `<div class="av ${f?"":"zero"}"><div class="an"><b>${esc(i.name)}</b><small>${f} liber${f===1?"a":"e"} su ${i.qty}${+i.shop?` · <b class="shp">🔧 ${i.shop} in officina</b>`:""}${priceOf(i,r.start,r.end)?" · "+eur(priceOf(i,r.start,r.end))+" cad.":""}</small></div><div class="step"><button data-a="rm" data-i="${i.id}" ${n?"":"disabled"}>−</button><span>${n}</span><button data-a="rp" data-i="${i.id}">＋</button></div></div>`};
     const secs=(L,f)=>[["bike","Bici"],["acc","Accessori"]].map(([k,n])=>{const g=L.filter(i=>(k==="bike")===(i.kind==="bike"));return g.length?`<h3 class="sh">${n}</h3><div class="lst">${g.map(f).join("")}</div>`:""}).join("")||'<p class="em">Aggiungi prima qualcosa in Inventario.</p>';
     if(r.cust&&!cust(r.cust))r.cust="";const rc=r.cust?cust(r.cust):null;
     const html=`<h2>${isNew?"Nuovo noleggio":"Modifica noleggio"}</h2>
-    <label class="f"><span>Cliente</span><input id="r-c" type="text" autocomplete="off" placeholder="Scrivi il nome o il telefono…" value="${esc(rc?rc.name:r.nn||"")}"></label><div id="r-sg" class="rsg"></div>
+    ${r._st===1?`<label class="f"><span>Cliente</span><input id="r-c" type="text" autocomplete="off" placeholder="Scrivi il nome o il telefono…" value="${esc(rc?rc.name:r.nn||"")}"></label><div id="r-sg" class="rsg"></div>
     <label class="f" id="r-nc" ${rc&&rc.phone?"hidden":""}><span>Telefono</span><input id="r-np" type="tel" autocomplete="off" value="${esc(r.np||"")}"></label>
-    <div class="dates"><label><span>Dal</span><input type="datetime-local" id="r-s" value="${r.start}"></label><label><span>Al</span><input type="datetime-local" id="r-e" value="${r.end}"></label></div>${lateWarn(r)}
+    <div class="dates">${dtF("r-s","Dal",r.start,pickup())}${dtF("r-e","Al",r.end,"07:00")}</div><div id="r-ds">${dsum(r)}</div>
+    <div class="acts"><button class="cta" data-a="rok">OK</button></div><button class="ghost" data-a="rcancel">Annulla</button>`:`
+    <div class="rsm"><div><b>${esc((rc?rc.name:r.nn)||"Cliente da scrivere")}</b><small>${fdt(r.start)} → ${fdt(r.end)} · ${daysOf(r.start,r.end)} giorn${daysOf(r.start,r.end)===1?"o":"i"}</small></div><button data-a="rback">Cambia</button></div>${lateWarn(r)}
     ${secs(bikes,rw)}
     <label class="f"><span>Prezzo totale € <small>(calcolato: ${eur(auto)} · ${daysOf(r.start,r.end)} giorn${daysOf(r.start,r.end)===1?"o":"i"})</small></span><input id="r-p" type="number" inputmode="decimal" step="0.5" value="${r._auto||r.price===""?auto:r.price}"></label>
     <div class="row2"><label class="f"><span>Incassato ora €</span><input id="r-pa" type="number" inputmode="decimal" step="0.5" value="${esc(r.pa||"")}"></label><label class="f"><span>Cauzione €</span><input id="r-d" type="number" inputmode="decimal" step="0.5" value="${r.dep}"></label></div>
     <label class="f"><span>Note</span><input id="r-n" value="${esc(r.notes)}" placeholder="es. consegna in hotel"></label>
-    <div class="acts"><button class="cta" data-a="rsave">${isNew?"Crea noleggio":"Salva"}</button></div><button class="ghost" data-a="rcancel">Annulla</button>`;
+    <div class="acts"><button class="cta" data-a="rsave">${isNew?"Crea noleggio":"Salva"}</button></div><button class="ghost" data-a="rcancel">Annulla</button>`}`;
     sheet(html);rentForm.active=true;
-    const keep=()=>{r.pa=($("#r-pa")||{}).value||"";r.start=$("#r-s").value;r.end=$("#r-e").value;r.notes=$("#r-n").value;r.nn=$("#r-c").value;r.np=($("#r-np")||{}).value;r.dep=$("#r-d").value;const p=$("#r-p").value;if(String(p)!==String(auto))r._auto=false,r.price=p;else r.price=p};
+    const keep=()=>{const g=x=>$("#"+x);if(g("r-c")){r.nn=g("r-c").value;r.np=g("r-np").value;r.start=dtV("r-s")||r.start;r.end=dtV("r-e")||r.end}
+      if(g("r-p")){r.pa=g("r-pa").value;r.notes=g("r-n").value;r.dep=g("r-d").value;const p=g("r-p").value;if(String(p)!==String(auto))r._auto=false;r.price=p}};
+    r._keep=keep;if(r._st!==1)return;
     /* Clienti proposti mentre scrivi */
     let G=[],gi=-1;const gd=()=>{const c=r.cust&&cust(r.cust);$("#r-sg").innerHTML=c?`<p>✓ Cliente registrato${c.phone?" · "+esc(c.phone):""}</p>`:G.length?`<p>${$("#r-c").value.trim()?"Clienti già registrati":"Ultimi clienti"}</p>`+G.map((x,k)=>`<button type="button" data-rg="${k}" class="${k===gi?"on":""}"><b>${esc(x.n)}</b><small>${esc(x.t||"senza telefono")}${x.k?` · ${x.k} nolegg${x.k===1?"io":"i"}`:""}</small></button>`).join(""):""};
     const gs=()=>{gi=-1;G=r.cust?[]:custFind($("#r-c").value);gd()};
@@ -293,13 +304,14 @@ function rentForm(r0){
     $("#r-c").onfocus=()=>{if(!G.length)gs()};$("#r-c").oninput=()=>{if(r.cust){r.cust="";$("#r-nc").hidden=false}gs()};
     $("#r-c").onkeydown=e=>{if(!G.length)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();gi=e.key==="ArrowDown"?(gi+1)%G.length:(gi<=0?G.length:gi)-1;gd()}else if(e.key==="Enter"&&gi>=0){e.preventDefault();gp(gi)}};
     $("#r-sg").onclick=e=>{const b=e.target.closest("[data-rg]");if(b)gp(+b.dataset.rg)};gd();
-    $("#r-s").onchange=()=>{$("#r-s").value=clampN("s",$("#r-s").value);keep();r._auto=r._auto;draw()};$("#r-e").onchange=()=>{$("#r-e").value=clampN("e",$("#r-e").value);keep();draw()};
-    r._keep=keep;
+    /* aggiorna senza ridisegnare, cosi' chi scrive la data a mano non perde il campo */
+    const up=()=>{$("#r-ds").innerHTML=dsum(r)};
+    dtOn("r-s",v=>{if(v.slice(0,4)<"2000")return;const c=clampN("s",v);r.start=c;if(c!==v)$("#r-s-t").value=c.slice(11,16);if(r.end<=r.start){r.end=dayAfter(r.start);$("#r-e-d").value=r.end.slice(0,10);$("#r-e-t").value=r.end.slice(11,16)}up()});dtOn("r-e",v=>{if(v.slice(0,4)<"2000")return;r.end=v;up()});
   };
   rentForm.cur=r;rentForm.draw=()=>{if(r._keep){try{r._keep()}catch(e){}}draw()};rentForm.isNew=isNew;draw()}
 function saveRent(){const r=rentForm.cur;r._keep&&r._keep();
   let cid=r.cust;
-  const nn=String(r.nn||"").trim(),np=String(r.np||"").trim();if(!cid||!cust(cid)){cid="";if(!nn){toast("Scrivi il nome del cliente");$("#r-c").focus();return}}
+  const nn=String(r.nn||"").trim(),np=String(r.np||"").trim();if(!cid||!cust(cid)){cid="";if(!nn){toast("Scrivi il nome del cliente");r._st=1;rentForm.draw();$("#r-c").focus();return}}
   if(!r.lines.length){toast("Scegli almeno una bici");return}
   if(r.end<=r.start){toast("La fine deve essere dopo l'inizio");return}
   const prob=r.lines.filter(l=>{const it=item(l.item);return it&&l.q>free(it,r.start,r.end,r.id)}).map(l=>item(l.item).name);
@@ -576,6 +588,8 @@ document.addEventListener("click",e=>{
   if(a==="rcancel"){rentForm.active=false;setDraft(null);return closeSheet()}
   if(a==="close")return closeSheet();
   if(a==="rp"||a==="rm"){const r=rentForm.cur;r._keep&&r._keep();const l=r.lines.find(x=>x.item===d.i);if(a==="rp"){l?l.q++:r.lines.push({item:d.i,q:1})}else if(l){l.q--;if(l.q<=0)r.lines=r.lines.filter(x=>x!==l)}return rentForm.draw()}
+  if(a==="rok"){const r=rentForm.cur;r._keep();if(!r.cust&&!String(r.nn||"").trim()){toast("Scrivi il nome del cliente");$("#r-c").focus();return}if(r.end<=r.start){toast("La fine deve essere dopo l'inizio");return}r._st=2;return rentForm.draw()}
+  if(a==="rback"){const r=rentForm.cur;r._keep();r._st=1;return rentForm.draw()}
   if(a==="rsave")return saveRent();
   if(a==="reopen"){const r=S.rents.find(x=>x.id===d.r);if(confirm("Riapro il noleggio? Torna tra quelli in corso e le bici risultano di nuovo fuori.")){r.ret=null;if(r.p0!==undefined){r.price=r.p0;delete r.p0}if(r.db0!==undefined){r.depBack=r.db0;delete r.db0}save();closeSheet();toast("Noleggio di nuovo in corso");render()}return}
   if(a==="undel"){const r=S.rents.find(x=>x.id===d.r);delete r.del;save();closeSheet();toast("Consegna annullata");render();return}
