@@ -357,10 +357,17 @@ function renderCli(){const f=cvQ,L=S.cl.filter(c=>!f||nz(cliName(c)+" "+(c.tel||
   $("#cv-d").onclick=()=>{if(!confirm(`Eliminare ${cliName(c)} dai clienti? Le bici restano, ma senza il collegamento al cliente.`))return;S.items.forEach(x=>{if(x.cl===c.id)delete x.cl});S.cl=S.cl.filter(x=>x.id!==c.id);cvSel=null;save();renderCli()}}
 function openClients(){setView("cli")}
 /* Usate dalla scheda Clienti della pagina PC: un solo punto scrive i dati, così vanno anche nella copia online */
-window.__cliSave=d=>{if(extPend)extApply();let c=d.id?S.cl.find(x=>x.id===d.id):null;if(d.id&&!c)return null;
+/* k: bici, ordini e depositi della stessa persona, da allineare al nuovo nome; old: scheda doppia da unire a questa */
+window.__cliSave=(d,k,old)=>{if(extPend)extApply();let c=d.id?S.cl.find(x=>x.id===d.id):null;if(d.id&&!c)return null;
   const v={cg:String(d.cg||"").trim(),nm:String(d.nm||"").trim(),tel:String(d.tel||"").trim(),ok:!!d.ok,av:d.av||"wa"};if(!v.cg)return null;
   if(c)Object.assign(c,v);else{c=Object.assign({id:uid(),ts:Date.now()},v);S.cl.push(c)}
+  if(old&&old!==c.id){S.items.forEach(x=>{if(x.cl===old)x.cl=c.id});S.cl=S.cl.filter(x=>x.id!==old)}
+  if(k){const H=(n,x)=>(k[n]||[]).includes(x.id);S.items.forEach(x=>{if(H("items",x))x.cl=c.id});(S.or||[]).forEach(x=>{if(H("or",x)){x.c=cliName(c);if(c.tel)x.tel=c.tel}});(S.dep||[]).forEach(x=>{if(H("dep",x))x.n=cliName(c)})}
   S.items.forEach(x=>{if(x.cl===c.id)x.c=cliName(c)});save();if($("#ov").hidden)render();return c.id};
+/* Elimina un cliente: via nome e telefono ovunque, lavori e importi restano */
+window.__cliWipe=o=>{if(extPend)extApply();const H=(k,x)=>(o[k]||[]).includes(x.id);S.cl=S.cl.filter(x=>x.id!==o.cl);
+  S.items.forEach(x=>{if(H("items",x)||o.cl&&x.cl===o.cl){delete x.cl;x.c=""}});(S.or||[]).forEach(x=>{if(H("or",x)){x.c="";x.tel=""}});(S.dep||[]).forEach(x=>{if(H("dep",x))x.n=""});
+  (S.tr||[]).forEach(e=>{if(o.cl&&e.x&&e.x.cl===o.cl){delete e.x.cl;e.x.c=""}});save();if($("#ov").hidden)render();return true};
 window.__cliDel=id=>{if(extPend)extApply();if(S.items.some(x=>x.cl===id))return false;S.cl=S.cl.filter(x=>x.id!==id);save();if($("#ov").hidden)render();return true};
 function openCliCard(id){cvSel=id;setView("cli")}
 $("#cvq").oninput=e=>{cvQ=e.target.value;renderCli()};
