@@ -40,6 +40,14 @@ body.strip #strip{display:flex}
 .cl-l{width:380px;border-right:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
 .cl-l header{padding:16px 14px 10px}.cl-l h1{font-size:22px;color:var(--ink);margin-bottom:10px}.cl-l h1 small{font-size:13px;color:var(--mut);font-weight:500;margin-left:8px}
 #clq{width:100%;background:var(--card2);border:1px solid var(--ln);border-radius:10px;color:var(--ink);padding:11px 12px;font:15px inherit;font-family:inherit;outline:0}#clq:focus{border-color:var(--ac)}
+#cln1{width:100%;margin-top:10px;background:var(--ac);color:#111;border:0;border-radius:10px;padding:11px;font:700 14.5px inherit;font-family:inherit;cursor:pointer}
+#cm{position:fixed;inset:0;z-index:50;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px}#cm[hidden]{display:none}
+#cm form{background:var(--card);color:var(--ink);border-radius:16px;padding:22px 24px;width:440px;max-width:100%;max-height:92vh;overflow:auto}#cm h2{font-size:20px;margin-bottom:6px}
+#cm label.f{display:block;font-size:13px;color:var(--mut);margin-top:12px}#cm label.f input{display:block;width:100%;margin-top:4px;background:#fff;border:1px solid var(--ln);border-radius:10px;color:var(--ink);padding:11px 12px;font:16px inherit;font-family:inherit}#cm label.f input:focus{outline:2px solid var(--ac);border-color:var(--act)}
+#cm .av{display:flex;gap:8px;margin-top:5px}#cm .av label{flex:1;border:1px solid var(--ln);border-radius:10px;padding:10px 6px;text-align:center;font-size:14px;color:var(--ink);cursor:pointer}#cm .av input{position:absolute;opacity:0}#cm .av label:has(:checked){background:var(--sel);border-color:var(--act);font-weight:700}#cm .av label:has(:focus-visible){outline:2px solid var(--act)}
+#cm .ck{display:flex;gap:9px;align-items:center;margin-top:14px;font-size:14px}#cm .ck input{width:19px;height:19px}#cm-m{color:var(--bad);font-size:14px;margin-top:12px}#cm-m button{background:none;border:0;color:var(--act);font:700 14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:4px 0}
+#cm .b{display:flex;gap:8px;margin-top:16px}#cm .b button{border:1px solid var(--ln);background:#fff;color:var(--ink);border-radius:10px;padding:12px 14px;font:700 14.5px inherit;font-family:inherit;cursor:pointer}#cm .b .ok{flex:1;background:var(--ac);border-color:var(--ac);color:#111}#cm .b .no{color:var(--bad)}
+.cl-r .ph button{background:var(--card);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:6px 12px;font:700 13px inherit;font-family:inherit;cursor:pointer}
 #cll{flex:1;overflow:auto;padding:4px 10px 20px}
 .cr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px;color:var(--ink);cursor:pointer;font-family:inherit}.cr:hover{background:var(--card2)}.cr.on{background:var(--sel);box-shadow:inset 3px 0 0 var(--ac)}
 .cr .nm{flex:1;min-width:0}.cr b{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cr small{color:var(--mut);font-size:12.5px}
@@ -98,7 +106,7 @@ function show(k,opts){
   if(k==="clienti"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.remove("on");document.getElementById("cli").classList.add("on");rCli();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   const RV={riparazioni:["riparazioni","rip"],ordini:["riparazioni","ord"],deposito:["riparazioni","dep"],ricambi:["ricambi","mag"],vendita:["ricambi","sale"]};
   if(RV[k]){const [fk,v]=RV[k];document.getElementById("dash").classList.remove("on");if(!fr[fk]){const f=document.createElement("iframe");f.src=APPS[fk];f.title=fk;f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});mn.appendChild(f);fr[fk]=f}
-    for(const x in fr)fr[x].classList.toggle("on",x===fk);tingi(k,fr[fk]);nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+    for(const x in fr)fr[x].classList.toggle("on",x===fk);tingi(k,fr[fk]);if(fr[fk]&&fr[fk].dataset.hid){const f=fr[fk];delete f.dataset.hid;setTimeout(()=>{try{const w=f.contentWindow;w.render();if(k==="riparazioni")w.goBl()}catch(e){}},150)}nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
     if(!opts||!opts.keep)tell(fk,{view:v});try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   if(k==="oggi"&&MODE!=="strip"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.add("on");rDash();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   document.getElementById("dash").classList.remove("on");
@@ -188,19 +196,43 @@ function clients(){const bk=J("bk_data")||{},rp=J("rp_data")||{},L=[],byT={},byN
     if(name&&(!c.name||String(name).length>c.name.length))c.name=String(name).trim();if(t){c.tels.add(t);if(!c.tel)c.tel=String(ph).trim();byT[t]=c}if(n){c.names.add(n);if(!byN[n])byN[n]=c}return c};
   const rcl=rp.cl||[],rcn=c=>[c.cg,c.nm].filter(Boolean).join(" ");
   (bk.custs||[]).forEach(c=>{const x=get(c.name,c.phone);x.bkc=c.id});
-  rcl.forEach(c=>{const x=get(rcn(c),c.tel);x.rpc=c.id});
+  rcl.forEach(c=>{const x=get(rcn(c),c.tel);x.rpc=c.id;if(c.ts)x.ts=Math.max(x.ts||0,c.ts)});
   const custs=bk.custs||[],its=bk.items||[];
   (bk.rents||[]).forEach(r=>{if(!r||r.st==="rej")return;const c=custs.find(x=>x.id===r.cust);if(!c)return;get(c.name,c.phone).bk.push(r)});
   (rp.items||[]).forEach(i=>{const c=i.cl?rcl.find(x=>x.id===i.cl):null;const name=c?rcn(c):i.c;if(!name&&!(c&&c.tel))return;get(name,c?c.tel:"").rp.push(i)});
   (rp.or||[]).forEach(o=>{if(!o.c&&!o.tel)return;get(o.c,o.tel).or.push(o)});
   (rp.dep||[]).forEach(d=>{if(!d||!d.n)return;get(d.n,"").dp.push(d)});
-  L.forEach(c=>{c.last=[...c.bk.map(r=>String(r.start||"")),...c.rp.map(i=>String(i.da||"")),...c.or.map(o=>String(o.d||"")),...c.dp.map(d=>String(d.dal||""))].sort().pop()||""});
+  L.forEach(c=>{c.last=[...c.bk.map(r=>String(r.start||"")),...c.rp.map(i=>String(i.da||"")),...c.or.map(o=>String(o.d||"")),...c.dp.map(d=>String(d.dal||""))].sort().pop()||(c.ts?ymd(new Date(c.ts)):"")});
   return {L,ln:r=>(r.lines||[]).map(l=>{const i=its.find(x=>x.id===l.item);return (l.q>1?l.q+"× ":"")+(i?i.name:"")}).join(", ")}}
 let clSel=null,clQ="";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cled]");if(b)cliForm(b.dataset.cled)});
+const clKey=c=>c.tel?"t:"+tel(c.tel):"n:"+tk(c.name);
+/* L'app Riparazioni è l'unica che scrive i clienti: se non è ancora aperta la carico senza mostrarla */
+function rpApp(){return new Promise((ok,no)=>{if(!fr.riparazioni){const f=document.createElement("iframe");f.src=APPS.riparazioni;f.title="riparazioni";f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});f.dataset.hid="1";mn.appendChild(f);fr.riparazioni=f}
+  const t0=Date.now(),go=()=>{let w=null;try{w=fr.riparazioni.contentWindow}catch(e){}if(w&&w.__cliSave)return ok(w);if(Date.now()-t0>10000)return no(new Error("tempo"));setTimeout(go,60)};go()})}
+function cliForm(id){let m=document.getElementById("cm");if(!m){m=document.createElement("div");m.id="cm";document.body.appendChild(m)}
+  const rp=J("rp_data")||{},c=id?(rp.cl||[]).find(x=>x.id===id):null,nb=c?(rp.items||[]).filter(i=>i.cl===c.id).length:0,q0=c?"":clQ.trim(),isT=/^[\d +]{4,}$/.test(q0),av=c&&c.av||"wa";
+  m.innerHTML=`<form autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="cm-h"><h2 id="cm-h">${c?"Modifica cliente":"Nuovo cliente"}</h2><label class="f">Cognome<input id="cm-cg" value="${esc(c?c.cg:isT?"":q0)}"></label><label class="f">Nome (facoltativo)<input id="cm-nm" value="${esc(c?c.nm:"")}"></label><label class="f">Telefono<input id="cm-tel" type="tel" value="${esc(c?c.tel:isT?q0:"")}"></label>
+   <label class="f" style="margin-bottom:0">Come vuole essere avvisato</label><div class="av">${[["wa","WhatsApp"],["tel","Telefono"],["sms","SMS"]].map(([k,l])=>`<label><input type="radio" name="cm-av" value="${k}" ${k===av?"checked":""}>${l}</label>`).join("")}</div>
+   <label class="ck"><input type="checkbox" id="cm-ok" ${!c||c.ok!==false?"checked":""}> Acconsente a essere avvisato quando la bici è pronta</label><div id="cm-m" role="alert"></div>
+   <div class="b"><button class="ok" type="submit">Salva</button><button type="button" id="cm-x">Chiudi</button>${c&&!nb?'<button type="button" class="no" id="cm-d">Elimina</button>':""}</div></form>`;m.hidden=false;
+  const E=x=>document.getElementById("cm-"+x),close=()=>{m.hidden=true;m.innerHTML=""},val=()=>[E("cg").value,E("nm").value,E("tel").value].join("|"),v0=val(),quit=()=>{if(val()===v0||confirm("Chiudere senza salvare?"))close()};
+  const open=k=>{clSel=k;clQ="";const i=document.getElementById("clq");if(i)i.value="";rCli();const b=document.querySelector("#cll .cr.on");if(b)b.scrollIntoView({block:"nearest"})};
+  E("cg").focus();E("x").onclick=quit;m.onkeydown=e=>{if(e.key==="Escape")quit()};
+  if(E("d"))E("d").onclick=async()=>{if(!confirm("Eliminare "+[c.cg,c.nm].filter(Boolean).join(" ")+" dai clienti?"))return;try{const w=await rpApp();if(w.__cliDel(c.id)){close();clSel=null;rCli()}else E("m").textContent="Ha delle riparazioni collegate: non si può eliminare."}catch(e){E("m").textContent="Non ci sono riuscito. Riprova."}};
+  const busy=b=>{const o=m.querySelector(".ok");if(o)o.disabled=b};
+  m.querySelector("form").onsubmit=async e=>{e.preventDefault();const M=E("m");M.textContent="";const d={id,cg:E("cg").value.trim(),nm:E("nm").value.trim(),tel:E("tel").value.trim(),ok:E("ok").checked,av:(m.querySelector("[name=cm-av]:checked")||{}).value||"wa"};
+    if(!d.cg){M.textContent="Scrivi almeno il cognome.";E("cg").focus();return}
+    const t=tel(d.tel);if(d.tel&&!t){M.textContent="Il numero di telefono è troppo corto.";E("tel").focus();return}
+    const cl=((J("rp_data")||{}).cl||[]).filter(x=>x.id!==id),nm=x=>[x.cg,x.nm].filter(Boolean).join(" ");
+    let same=t&&cl.find(x=>tel(x.tel)===t);const om=!same&&cl.find(x=>tk(nm(x))===tk(nm(d)));
+    if(om&&!id&&t&&!tel(om.tel)){if(!confirm(nm(om)+" c'è già, ma senza telefono. Aggiungo questo numero a lui?"))return;d.id=om.id}else if(om)same=om;
+    if(same){M.innerHTML=(t&&tel(same.tel)===t?"Questo numero è già di <b>":"C'è già un cliente che si chiama <b>")+esc(nm(same))+"</b>"+(same.tel&&tel(same.tel)!==t?" ("+esc(same.tel)+"). Se è un'altra persona, aggiungi qualcosa al nome per distinguerla":"")+'. <br><button type="button" id="cm-o">Apri la sua scheda</button>';E("o").onclick=()=>{const u=clients().L.find(x=>x.rpc===same.id)||clients().L.find(x=>(tel(same.tel)&&x.tels.has(tel(same.tel)))||x.names.has(tk(nm(same))));close();if(u)open(clKey(u))};return}
+    busy(true);try{const w=await rpApp(),nid=w.__cliSave(d);if(!nid)throw 0;close();const u=clients().L.find(x=>(t&&x.tels.has(t))||x.names.has(tk(nm(d))));open(u?clKey(u):null)}catch(x){busy(false);M.textContent="Non sono riuscito a salvare. Riprova."}}}
 function rCli(){const el=document.getElementById("cli"),{L,ln}=clients(),q=nz(clQ),qt=clQ.replace(/\D/g,"");
   const F=L.filter(c=>!q||nz(c.name).includes(q)||(qt.length>=3&&[...c.tels].some(t=>t.includes(qt)))).sort((a,b)=>q?a.name.localeCompare(b.name,"it"):(b.last||"").localeCompare(a.last||"")||a.name.localeCompare(b.name,"it"));
-  if(!el.firstChild){el.innerHTML=`<div class="cl-l"><header><h1>Clienti<small id="cln"></small></h1><input id="clq" placeholder="Cerca nome o telefono…" autocomplete="off"></header><div id="cll"></div></div><div class="cl-r" id="clr"></div>`;
-    document.getElementById("clq").addEventListener("input",e=>{clQ=e.target.value;rCli()})}
+  if(!el.firstChild){el.innerHTML=`<div class="cl-l"><header><h1>Clienti<small id="cln"></small></h1><input id="clq" placeholder="Cerca nome o telefono…" autocomplete="off"><button id="cln1">＋ Nuovo cliente</button></header><div id="cll"></div></div><div class="cl-r" id="clr"></div>`;
+    document.getElementById("clq").addEventListener("input",e=>{clQ=e.target.value;rCli()});document.getElementById("cln1").onclick=()=>cliForm()}
   const key=c=>c.tel?"t:"+tel(c.tel):"n:"+tk(c.name);
   if(!clSel&&F[0])clSel=key(F[0]);
   document.getElementById("cln").textContent=F.length+(F.length===1?" cliente":" clienti");
@@ -212,7 +244,7 @@ function rCli(){const el=document.getElementById("cli"),{L,ln}=clients(),q=nz(cl
   const sec=(col,ti,go,a,f,empty)=>`<div class="dc" style="--c:${col}"><h2>${ti} <button data-go="${go}">Apri</button></h2>${a.length?a.map(f).join(""):`<div class="de">${empty}</div>`}</div>`;
   const by=(a,k)=>a.slice().sort((x,y)=>String(y[k]||"").localeCompare(String(x[k]||"")));
   const ST={req:"richiesta",ok:"",canc:"annullato"},OS={da:"da ordinare",ord:"ordinato",arr:"arrivato",rit:"ritirato"};
-  R.innerHTML=`<h2>${esc(c.name||"Senza nome")}</h2><div class="ph">${c.tel?`📞 ${esc(c.tel)} <a href="tel:${esc(t)}">Chiama</a>${wa?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a>`:""}`:"Senza telefono"}</div><div class="dg">
+  R.innerHTML=`<h2>${esc(c.name||"Senza nome")}</h2><div class="ph">${c.tel?`📞 ${esc(c.tel)} <a href="tel:${esc(t)}">Chiama</a>${wa?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a>`:""}`:"Senza telefono"}${c.rpc?` <button data-cled="${esc(c.rpc)}">✏️ Modifica</button>`:""}</div><div class="dg">
    ${sec("#4FA3E8","🧾 Noleggi","noleggio",by(c.bk,"start"),r=>row("noleggio",dd(r.start),ln(r)||"Noleggio",(ST[r.st]||"")+(r.ret?" rientrato":""),r.st==="canc"?"":r.ret?"ok":"","bk:"+r.id),"Nessun noleggio")}
    ${sec("#E8A33D","🔧 Riparazioni","riparazioni",by(c.rp,"da"),i=>row("riparazioni",i.da?dd(i.da):"—","Bici "+(i.n||"—"),(i.lv||"")+(i.rt?" · ritirata":""),i.rt?"ok":"","rp:"+i.id),"Nessuna riparazione")}
    ${sec("#B07CE8","🛒 Ordini","ordini",by(c.or,"d"),o=>row("ordini",o.d?dd(o.d):"—",o.co||"Ordine",OS[o.st]||"",o.st==="arr"?"ok":"","ord:"+o.id),"Nessun ordine")}

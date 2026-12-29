@@ -338,6 +338,12 @@ function renderCli(){const f=cvQ,L=S.cl.filter(c=>!f||nz(cliName(c)+" "+(c.tel||
   $("#cv-s").onclick=()=>{const cg=$("#cv-cg").value.trim();if(!cg){toast("Il cognome serve");return}Object.assign(c,{cg,nm:$("#cv-nm").value.trim(),tel:$("#cv-tel").value.trim(),ok:$("#cv-ok").checked,av:(document.querySelector("#cvd .avg .on")||{}).dataset?.av||"wa"});S.items.forEach(x=>{if(x.cl===c.id)x.c=cliName(c)});save();renderCli();toast("Cliente salvato")};
   $("#cv-d").onclick=()=>{if(!confirm(`Eliminare ${cliName(c)} dai clienti? Le bici restano, ma senza il collegamento al cliente.`))return;S.items.forEach(x=>{if(x.cl===c.id)delete x.cl});S.cl=S.cl.filter(x=>x.id!==c.id);cvSel=null;save();renderCli()}}
 function openClients(){setView("cli")}
+/* Usate dalla scheda Clienti della pagina PC: un solo punto scrive i dati, così vanno anche nella copia online */
+window.__cliSave=d=>{if(extPend)extApply();let c=d.id?S.cl.find(x=>x.id===d.id):null;if(d.id&&!c)return null;
+  const v={cg:String(d.cg||"").trim(),nm:String(d.nm||"").trim(),tel:String(d.tel||"").trim(),ok:!!d.ok,av:d.av||"wa"};if(!v.cg)return null;
+  if(c)Object.assign(c,v);else{c=Object.assign({id:uid(),ts:Date.now()},v);S.cl.push(c)}
+  S.items.forEach(x=>{if(x.cl===c.id)x.c=cliName(c)});save();if($("#ov").hidden)render();return c.id};
+window.__cliDel=id=>{if(extPend)extApply();if(S.items.some(x=>x.cl===id))return false;S.cl=S.cl.filter(x=>x.id!==id);save();if($("#ov").hidden)render();return true};
 function openCliCard(id){cvSel=id;setView("cli")}
 $("#cvq").oninput=e=>{cvQ=e.target.value;renderCli()};
 $("#cvlist").onclick=e=>{const b=e.target.closest("[data-cc]");if(b){cvSel=b.dataset.cc;renderCli()}};
