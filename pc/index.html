@@ -25,6 +25,7 @@ iframe.on{display:block}
 .dc h2{font-size:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--ink)}.dc h2 button{background:var(--card2);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;font:600 13px inherit;font-family:inherit;cursor:pointer}.dc h2 button:hover{background:var(--c);color:#111}
 .dc h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
 .dr{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card2);margin-bottom:6px;cursor:pointer;font-size:14px}.dr:hover{background:var(--sel)}
+.cus{flex:none;margin:-3px -4px -3px 0;width:38px;height:34px;border:1px solid var(--ln);border-radius:8px;background:var(--card);font-size:16px;cursor:pointer}.cus:hover,.cus:focus-visible{background:var(--ac);border-color:var(--act)}
 .dr .t{font-weight:700;color:var(--ink);min-width:46px}.dr .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.dr .w small{color:var(--mut);margin-left:6px}
 .dr.bad{background:var(--badb)}.dr.bad .t{color:var(--bad)}.dr.ok .t{color:var(--ok)}.dr.late{background:var(--lateb)}.dr.late .t{color:var(--late)}
 .de{color:var(--mut);font-size:14px;padding:4px 2px 10px}
@@ -149,7 +150,9 @@ function data(){const now=new Date(),T=ymd(now),NL=T+"T"+pad(now.getHours())+":"
 const DOW=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MES=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const dd=s=>{const d=new Date(String(s).slice(0,10)+"T12:00");return d.getDate()+" "+MES[d.getMonth()].slice(0,3)};
 function rDash(){const D=data(),el=document.getElementById("dash");
-  const row=(go,t,w,sub,cl,to)=>`<div class="dr ${cl||""}" data-go="${go}"${to?` data-to="${esc(to)}"`:""}><span class="t">${esc(t)}</span><span class="w">${esc(w)}${sub?`<small>${esc(sub)}</small>`:""}</span></div>`;
+  /* a chi appartiene ogni bici, noleggio o ordine: serve al tasto che apre la scheda del cliente */
+  const CK={};clients().L.forEach(c=>{const k=clKey(c);c.bk.forEach(x=>CK["bk:"+x.id]=k);c.rp.forEach(x=>CK["rp:"+x.id]=k);c.or.forEach(x=>CK["ord:"+x.id]=k)});
+  const row=(go,t,w,sub,cl,to)=>`<div class="dr ${cl||""}" data-go="${go}"${to?` data-to="${esc(to)}"`:""}><span class="t">${esc(t)}</span><span class="w">${esc(w)}${sub?`<small>${esc(sub)}</small>`:""}</span>${to&&CK[to]?`<button type="button" class="cus" data-cus="${esc(CK[to])}" title="Apri la scheda del cliente" aria-label="Apri la scheda del cliente">👤</button>`:""}</div>`;
   const list=(a,f,empty)=>a.length?a.slice(0,8).map(f).join("")+(a.length>8?`<div class="de">… e altri ${a.length-8}</div>`:""):`<div class="de">${empty}</div>`;
   el.innerHTML=`<div class="dh"><h1>Oggi</h1><span>${DOW[D.now.getDay()]} ${D.now.getDate()} ${MES[D.now.getMonth()]}</span></div><div class="dg">
   <div class="dc" style="--c:#4FA3E8"><h2>🧾 Noleggi <button data-go="noleggio">Apri</button></h2>
@@ -207,6 +210,7 @@ function clients(){const bk=J("bk_data")||{},rp=J("rp_data")||{},L=[],byT={},byN
 let clSel=null,clQ="";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cled]");if(b)cliForm(b.dataset.cled)});
 const clKey=c=>c.tel?"t:"+tel(c.tel):"n:"+tk(c.name);
+window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cus]");if(!b)return;e.stopPropagation();clSel=b.dataset.cus;clQ="";const q=document.getElementById("clq");if(q)q.value="";show("clienti");const o=document.querySelector("#cll .cr.on");if(o)o.scrollIntoView({block:"nearest"})},true);
 /* L'app Riparazioni è l'unica che scrive i clienti: se non è ancora aperta la carico senza mostrarla */
 function rpApp(){return new Promise((ok,no)=>{if(!fr.riparazioni){const f=document.createElement("iframe");f.src=APPS.riparazioni;f.title="riparazioni";f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});f.dataset.hid="1";mn.appendChild(f);fr.riparazioni=f}
   const t0=Date.now(),go=()=>{let w=null;try{w=fr.riparazioni.contentWindow}catch(e){}if(w&&w.__cliSave)return ok(w);if(Date.now()-t0>10000)return no(new Error("tempo"));setTimeout(go,60)};go()})}
