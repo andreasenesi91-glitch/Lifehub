@@ -114,9 +114,12 @@ function rAvail(){
   dtOn("av-s",v=>{av.s=clampN("s",v);if(av.e<=av.s)av.e=dayAfter(av.s);av.sel={};rAvail()});
   dtOn("av-e",v=>{av.e=clampN("e",v);av.sel={};rAvail()})}
 const fs=x=>{const d=P(x);return DOW[d.getDay()]+" "+d.getDate()+" "+ft(x)};
-const rowT=(r,kind)=>{const c=cust(r.cust),d=due(r),isDel=kind==="del",t=isDel?r.start:r.end,over=kind==="late";
+/* 30 minuti di tolleranza, poi il noleggio risulta in ritardo (ritiro o rientro) */
+const TOL=30*6e4,agoT=(s,n)=>{const m=Math.max(0,Math.round(((n||new Date())-new Date(s))/6e4)),h=Math.floor(m/60);return m<60?m+" min":h<24?h+" h"+(m%60?" "+m%60+" min":""):Math.floor(h/24)===1?"1 giorno":Math.floor(h/24)+" giorni"};
+const oltre=s=>new Date()-P(s)>TOL;
+const rowT=(r,kind)=>{const no=kind==="no",c=cust(r.cust),d=due(r),isDel=kind==="del"||no,t=isDel?r.start:r.end,over=kind==="late"||no;
   return `<div class="tk ${over?"late":""} ${isDel&&r.del?"dn":""}" data-a="open" data-r="${r.id}"><div class="tm"><b>${ft(t)}</b>${over?`<small>${fd(t)}</small>`:""}</div>
-  <div class="tb"><b>${esc(c?c.name:"Cliente")}</b>${sumHTML([r])}${d>0?`<small class="due">da incassare ${eur(d)}</small>`:""}${c&&c.phone?`<small>${esc(c.phone)}</small>`:""}</div>
+  <div class="tb"><b>${esc(c?c.name:"Cliente")}</b>${over?`<small class="due">${no?"non ha ritirato":"non è rientrato"}, in ritardo di ${agoT(t)}</small>`:""}${sumHTML([r])}${d>0?`<small class="due">da incassare ${eur(d)}</small>`:""}${c&&c.phone?`<small>${esc(c.phone)}</small>`:""}</div>
   ${isDel?(r.del?'<span class="ok">✓</span>':`<button class="qa" data-a="deliv" data-r="${r.id}">Consegnata</button>`):`<button class="qa" data-a="ret" data-r="${r.id}">Rientrata</button>`}</div>`};
 const rowBoth=r=>{const c=cust(r.cust),d=due(r);
   return `<div class="tk ${r.del?"dn":""}" data-a="open" data-r="${r.id}"><div class="tm"><b>${ft(r.start)}</b><small>→ ${ft(r.end)}</small></div>
@@ -159,19 +162,20 @@ function rHome(){
   const dk=dayK(hd),lab=hd===0?"oggi":hd===1?"domani":fd(dk+"T12:00");
   const ok=S.rents.filter(r=>r.st==="ok"&&!r.ret);
   const cons0=ok.filter(r=>r.start.slice(0,10)===t0),rien0=ok.filter(r=>r.end.slice(0,10)===t0);
-  const both=ok.filter(r=>r.start.slice(0,10)===dk&&r.end.slice(0,10)===dk).sort((a,b)=>P(a.start)-P(b.start));
-  const mid=ok.filter(r=>r.start.slice(0,10)<dk&&r.end.slice(0,10)>dk).sort((a,b)=>P(a.end)-P(b.end));
-  const cons=ok.filter(r=>r.start.slice(0,10)===dk&&!both.includes(r)).sort((a,b)=>P(a.start)-P(b.start));
-  const rien=ok.filter(r=>r.end.slice(0,10)===dk&&!both.includes(r)).sort((a,b)=>P(a.end)-P(b.end));
-  const late=ok.filter(r=>P(r.end)<nw&&r.end.slice(0,10)<t0).sort((a,b)=>P(a.end)-P(b.end));
+  const noR=ok.filter(r=>!r.del&&oltre(r.start)).sort((a,b)=>P(a.start)-P(b.start)),late=ok.filter(r=>r.del&&oltre(r.end)).sort((a,b)=>P(a.end)-P(b.end)),fl=new Set(hd===0?[...noR,...late]:[]);
+  const both=ok.filter(r=>!fl.has(r)&&r.start.slice(0,10)===dk&&r.end.slice(0,10)===dk).sort((a,b)=>P(a.start)-P(b.start));
+  const mid=ok.filter(r=>!fl.has(r)&&r.start.slice(0,10)<dk&&r.end.slice(0,10)>dk).sort((a,b)=>P(a.end)-P(b.end));
+  const cons=ok.filter(r=>!fl.has(r)&&r.start.slice(0,10)===dk&&!both.includes(r)).sort((a,b)=>P(a.start)-P(b.start));
+  const rien=ok.filter(r=>!fl.has(r)&&r.end.slice(0,10)===dk&&!both.includes(r)).sort((a,b)=>P(a.end)-P(b.end));
   const reqs=S.rents.filter(r=>r.st==="req"&&firstOf(r));
   const nC=ok.filter(r=>r.start.slice(0,10)===t1).length,nR=ok.filter(r=>r.end.slice(0,10)===t1).length;
-  const fuori=ok.filter(r=>P(r.start)<=nw).reduce((a,r)=>a+r.lines.reduce((x,l)=>{const it=item(l.item);return x+(it&&it.kind==="bike"?l.q:0)},0),0);
-  main.innerHTML=`<section class="td"><div class="k"><b>${cons0.length}</b><small>Da consegnare</small></div><div class="k"><b>${rien0.length}</b><small>Rientri oggi</small></div><div class="k ${late.length?"warn":""}"><b>${late.length}</b><small>In ritardo</small></div><div class="k"><b>${fuori}</b><small>Bici fuori</small></div></section>
+  const fuori=ok.filter(r=>r.del).reduce((a,r)=>a+r.lines.reduce((x,l)=>{const it=item(l.item);return x+(it&&it.kind==="bike"?l.q:0)},0),0);
+  main.innerHTML=`<section class="td"><div class="k"><b>${cons0.length}</b><small>Da consegnare</small></div><div class="k"><b>${rien0.length}</b><small>Rientri oggi</small></div><div class="k ${late.length+noR.length?"warn":""}"><b>${late.length+noR.length}</b><small>In ritardo</small></div><div class="k"><b>${fuori}</b><small>Bici fuori</small></div></section>
   <div class="days7">${[0,1,2,3,4,5,6].map(n=>`<button data-a="hday" data-d="${n}" class="${hd===n?"on":""}"><span>${dayL(n)}</span>${cnt(n)?`<em>${cnt(n)}</em>`:""}</button>`).join("")}</div>
   ${window.__cloud&&!window.__cloud.user()?`<div class="note" data-a="cloud" style="cursor:pointer">☁︎ Tocca qui per accedere: così ricevi le richieste dei clienti con la notifica.</div>`:""}
   ${reqs.length?`<section class="card"><div class="rh"><b>Richieste da approvare</b><span class="bd">${reqs.length}</span></div>${reqs.map(reqRow).join("")}</section>`:""}
-  ${late.length?`<h3 class="hr">⚠ In ritardo</h3><div class="lst2">${late.map(r=>rowT(r,"late")).join("")}</div>`:""}
+  ${noR.length?`<h3 class="hr">⚠ In ritardo, non ancora ritirati</h3><div class="lst2">${noR.map(r=>rowT(r,"no")).join("")}</div>`:""}
+  ${late.length?`<h3 class="hr">⚠ In ritardo, non rientrati</h3><div class="lst2">${late.map(r=>rowT(r,"late")).join("")}</div>`:""}
   ${cons.length?`<h3 class="hr">Da consegnare ${lab}</h3><div class="lst2">${cons.map(r=>rowT(r,"del")).join("")}</div>`:""}
   ${both.length?`<h3 class="hr">Consegna e rientro ${lab}</h3><div class="lst2">${both.map(rowBoth).join("")}</div>`:""}
   ${mid.length?`<h3 class="hr">In corso ${lab} <span class="bd">${mid.length}</span></h3><div class="lst2">${mid.map(rowMid).join("")}</div>`:""}
@@ -233,7 +237,7 @@ function rReq(){const L=S.rents.filter(r=>r.st==="req"&&firstOf(r)).sort((a,b)=>
   main.innerHTML=top+seg+(L.length?`<p class="hint" style="margin:4px 2px 8px">Tocca una richiesta per vedere se hai disponibilità e accettarla o rifiutarla.</p><div class="lst2">${L.map(r=>{const c=cust(r.cust),v=verdict(r);return `<div class="rc req" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag req">Nuova</span></div><div class="rs">${sumHTML(grpOf(r))}</div><div class="${v.ok?"vok":"vno"}">${v.ok?"✓ Hai disponibilità":"✕ Non hai disponibilità"}</div><div class="rp"><b>${eur(v.total)}</b><span class="ac2"><i class="y" data-a="acc" data-r="${r.id}">Accetta</i><i class="n" data-a="rej" data-r="${r.id}">Rifiuta</i><i class="n dl" data-a="rdel" data-r="${r.id}" title="Elimina"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></i></span></div></div>`}).join("")}</div>`:'<p class="em">Nessuna richiesta in attesa.<br><small>Quando un cliente compila il modulo, la richiesta arriva qui.</small></p>')}
 const firstOf2=r=>S.rents.find(x=>x.st===r.st&&gid(x)===gid(r))===r;
 function rentCard(r){const c=cust(r.cust),s=stOf(r),d=due(r);
-  return `<div class="rc ${s}" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag ${s}">${STL[s]}</span></div>
+  return `<div class="rc ${s}" data-a="open" data-r="${r.id}"><div class="rt"><b>${esc(c?c.name:"Cliente")}</b><span class="tag ${s==="out"&&!r.del?"late":s}">${s==="out"&&!r.del?"Non ritirato":STL[s]}</span></div>
   <div class="rs">${sumHTML(r.st==="req"?grpOf(r):[r])}</div>${r.st==="req"?`<div class="${verdict(r).ok?"vok":"vno"}">${verdict(r).ok?"✓ Hai disponibilità":"✕ Non hai disponibilità"}</div>`:""}
   <div class="rp"><b>${eur(+r.price||0)}</b>${r.st==="ok"&&d>0?`<span class="due">da incassare ${eur(d)}</span>`:r.st==="ok"?'<span class="okp">pagato</span>':""}</div></div>`}
 window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.go==="bk"&&S.rents.find(x=>x.id===d.id)){try{closeSheet()}catch(x){}setTimeout(()=>{openRent(d.id);const sh=document.querySelector("#sh");if(sh){sh.classList.remove("hlp");void sh.offsetWidth;sh.classList.add("hlp");setTimeout(()=>sh.classList.remove("hlp"),3000)}},60)}});
@@ -245,7 +249,7 @@ function openRent(id){const r=S.rents.find(x=>x.id===id);if(!r)return;if(r.st===
   if(r.st==="ok"&&r.ret)act.push(`<button class="cta alt" data-a="reopen" data-r="${id}">↩ Riapri: non è ancora rientrata</button>`);
   if(r.st==="ok"&&r.del&&!r.ret)act.push(`<button class="ghost" data-a="undel" data-r="${id}">Annulla la consegna</button>`);
   if(r.st==="ok"&&d>0)act.push(`<button class="cta alt" data-a="pay" data-r="${id}">Incassa ${eur(d)}</button>`);
-  sheet(`<h2>${esc(c?c.name:"Cliente")} <span class="tag ${s}">${STL[s]}</span></h2>
+  sheet(`<h2>${esc(c?c.name:"Cliente")} <span class="tag ${s==="out"&&!r.del?"late":s}">${s==="out"&&!r.del?"Non ritirato":STL[s]}</span></h2>
   <div class="kv"><span>Periodo</span><b>${fdt(r.start)}<br>→ ${fdt(endOf(r))}${r.ret?" (rientrato)":""}</b></div>
   <div class="kv kvs"><span>Noleggiato</span>${sumHTML([r],{dates:false})}</div>
   <div class="kv"><span>Prezzo</span><b>${eur(+r.price||0)}</b></div>
@@ -663,4 +667,6 @@ if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.s
 window.__demo=()=>{demo();render()};window.__bk={daysOf,dayP,priceOf,items:()=>S.items,get:()=>S,addReq,pub:pubData,apply:applyCloud,refresh:()=>render(),persist:save,hasData:()=>S.items.length>0||S.rents.length>0};
 window.dispatchEvent(new Event("bk-ready"));
 setTab("home");
+/* tiene aggiornati i ritardi se la pagina resta aperta */
+setInterval(()=>{if(tab==="home"&&$("#ov").hidden&&!document.hidden){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
 })();

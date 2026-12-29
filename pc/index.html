@@ -125,14 +125,17 @@ const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth
 const eur=n=>(Math.round(n*100)/100).toLocaleString("it-IT",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hh=s=>String(s||"").slice(11,16);
+/* 30 minuti di tolleranza, poi il noleggio risulta in ritardo (ritiro o rientro) */
+const TOL=30*6e4,agoT=(s,n)=>{const m=Math.max(0,Math.round(((n||new Date())-new Date(s))/6e4)),h=Math.floor(m/60);return m<60?m+" min":h<24?h+" h"+(m%60?" "+m%60+" min":""):Math.floor(h/24)===1?"1 giorno":Math.floor(h/24)+" giorni"};
 function data(){const now=new Date(),T=ymd(now),NL=T+"T"+pad(now.getHours())+":"+pad(now.getMinutes()),MO=T.slice(0,7);
   const bk=J("bk_data")||{},rents=bk.rents||[],custs=bk.custs||[],its=bk.items||[];
   const cn=id=>{const c=custs.find(x=>x.id===id);return c?c.name:"Cliente"};
   const ln=r=>(r.lines||[]).map(l=>{const i=its.find(x=>x.id===l.item);return (l.q>1?l.q+"× ":"")+(i?i.name:"")}).join(", ");
   const act=rents.filter(r=>r&&r.st!=="req"&&r.st!=="rej"&&r.st!=="canc");
-  const part=act.filter(r=>String(r.start).slice(0,10)===T&&!r.del&&!r.ret).sort((a,b)=>a.start<b.start?-1:1);
-  const rien=act.filter(r=>!r.ret&&String(r.end).slice(0,10)===T&&r.end>=NL).sort((a,b)=>a.end<b.end?-1:1);
-  const ritN=act.filter(r=>!r.ret&&r.end&&r.end<NL&&(r.del||r.start<NL)).sort((a,b)=>a.end<b.end?-1:1);
+  const oltre=s=>s&&now-new Date(s)>TOL,noR=act.filter(r=>!r.del&&!r.ret&&oltre(r.start)).sort((a,b)=>a.start<b.start?-1:1);
+  const part=act.filter(r=>String(r.start).slice(0,10)===T&&!r.del&&!r.ret&&!oltre(r.start)).sort((a,b)=>a.start<b.start?-1:1);
+  const rien=act.filter(r=>!r.ret&&String(r.end).slice(0,10)===T&&!oltre(r.end)&&!noR.includes(r)).sort((a,b)=>a.end<b.end?-1:1);
+  const ritN=act.filter(r=>!r.ret&&r.del&&oltre(r.end)).sort((a,b)=>a.end<b.end?-1:1);
   const req=rents.filter(r=>r&&r.st==="req"),reqG=new Set(req.map(r=>r.rid||r.id)).size;
   const rp=J("rp_data")||{},ri=(rp.items||[]).filter(i=>i&&!i.rt);const dn=i=>parseFloat(String(i.sp||"").replace(",","."))>0;
   const cons=ri.filter(i=>!dn(i)&&i.dc&&i.dc.slice(0,10)===T&&i.dc>=NL).sort((a,b)=>a.dc<b.dc?-1:1);
@@ -146,7 +149,7 @@ function data(){const now=new Date(),T=ymd(now),NL=T+"T"+pad(now.getHours())+":"
   const nm=v=>parseFloat(String(v||"").replace(/\s/g,"").replace(",","."))||0;
   const ofM=(rp.items||[]).filter(i=>i&&i.rt&&String(i.ctd||i.dc||i.da||"").slice(0,7)===MO);let offI=0,offC=0,offMiss=0;
   ofM.forEach(i=>{offI+=nm(i.sp)||nm(i.pv);(i.ln||[]).forEach(x=>{const P=[...(x.rs||[])];if(x.rc&&x.rc.id)P.push(x.rc);P.forEach(r=>{const it=cm[r.id];if(it&&+it.ca>0)offC+=Math.round((+it.ca)*1.22*100)/100*(+r.q||1);else if(r.id)offMiss++})})});
-  return {offN:ofM.length,offI,offC:Math.round(offC*100)/100,offMiss,now,part,rien,ritN,reqG,cons,ritR,pronte,nonRit,TM,dom,domP,ordA,ordD,inT,outT,inM,outM,cn,ln}}
+  return {offN:ofM.length,offI,offC:Math.round(offC*100)/100,offMiss,now,part,noR,rien,ritN,reqG,cons,ritR,pronte,nonRit,TM,dom,domP,ordA,ordD,inT,outT,inM,outM,cn,ln}}
 const DOW=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MES=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const dd=s=>{const d=new Date(String(s).slice(0,10)+"T12:00");return d.getDate()+" "+MES[d.getMonth()].slice(0,3)};
 function rDash(){const D=data(),el=document.getElementById("dash");
@@ -157,9 +160,10 @@ function rDash(){const D=data(),el=document.getElementById("dash");
   el.innerHTML=`<div class="dh"><h1>Oggi</h1><span>${DOW[D.now.getDay()]} ${D.now.getDate()} ${MES[D.now.getMonth()]}</span></div><div class="dg">
   <div class="dc" style="--c:#4FA3E8"><h2>🧾 Noleggi <button data-go="noleggio">Apri</button></h2>
     ${D.reqG?row("noleggio","🔔",D.reqG+(D.reqG>1?" richieste da guardare":" richiesta da guardare"),"","bad","tab:req"):""}
-    <h3>Partenze</h3>${list(D.part,r=>row("noleggio",hh(r.start),D.cn(r.cust),D.ln(r),"","bk:"+r.id),"Nessuna partenza oggi")}
+    ${D.noR.length?`<h3>In ritardo, non ancora ritirati</h3>`+list(D.noR,r=>row("noleggio",String(r.start).slice(0,10)===ymd(D.now)?hh(r.start):dd(r.start),D.cn(r.cust),"da "+agoT(r.start,D.now)+" · "+D.ln(r),"bad","bk:"+r.id),""):""}
+    <h3>Partenze</h3>${list(D.part,r=>row("noleggio",hh(r.start),D.cn(r.cust),D.ln(r),"","bk:"+r.id),D.noR.length?"Nessun'altra partenza oggi":"Nessuna partenza oggi")}
     <h3>Rientri</h3>${list(D.rien,r=>row("noleggio",hh(r.end),D.cn(r.cust),D.ln(r),"","bk:"+r.id),"Nessun rientro oggi")}
-    ${D.ritN.length?`<h3>In ritardo</h3>`+list(D.ritN,r=>row("noleggio",dd(r.end),D.cn(r.cust),D.ln(r),"bad","bk:"+r.id),""):""}</div>
+    ${D.ritN.length?`<h3>In ritardo, non rientrati</h3>`+list(D.ritN,r=>row("noleggio",String(r.end).slice(0,10)===ymd(D.now)?hh(r.end):dd(r.end),D.cn(r.cust),"da "+agoT(r.end,D.now)+" · "+D.ln(r),"bad","bk:"+r.id),""):""}</div>
   <div class="dc" style="--c:#E8A33D"><h2>🔧 Officina <button data-go="riparazioni">Apri</button></h2>
     <h3>Da consegnare oggi</h3>${list(D.cons,i=>row("riparazioni",hh(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","","rp:"+i.id),"Nessuna consegna oggi")}
     ${D.ritR.length?`<h3>In ritardo da aggiustare</h3>`+list(D.ritR,i=>row("riparazioni",dd(i.dc),"Bici "+(i.n||"—")+(i.c?" · "+i.c:""),i.lv||"","bad","rp:"+i.id),""):""}
@@ -176,7 +180,7 @@ function rDash(){const D=data(),el=document.getElementById("dash");
   </div>`}
 function rStrip(){const D=data(),st=document.getElementById("strip");
   const ch=(go,txt,n,cl)=>`<button data-go="${go}" class="${n?cl||"":"z"}">${txt}</button>`;
-  st.innerHTML=`<div class="sg"><span class="sl">🧾</span>${D.reqG?ch("noleggio","🔔 "+D.reqG+" richiest"+(D.reqG>1?"e":"a"),1,"bad"):""}${ch("noleggio",D.part.length+" partenz"+(D.part.length==1?"a":"e"),D.part.length)}${ch("noleggio",D.rien.length+" rientr"+(D.rien.length==1?"o":"i"),D.rien.length)}${D.ritN.length?ch("noleggio","⚠ "+D.ritN.length+" in ritardo",1,"bad"):""}</div>
+  st.innerHTML=`<div class="sg"><span class="sl">🧾</span>${D.reqG?ch("noleggio","🔔 "+D.reqG+" richiest"+(D.reqG>1?"e":"a"),1,"bad"):""}${D.noR.length?ch("noleggio","⚠ "+D.noR.length+" non ritirat"+(D.noR.length>1?"i":"o"),1,"bad"):""}${ch("noleggio",D.part.length+" partenz"+(D.part.length==1?"a":"e"),D.part.length)}${ch("noleggio",D.rien.length+" rientr"+(D.rien.length==1?"o":"i"),D.rien.length)}${D.ritN.length?ch("noleggio","⚠ "+D.ritN.length+" in ritardo",1,"bad"):""}</div>
   <div class="sg"><span class="sl">🔧</span>${ch("riparazioni",D.cons.length+" da consegnare oggi",D.cons.length)}${D.ritR.length?ch("riparazioni","⚠ "+D.ritR.length+" in ritardo",1,"bad"):""}${ch("riparazioni","✓ "+D.pronte.length+" pront"+(D.pronte.length==1?"a":"e"),D.pronte.length,"ok")}</div>
   <div class="sg"><span class="sl">📦</span>${ch("riparazioni",D.ordA.length+" ordin"+(D.ordA.length==1?"e arrivato":"i arrivati"),D.ordA.length,"ok")}</div>
   <div class="sg"><span class="sl">💶</span>${ch("conti","Oggi +"+eur(D.inT),1)}${ch("conti","Mese +"+eur(D.inM)+" / −"+eur(D.outM),1)}</div>`}
