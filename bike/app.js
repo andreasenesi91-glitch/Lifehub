@@ -282,8 +282,11 @@ const cnPick=A=>{const T=A.filter(x=>x.t).sort((a,b)=>b.t-a.t);return T.length?S
 function cnFor(name,tel,cl,cu){const k=cnKey(name),t=cnTel(tel),ok=(n,p)=>{const q=cnTel(p);return t&&q?t===q:!!k&&cnKey(n)===k};
   return cnPick([...(cl||[]).filter(c=>ok([c.cg,c.nm].filter(Boolean).join(" "),c.tel)).map(c=>({v:c.no,t:c.noT})),...(cu||[]).filter(c=>ok(c.name,c.phone)).map(c=>({v:c.notes,t:c.noT}))])}
 let rpRaw=null,rpCl=[];const custNote=(n,t)=>{try{const w=localStorage.getItem("rp_data")||"{}";if(w!==rpRaw){rpCl=[];rpRaw=w;rpCl=(JSON.parse(w)||{}).cl||[]}}catch(e){}return cnFor(n,t,rpCl,S.custs)};
-const cnIco=(n,t)=>{const v=custNote(n,t);return v?` <i class="cni" role="img" aria-label="ha una nota" title="${esc(v)}">📝</i>`:""};
-const noteBox=(n,t)=>{const v=n&&String(n).trim()?custNote(n,t):"";return v?`<div class="cnote"><b>📝 Nota cliente</b>${esc(v)}</div>`:""};
+const cnIco=(n,t)=>{const v=custNote(n,t);return v?` <i class="cni" role="img" aria-label="ha una nota">📝</i>`:""};
+/* Nei suggerimenti: tasto grande a parte, apre la nota sotto la riga senza scegliere il cliente */
+const cnRow=(b,n,t)=>{const v=custNote(n,t);return v?`<div class="cnr">${b}<button type="button" class="cno" data-cno aria-expanded="false">📝<span>Nota</span></button><div class="cnx" hidden>${esc(v)}</div></div>`:b};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cno]");if(!b)return;e.preventDefault();const x=b.nextElementSibling;x.hidden=!x.hidden;b.setAttribute("aria-expanded",String(!x.hidden));b.lastChild.textContent=x.hidden?"Nota":"Chiudi"});
+const noteBox=(n,t)=>{const v=n&&String(n).trim()?custNote(n,t):"";return v?`<details class="cnote"><summary>📝 <b>Ha una nota</b> · clicca per aprirla</summary>${esc(v)}</details>`:""};
 function rentForm(r0){
   const isNew=!r0||!r0.id;const r=Object.assign({id:uid(),cust:"",lines:[],start:av.s||(defAv(),av.s),end:av.e||av.e,price:"",pays:[],dep:"",notes:"",st:"ok",_auto:true},r0||{});
   const fromAv=isNew&&!r0&&Object.values(av.sel).some(x=>x>0);
@@ -311,7 +314,7 @@ function rentForm(r0){
       if(g("r-p")){r.pa=g("r-pa").value;r.notes=g("r-n").value;r.dep=g("r-d").value;const p=g("r-p").value;if(String(p)!==String(auto))r._auto=false;r.price=p}};
     r._keep=keep;if(r._st!==1)return;
     /* Clienti proposti mentre scrivi */
-    let G=[],gi=-1;const gd=()=>{const c=r.cust&&cust(r.cust);$("#r-sg").innerHTML=c?`<p>✓ Cliente registrato${c.phone?" · "+esc(c.phone):""}</p>`:G.length?`<p>${$("#r-c").value.trim()?"Clienti già registrati":"Ultimi clienti"}</p>`+G.map((x,k)=>`<button type="button" data-rg="${k}" class="${k===gi?"on":""}"><b>${esc(x.n)}${cnIco(x.n,x.t)}</b><small>${esc(x.t||"senza telefono")}${x.k?` · ${x.k} nolegg${x.k===1?"io":"i"}`:""}</small></button>`).join(""):"";$("#r-no").innerHTML=c?noteBox(c.name,c.phone):noteBox($("#r-c").value,$("#r-np").value)};
+    let G=[],gi=-1;const gd=()=>{const c=r.cust&&cust(r.cust);$("#r-sg").innerHTML=c?`<p>✓ Cliente registrato${c.phone?" · "+esc(c.phone):""}</p>`:G.length?`<p>${$("#r-c").value.trim()?"Clienti già registrati":"Ultimi clienti"}</p>`+G.map((x,k)=>cnRow(`<button type="button" data-rg="${k}" class="${k===gi?"on":""}"><b>${esc(x.n)}</b><small>${esc(x.t||"senza telefono")}${x.k?` · ${x.k} nolegg${x.k===1?"io":"i"}`:""}</small></button>`,x.n,x.t)).join(""):"";$("#r-no").innerHTML=c?noteBox(c.name,c.phone):noteBox($("#r-c").value,$("#r-np").value)};
     const gs=()=>{gi=-1;G=r.cust?[]:custFind($("#r-c").value);gd()};
     const gp=k=>{const x=G[k];if(!x)return;G=[];if(x.id){r.cust=x.id;r.np=""}else{r.cust="";r.np=x.t||""}r.nn=x.n;$("#r-c").value=x.n;$("#r-np").value=r.np;$("#r-nc").hidden=!!(x.id&&x.t);gd()};
     $("#r-c").onfocus=()=>{if(!G.length)gs()};$("#r-c").oninput=()=>{if(r.cust){r.cust="";$("#r-nc").hidden=false}gs()};
