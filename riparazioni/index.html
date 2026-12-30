@@ -230,7 +230,10 @@ window.addEventListener("click",e=>{const tr=e.target.closest&&e.target.closest(
   if(g("num")){e.stopPropagation();addRow(+tr.dataset.blank);return}
   if(g("cli")){dateNext=mat(tr).id}else if(g("prev"))mat(tr)},true);
 /* I numeri liberi dopo l'ultima bici non sono "saltati": la numerazione riparte da lì, in ordine */
-function tidySk(){const m=cm||curM();if(m<curM()||!Array.isArray(S.sk)||!S.sk.length)return;const n0=S.sk.length,U=new Set(S.items.filter(i=>mOf(i)===m).map(nn));
+/* L'ultimo biglietto dev'essere davvero su una bici: se quella bici non c'è più, si torna all'ultimo biglietto usato (o all'inizio) */
+function tidyTk(){const t0=+S.tk||0;if(!t0)return;const A=S.items.filter(i=>mOf(i)>=TK_FROM||/^\d{3,4} /.test(i.n||"")).map(nn).filter(v=>v>0),U=new Set(A);if(U.has(t0))return;
+  const B=A.filter(v=>v<t0);if(A.length&&!B.length)return;const t=B.length?Math.max(...B):0;if((S.sk||[]).some(x=>x.m>=TK_FROM&&x.v>t0))return;S.tk=t;if(Array.isArray(S.sk))S.sk=S.sk.filter(x=>!(x.m>=TK_FROM&&x.v>t));save()}
+function tidySk(){const m=cm||curM();if(m>=TK_FROM&&m>=curM())tidyTk();if(m<curM()||!Array.isArray(S.sk)||!S.sk.length)return;const n0=S.sk.length,U=new Set(S.items.filter(i=>mOf(i)===m).map(nn));
   if(m<TK_FROM){const mx=Math.max(0,...U);S.sk=S.sk.filter(x=>x.m!==m||x.v<mx&&!U.has(x.v))}
   else{S.sk=S.sk.filter(x=>x.m!==m||!U.has(x.v));let t=+S.tk||0;while(t>0&&S.sk.some(x=>x.m===m&&x.v===t)){S.sk=S.sk.filter(x=>!(x.m===m&&x.v===t));t=t-1}S.tk=t}
   if(S.sk.length!==n0)save()}
