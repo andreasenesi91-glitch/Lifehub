@@ -107,7 +107,7 @@ function show(k,opts){
   if(!TINTE[k])k="riparazioni";tingi(k);
   document.getElementById("cli").classList.remove("on");document.getElementById("sta").classList.remove("on");
   if(k==="stat"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.remove("on");document.getElementById("sta").classList.add("on");rSta();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
-  if(k==="clienti"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.remove("on");document.getElementById("cli").classList.add("on");rCli();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
+  if(k==="clienti"){for(const x in fr)fr[x].classList.remove("on");document.getElementById("dash").classList.remove("on");document.getElementById("cli").classList.add("on");rCli();cliPre();nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));try{localStorage.setItem("pc_tab",k);history.replaceState(null,"",location.search+"#"+k)}catch(e){}return}
   const RV={riparazioni:["riparazioni","rip"],ordini:["riparazioni","ord"],deposito:["riparazioni","dep"],ricambi:["ricambi","mag"],vendita:["ricambi","sale"]};
   if(RV[k]){const [fk,v]=RV[k];document.getElementById("dash").classList.remove("on");if(!fr[fk]){const f=document.createElement("iframe");f.src=APPS[fk];f.title=fk;f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});mn.appendChild(f);fr[fk]=f}
     for(const x in fr)fr[x].classList.toggle("on",x===fk);tingi(k,fr[fk]);if(fr[fk]&&fr[fk].dataset.hid){const f=fr[fk];delete f.dataset.hid;setTimeout(()=>{try{const w=f.contentWindow;w.render();if(k==="riparazioni")w.goBl()}catch(e){}},150)}nv.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
@@ -213,7 +213,7 @@ function clients(){const bk=J("bk_data")||{},rp=J("rp_data")||{},L=[],byT={},byN
   (rp.or||[]).forEach(o=>{if(!o.c&&!o.tel)return;get(o.c,o.tel).or.push(o)});
   (rp.dep||[]).forEach(d=>{if(!d||!d.n)return;get(d.n,"").dp.push(d)});
   L.forEach(c=>{c.last=[...c.bk.map(r=>String(r.start||"")),...c.rp.map(i=>String(i.da||"")),...c.or.map(o=>String(o.d||"")),...c.dp.map(d=>String(d.dal||""))].sort().pop()||(c.ts?ymd(new Date(c.ts)):"")});
-  L.forEach(c=>{c.nota=cnPick([...rcl.filter(x=>x.id===c.rpc||[...c.tels].includes(tel(x.tel))&&tel(x.tel)).map(x=>({v:x.no,t:x.noT})),...custs.filter(x=>x.id===c.bkc||tel(x.phone)&&c.tels.has(tel(x.phone))).map(x=>({v:x.notes,t:x.noT}))])});
+  const CQ=cnQ();L.forEach(c=>{c.nota=cnPick([...rcl.filter(x=>x.id===c.rpc||[...c.tels].includes(tel(x.tel))&&tel(x.tel)).map(x=>({v:x.no,t:x.noT})),...custs.filter(x=>x.id===c.bkc||tel(x.phone)&&c.tels.has(tel(x.phone))).map(x=>({v:x.notes,t:x.noT})),...CQ.filter(q=>q.ids.includes(c.bkc)||c.bk.some(r=>q.ids.includes(r.cust)))])});
   return {L,ln:r=>(r.lines||[]).map(l=>{const i=its.find(x=>x.id===l.item);return (l.q>1?l.q+"× ":"")+(i?i.name:"")}).join(", ")}}
 /* Nota del cliente: una per persona, valida in tutte le app. Sta nella scheda Riparazioni (no, noT) e in quella Noleggio (notes, noT): vale la piu' recente */
 const cnKey=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").sort().join(" "),cnTel=x=>{const d=String(x||"").replace(/\D/g,"").replace(/^(0039|39)(?=\d{9,10}$)/,"");return d.length>=6?d:""};
@@ -230,9 +230,9 @@ const cuIds=c=>[...new Set([...c.bk.map(r=>r.cust),...((J("bk_data")||{}).custs|
 function cliNota(){const c=clients().L.find(x=>clKey(x)===clSel);if(!c)return;let m=document.getElementById("cm");if(!m){m=document.createElement("div");m.id="cm";document.body.appendChild(m)}
   m.innerHTML=`<form autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="cm-h"><h2 id="cm-h">Nota su ${esc(c.name||"cliente")}</h2><p>La vedi solo tu. Compare quando scegli questo cliente.</p><textarea id="cm-t" aria-label="Nota" placeholder="es. Chiamare solo dopo le 17">${esc(c.nota)}</textarea><div id="cm-m" role="alert"></div><div class="b"><button class="ok" type="submit">Salva</button>${c.nota?'<button type="button" class="no" id="cm-n">Togli la nota</button>':""}<button type="button" id="cm-x">Chiudi</button></div></form>`;m.hidden=false;
   const T=document.getElementById("cm-t"),v0=T.value,close=()=>{m.hidden=true;m.innerHTML=""},quit=()=>{if(T.value===v0||confirm("Chiudere senza salvare la nota?"))close()};T.focus();T.setSelectionRange(v0.length,v0.length);
-  const put=async v=>{const o=m.querySelector(".ok");if(o.disabled)return;o.disabled=true;try{const t=Date.now(),bi=cuIds(c),wb=bi.length?await bkApp():null,w=c.rpc||!bi.length?await rpApp():null;let id=c.rpc;
+  const put=async v=>{const o=m.querySelector(".ok");if(o.disabled)return;o.disabled=true;o.textContent="Salvo…";document.getElementById("cm-m").textContent="";try{const t=Date.now(),bi=cuIds(c),w=c.rpc||!bi.length?await rpApp():null;let id=c.rpc;
       if(w&&!id){const W=String(c.name||"").split(/\s+/).filter(Boolean);id=w.__cliSave({cg:W[0]||"Senza nome",nm:W.slice(1).join(" "),tel:c.tel,ok:true,av:"wa"},{items:c.rp.map(x=>x.id),or:c.or.map(x=>x.id),dep:c.dp.map(x=>x.id)})}
-      if(w)w.__cliNo(id,v,t);if(wb)wb.__bk.noteCust(bi,v,t);close();rCli()}catch(e){o.disabled=false;document.getElementById("cm-m").textContent="Non sono riuscito a salvare. Riprova."}};
+      if(w&&!w.__cliNo(id,v,t))throw 0;if(bi.length){localStorage.setItem("pc_cnq",JSON.stringify([...cnQ(),{ids:bi,v,t}]));cnFlush()}close();rCli()}catch(e){o.disabled=false;o.textContent="Salva";document.getElementById("cm-m").textContent="Non sono riuscito a salvare. Riprova."}};
   m.querySelector("form").onsubmit=e=>{e.preventDefault();put(T.value.trim())};T.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(!e.repeat)put(T.value.trim())}};
   const n=document.getElementById("cm-n");if(n)n.onclick=()=>put("");document.getElementById("cm-x").onclick=quit;m.onkeydown=e=>{if(e.key==="Escape")quit()}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-cnt]"))cliNota()});
@@ -249,9 +249,15 @@ async function cliDel(btn){const c=clients().L.find(x=>clKey(x)===clSel);if(!c)r
   catch(e){btn.disabled=false;btn.textContent="🗑 Elimina";alert("Non sono riuscito a eliminarlo. Riprova.")}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cldel]");if(b)cliDel(b)});
 /* Noleggio: se non era aperto lo carico e gli lascio il tempo di prendere i dati nuovi dal telefono, per non sovrascriverli */
-function bkApp(){return new Promise((ok,no)=>{const nuovo=!fr.noleggio;if(nuovo){const f=document.createElement("iframe");f.src=APPS.noleggio;f.title="noleggio";f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});mn.appendChild(f);fr.noleggio=f}
-  const t0=Date.now(),go=()=>{let w=null;try{w=fr.noleggio.contentWindow}catch(e){}if(w&&w.__bk&&w.__bk.delCust&&(!nuovo||Date.now()-t0>3500))return ok(w);if(Date.now()-t0>12000)return no(new Error("tempo"));setTimeout(go,100)};go()})}
+function bkApp(){return new Promise((ok,no)=>{if(!fr.noleggio){const f=document.createElement("iframe");f.src=APPS.noleggio;f.title="noleggio";f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});f.dataset.t0=Date.now();mn.appendChild(f);fr.noleggio=f}
+  const t0=Date.now(),go=()=>{let w=null;try{w=fr.noleggio.contentWindow}catch(e){}if(w&&w.__bk&&w.__bk.delCust&&Date.now()-(+fr.noleggio.dataset.t0||0)>3500)return ok(w);if(Date.now()-t0>12000)return no(new Error("tempo"));setTimeout(go,100)};go()})}
 /* L'app Riparazioni è l'unica che scrive i clienti: se non è ancora aperta la carico senza mostrarla */
+/* Le note per il Noleggio si mettono in coda: la finestra si chiude subito e l'app le riceve appena è pronta (anche dopo una chiusura) */
+const cnQ=()=>J("pc_cnq")||[];let cnRun=false;
+async function cnFlush(){if(cnRun||!cnQ().length)return;cnRun=true;let ok=true;try{const w=await bkApp();let q;while((q=cnQ()).length){w.__bk.noteCust(q[0].ids,q[0].v,q[0].t);localStorage.setItem("pc_cnq",JSON.stringify(cnQ().slice(1)))}}catch(e){ok=false}cnRun=false;if(!ok)setTimeout(cnFlush,15000)}
+setTimeout(cnFlush,1500);
+/* Aprendo Clienti preparo già le due app che salvano, così Salva risponde subito */
+const cliPre=()=>setTimeout(()=>{rpApp().catch(()=>{});bkApp().catch(()=>{})},300);
 function rpApp(){return new Promise((ok,no)=>{if(!fr.riparazioni){const f=document.createElement("iframe");f.src=APPS.riparazioni;f.title="riparazioni";f.allow="clipboard-read; clipboard-write";f.addEventListener("load",()=>{f.dataset.ld=1});f.dataset.hid="1";mn.appendChild(f);fr.riparazioni=f}
   const t0=Date.now(),go=()=>{let w=null;try{w=fr.riparazioni.contentWindow}catch(e){}if(w&&w.__cliSave)return ok(w);if(Date.now()-t0>10000)return no(new Error("tempo"));setTimeout(go,60)};go()})}
 function cliForm(id){let m=document.getElementById("cm");if(!m){m=document.createElement("div");m.id="cm";document.body.appendChild(m)}
@@ -266,7 +272,7 @@ function cliForm(id){let m=document.getElementById("cm");if(!m){m=document.creat
   const E=x=>document.getElementById("cm-"+x),close=()=>{m.hidden=true;m.innerHTML=""},val=()=>[E("cg").value,E("nm").value,E("tel").value].join("|"),v0=val(),quit=()=>{if(val()===v0||confirm("Chiudere senza salvare?"))close()};
   const open=k=>{clSel=k;clQ="";const i=document.getElementById("clq");if(i)i.value="";rCli();const b=document.querySelector("#cll .cr.on");if(b)b.scrollIntoView({block:"nearest"})};
   E("cg").focus();E("x").onclick=quit;m.onkeydown=e=>{if(e.key==="Escape")quit()};
-  const busy=b=>{const o=m.querySelector(".ok");if(o)o.disabled=b};
+  const busy=b=>{const o=m.querySelector(".ok");if(o){o.disabled=b;o.textContent=b?"Salvo…":"Salva"}};
   m.querySelector("form").onsubmit=async e=>{e.preventDefault();const M=E("m");M.textContent="";let old=null,u2=null;const d={id:rid,cg:E("cg").value.trim(),nm:E("nm").value.trim(),tel:E("tel").value.trim(),ok:E("ok").checked,av:(m.querySelector("[name=cm-av]:checked")||{}).value||"wa"};
     if(!d.cg){M.textContent="Scrivi almeno il cognome.";E("cg").focus();return}
     const t=tel(d.tel);if(d.tel&&!t){M.textContent="Il numero di telefono è troppo corto.";E("tel").focus();return}
