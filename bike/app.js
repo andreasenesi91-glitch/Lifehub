@@ -281,7 +281,8 @@ const cnKey=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toL
 const cnPick=A=>{const T=A.filter(x=>x.t).sort((a,b)=>b.t-a.t);return T.length?String(T[0].v||"").trim():[...new Set(A.map(x=>String(x.v||"").trim()).filter(Boolean))].join("\n")};
 function cnFor(name,tel,cl,cu){const k=cnKey(name),t=cnTel(tel),ok=(n,p)=>{const q=cnTel(p);return t&&q?t===q:!!k&&cnKey(n)===k};
   return cnPick([...(cl||[]).filter(c=>ok([c.cg,c.nm].filter(Boolean).join(" "),c.tel)).map(c=>({v:c.no,t:c.noT})),...(cu||[]).filter(c=>ok(c.name,c.phone)).map(c=>({v:c.notes,t:c.noT}))])}
-const custNote=(n,t)=>{let cl=[];try{cl=(JSON.parse(localStorage.getItem("rp_data")||"{}")||{}).cl||[]}catch(e){}return cnFor(n,t,cl,S.custs)};
+let rpRaw=null,rpCl=[];const custNote=(n,t)=>{try{const w=localStorage.getItem("rp_data")||"{}";if(w!==rpRaw){rpCl=[];rpRaw=w;rpCl=(JSON.parse(w)||{}).cl||[]}}catch(e){}return cnFor(n,t,rpCl,S.custs)};
+const cnIco=(n,t)=>{const v=custNote(n,t);return v?` <i class="cni" role="img" aria-label="ha una nota" title="${esc(v)}">📝</i>`:""};
 const noteBox=(n,t)=>{const v=n&&String(n).trim()?custNote(n,t):"";return v?`<div class="cnote"><b>📝 Nota cliente</b>${esc(v)}</div>`:""};
 function rentForm(r0){
   const isNew=!r0||!r0.id;const r=Object.assign({id:uid(),cust:"",lines:[],start:av.s||(defAv(),av.s),end:av.e||av.e,price:"",pays:[],dep:"",notes:"",st:"ok",_auto:true},r0||{});
@@ -310,7 +311,7 @@ function rentForm(r0){
       if(g("r-p")){r.pa=g("r-pa").value;r.notes=g("r-n").value;r.dep=g("r-d").value;const p=g("r-p").value;if(String(p)!==String(auto))r._auto=false;r.price=p}};
     r._keep=keep;if(r._st!==1)return;
     /* Clienti proposti mentre scrivi */
-    let G=[],gi=-1;const gd=()=>{const c=r.cust&&cust(r.cust);$("#r-sg").innerHTML=c?`<p>✓ Cliente registrato${c.phone?" · "+esc(c.phone):""}</p>`:G.length?`<p>${$("#r-c").value.trim()?"Clienti già registrati":"Ultimi clienti"}</p>`+G.map((x,k)=>`<button type="button" data-rg="${k}" class="${k===gi?"on":""}"><b>${esc(x.n)}</b><small>${esc(x.t||"senza telefono")}${x.k?` · ${x.k} nolegg${x.k===1?"io":"i"}`:""}</small></button>`).join(""):"";$("#r-no").innerHTML=c?noteBox(c.name,c.phone):noteBox($("#r-c").value,$("#r-np").value)};
+    let G=[],gi=-1;const gd=()=>{const c=r.cust&&cust(r.cust);$("#r-sg").innerHTML=c?`<p>✓ Cliente registrato${c.phone?" · "+esc(c.phone):""}</p>`:G.length?`<p>${$("#r-c").value.trim()?"Clienti già registrati":"Ultimi clienti"}</p>`+G.map((x,k)=>`<button type="button" data-rg="${k}" class="${k===gi?"on":""}"><b>${esc(x.n)}${cnIco(x.n,x.t)}</b><small>${esc(x.t||"senza telefono")}${x.k?` · ${x.k} nolegg${x.k===1?"io":"i"}`:""}</small></button>`).join(""):"";$("#r-no").innerHTML=c?noteBox(c.name,c.phone):noteBox($("#r-c").value,$("#r-np").value)};
     const gs=()=>{gi=-1;G=r.cust?[]:custFind($("#r-c").value);gd()};
     const gp=k=>{const x=G[k];if(!x)return;G=[];if(x.id){r.cust=x.id;r.np=""}else{r.cust="";r.np=x.t||""}r.nn=x.n;$("#r-c").value=x.n;$("#r-np").value=r.np;$("#r-nc").hidden=!!(x.id&&x.t);gd()};
     $("#r-c").onfocus=()=>{if(!G.length)gs()};$("#r-c").oninput=()=>{if(r.cust){r.cust="";$("#r-nc").hidden=false}gs()};
@@ -504,7 +505,7 @@ function itemForm(id){const i=item(id)||{id:uid(),kind:"bike",name:"",cat:"",qty
   ${isNew?"":`<button class="ghost bad" data-a="idel" data-i="${i.id}">Elimina</button>`}<button class="ghost" data-a="close">Annulla</button>`)}
 // ---- CLIENTI ----
 function rCust(){const q=ccf.toLowerCase();const L=S.custs.filter(c=>!q||(c.name+" "+(c.phone||"")).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
-  main.innerHTML=`<input class="search" id="cs" placeholder="Cerca cliente…" value="${esc(ccf)}"><div class="lst2">${L.map(c=>{const n=S.rents.filter(r=>r.cust===c.id&&r.st==="ok").length;return `<div class="ic" data-a="cedit" data-c="${c.id}"><div><b>${esc(c.name)}</b><small>${esc(c.phone||"senza telefono")}${c.doc?" · 📎 documento":""}</small></div><div class="qty"><b>${n}</b><small>noleggi</small></div></div>`}).join("")||'<p class="em">Nessun cliente.</p>'}</div>`;
+  main.innerHTML=`<input class="search" id="cs" placeholder="Cerca cliente…" value="${esc(ccf)}"><div class="lst2">${L.map(c=>{const n=S.rents.filter(r=>r.cust===c.id&&r.st==="ok").length;return `<div class="ic" data-a="cedit" data-c="${c.id}"><div><b>${esc(c.name)}${cnIco(c.name,c.phone)}</b><small>${esc(c.phone||"senza telefono")}${c.doc?" · 📎 documento":""}</small></div><div class="qty"><b>${n}</b><small>noleggi</small></div></div>`}).join("")||'<p class="em">Nessun cliente.</p>'}</div>`;
   $("#cs").oninput=e=>{ccf=e.target.value;const p=e.target.selectionStart;rCust();const x=$("#cs");x.focus();x.setSelectionRange(p,p)}}
 function custForm(id){let c=custForm.override||cust(id)||{id:uid(),name:"",phone:"",email:"",notes:"",doc:"",docn:""};const isNew=!cust(c.id);
   const all=S.rents.filter(r=>r.cust===c.id).sort((a,b)=>P(b.start)-P(a.start)),hist=all.filter(r=>r.st==="ok"),tot=hist.reduce((a,r)=>a+(+r.price||0),0),dueT=hist.reduce((a,r)=>a+due(r),0);
